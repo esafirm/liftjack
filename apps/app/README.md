@@ -1,6 +1,6 @@
-# Lyftr Mobile (React Native + Expo)
+# The app
 
-Universal (iOS + iPad + Android) app for Lyftr. Shares its logic — types, API client,
+Universal (iOS + iPad + Android) app for Liftjack. Shares its logic — types, API client,
 Zustand stores — with the web app via [`@lyftr/shared`](../../packages/shared). UI is native
 (SwiftUI/Kotlin-backed RN primitives), styled with NativeWind.
 

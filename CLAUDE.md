@@ -1,6 +1,10 @@
-# Lyftr
+# Liftjack
 
-Self-hosted workout tracker: Go (Gin) + SQLite backend, Expo/React Native app (iOS, Android and the web export), Docker. GitHub: https://github.com/Cawlumm/lyftr
+A workout tracker: Expo/React Native app (iOS, Android and the web export) and a TypeScript server on Cloudflare Workers with SQLite (`apps/api`). A fork of Lyftr from commit `5a4a0059`, its last one under the MIT license.
+
+**Never merge, cherry-pick or copy from Lyftr after `5a4a0059`**: that code is under the AGPL. `main` is GitHub's copy of Lyftr. Liftjack's branch is `cloudflare`.
+
+The Go server in `backend/` is Lyftr's and isn't used here. Where this file or a guide names it, the same rule holds for `apps/api`.
 
 This file holds what applies everywhere. Each topic guide in `docs/guides/` holds the full rules for one area: read the matching one before changing that area. The guides carry the same weight as this file, for people, agents and the automated PR review (`REVIEW.md`). Machine-specific setup goes in `~/.claude/CLAUDE.md` or the gitignored `CLAUDE.local.md`.
 

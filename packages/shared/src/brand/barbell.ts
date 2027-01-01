@@ -57,20 +57,14 @@ const plates = (
   { kind: 'fill', x: x + 1.2, y: 10.5 + dy, w: 1.2, h: 17, rx: 0.5, ink: 'highlight', opacity: 0.55, rotate },
 ]
 
-/** The brand mark: a bar bowing under load, plates both ends. */
+/** The brand mark: a loaded bar standing on a jack. Flat, so it holds at the size of a tab icon. */
 export const BARBELL: BarbellMarkData = {
   viewBox: '0 0 40 40',
   shapes: [
-    { kind: 'stroke', d: 'M4 16 Q20 25 36 16', ink: 'bar', width: 2.6, cap: 'round' },
-    // The collar dots, drawn as circles in the original web markup. A rect whose rx is
-    // half its side IS a circle in both SVG and react-native-svg, so they ride the fill
-    // primitive both renderers already have rather than earning a third shape kind.
-    // They were dropped when this geometry was lifted from mobile's copy, which never
-    // had them — a silent change to the web logo, restored here.
-    { kind: 'fill', x: 9.2, y: 17.8, w: 2, h: 2, rx: 1, ink: 'collar' },
-    { kind: 'fill', x: 28.8, y: 17.8, w: 2, h: 2, rx: 1, ink: 'collar' },
-    ...plates(6, 3),
-    ...plates(30, 34),
+    { kind: 'stroke', d: 'M12 34 L20 19 L28 34', ink: 'bar', width: 4, cap: 'butt' },
+    { kind: 'fill', x: 2, y: 13, w: 36, h: 4, rx: 0, ink: 'bar' },
+    { kind: 'fill', x: 5, y: 5, w: 5, h: 20, rx: 1, ink: 'plate' },
+    { kind: 'fill', x: 30, y: 5, w: 5, h: 20, rx: 1, ink: 'plate' },
   ],
 }
 
