@@ -1,6 +1,8 @@
 import { expect, test } from 'vitest'
 import taxonomy from '../../../packages/shared/src/utils/customExerciseTaxonomy.json' with { type: 'json' }
 import tracking from '../../../packages/shared/src/utils/trackingTypes.json' with { type: 'json' }
+import { clipOf } from '../../app/src/lib/clips.ts'
+import { tutorialOf } from '../../app/src/lib/tutorials.ts'
 import { ALIASES } from '../src/catalog/aliases.ts'
 import { CATALOG } from '../src/catalog/index.ts'
 import { seedCatalog } from '../src/catalog.ts'
@@ -105,4 +107,9 @@ test("a new version leaves people's own exercises and choices alone", () => {
   const before = own()
   seedCatalog(db, catalog.slice(0, 2))
   expect(own()).toEqual(before)
+})
+
+test('every exercise has one video: a clip of our own, or one on YouTube', () => {
+  const videos = (slug: string) => [clipOf(slug), tutorialOf(slug)].filter(Boolean).length
+  expect(CATALOG.filter((e) => videos(e.slug) !== 1).map((e) => e.slug)).toEqual([])
 })

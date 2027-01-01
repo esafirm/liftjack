@@ -116,6 +116,25 @@ test.describe('Exercise browser URL filters', () => {
   })
 })
 
+test('an exercise without a clip plays its YouTube video, and asks YouTube for nothing before that', async ({ page, request, workerAuth }) => {
+  const asked: string[] = []
+  await page.route(/youtube|ytimg|googlevideo/, (route) => { asked.push(route.request().url()); return route.fulfill({ contentType: 'text/html', body: 'player' }) })
+  const found = await (await request.get(`${API}/exercises?q=goblet`, { headers: { Authorization: `Bearer ${workerAuth.token}` } })).json()
+  const exercise = found.data.find((e: { slug: string }) => e.slug === 'goblet-squat')
+  await page.goto(`/workouts/exercise/${exercise.id}`)
+  const watch = page.getByRole('button', { name: 'Watch video' })
+  await expect(watch).toBeVisible()
+  expect(asked).toEqual([])
+
+  await watch.click()
+  const dialog = page.getByRole('dialog', { name: 'Goblet Squat' })
+  await expect(dialog.locator('iframe').contentFrame().getByText('player')).toBeVisible()
+  expect(asked[0]).toMatch(/^https:\/\/www\.youtube-nocookie\.com\/embed\/zBV3ceGyAxw\?/)
+  await expect(dialog.getByRole('link', { name: 'Video: PureGym, on YouTube' })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=zBV3ceGyAxw')
+  await dialog.getByRole('button', { name: 'Close' }).click()
+  await expect(page.locator('iframe')).toHaveCount(0)
+})
+
 // Scrolling the library to its end pages through the whole catalogue, 50 at a time.
 test.describe('Exercise browser paging', () => {
   test('scrolling to the end loads the next page and reaches the last exercise', async ({ page, request, workerAuth }) => {

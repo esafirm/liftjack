@@ -5,9 +5,10 @@
 #   style-src 'unsafe-inline'      react-native-web adds its styles as the app runs.
 #   img-src https:                 food pictures come from Open Food Facts.
 #   connect-src jsdelivr           the scanner loads its WebAssembly from there. blob: reads back a resized photo.
+#   frame-src youtube-nocookie     the videos of the exercises without a clip, in YouTube's player.
 #   worker-src blob:               the scanner starts its worker from a blob.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' blob: https://fastly.jsdelivr.net; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' blob: https://fastly.jsdelivr.net; frame-src https://www.youtube-nocookie.com; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Strict-Transport-Security: max-age=31536000
   Referrer-Policy: no-referrer
