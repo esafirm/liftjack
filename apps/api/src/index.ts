@@ -4,6 +4,7 @@ import { seedCatalog } from './catalog.ts'
 import type { Config, Ctx } from './context.ts'
 import { durableDb } from './db.ts'
 import { seedDemo } from './demo.ts'
+import { ranged } from './range.ts'
 import { migrate } from './schema.ts'
 
 export type Env = {
@@ -57,10 +58,15 @@ export class Database extends DurableObject<Env> {
 }
 
 export default {
-  fetch(request, env) {
+  async fetch(request, env) {
     const { pathname } = new URL(request.url)
     if (pathname === '/health' || pathname.startsWith('/api/')) {
       return env.DATABASE.get(env.DATABASE.idFromName('main')).fetch(request)
+    }
+    if (/^\/clips\/[\w-]+\.mp4$/.test(pathname)) {
+      const headers = new Headers(request.headers)
+      headers.delete('range')
+      return ranged(request, await env.ASSETS.fetch(new Request(request.url, { method: request.method, headers })))
     }
     // Only what is not a file gets here. A missing script must not get the page, which would be kept as it for a year.
     if (/^\/(_expo|assets)\/|\.\w+$/.test(pathname)) return new Response('Not found', { status: 404 })
