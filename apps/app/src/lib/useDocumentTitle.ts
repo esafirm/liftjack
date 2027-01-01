@@ -7,6 +7,7 @@ import { useTranslation } from '@lyftr/shared'
 const SEGMENT_TITLE = {
   login: 'auth.login.submit',
   register: 'auth.register.heading',
+  google: 'auth.login.submit',
   workouts: 'nav.workouts',
   programs: 'nav.programs',
   nutrition: 'nav.food',

@@ -8,7 +8,8 @@ const b64 = (s: string) => Buffer.from(s).toString('base64url')
 const HEADER = b64(JSON.stringify({ alg: 'HS256', typ: 'JWT' }))
 const mac = (secret: string, data: string) => createHmac('sha256', secret).update(data).digest()
 
-function sign(secret: string, claims: Claims) {
+/** Claims only this server can have written. `type` keeps one kind from passing for another. */
+export function sign<T extends { type: string; exp: number }>(secret: string, claims: T) {
   const data = `${HEADER}.${b64(JSON.stringify(claims))}`
   return `${data}.${mac(secret, data).toString('base64url')}`
 }
@@ -29,7 +30,7 @@ export function newSession(ctx: Ctx, user: { id: number; email: string; tokenVer
 }
 
 /** The claims of a genuine token that hasn't expired, else undefined. */
-export function readToken(ctx: Ctx, token: string): Claims | undefined {
+export function readToken<T extends { exp: number } = Claims>(ctx: Ctx, token: string): T | undefined {
   const [head, body, signature, ...rest] = token.split('.')
   if (!head || !body || !signature || rest.length) return
   const given = Buffer.from(signature, 'base64url')
@@ -37,7 +38,7 @@ export function readToken(ctx: Ctx, token: string): Claims | undefined {
   if (given.length !== wanted.length || !timingSafeEqual(given, wanted)) return
   try {
     if (JSON.parse(Buffer.from(head, 'base64url').toString()).alg !== 'HS256') return
-    const claims = JSON.parse(Buffer.from(body, 'base64url').toString()) as Claims
+    const claims = JSON.parse(Buffer.from(body, 'base64url').toString()) as T
     return claims.exp > ctx.now().getTime() / 1000 ? claims : undefined
   } catch {
     return

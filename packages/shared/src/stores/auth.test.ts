@@ -241,3 +241,51 @@ describe('auth store register body', () => {
     })
   })
 })
+
+describe('auth store google and changePassword', () => {
+  it('google signs in with what the server answers', async () => {
+    const storage = createMemoryStorage()
+    const asked: unknown[] = []
+    const client = { authAPI: { google: async (d: unknown) => { asked.push(d); return fakeAuthResponse } } } as unknown as LyftrClient
+    const useAuth = createAuthStore(client, storage)
+
+    await useAuth.getState().google({ password: 'pw' })
+
+    expect(asked).toEqual([{ password: 'pw' }])
+    expect(useAuth.getState()).toMatchObject({ isAuthenticated: true, user: fakeAuthResponse.user })
+    expect(await storage.get(STORAGE_KEYS.access)).toBe('access-123')
+    expect(await storage.get(STORAGE_KEYS.refresh)).toBe('refresh-456')
+  })
+
+  it('a refused google leaves the person signed out and throws, for the screen to ask for more', async () => {
+    const storage = createMemoryStorage()
+    const client = { authAPI: { google: async () => { throw new Error('more') } } } as unknown as LyftrClient
+    const useAuth = createAuthStore(client, storage)
+    await expect(useAuth.getState().google({})).rejects.toThrow('more')
+    expect(useAuth.getState()).toMatchObject({ isAuthenticated: false, error: null })
+    expect(await storage.get(STORAGE_KEYS.access)).toBeNull()
+  })
+
+  it('a first password is known at once: the stored user has one', async () => {
+    const storage = createMemoryStorage()
+    const user = { ...fakeAuthResponse.user, has_password: true }
+    const calls: unknown[] = []
+    const client = { userAPI: { changePassword: async (d: unknown) => { calls.push(d); return user } } } as unknown as LyftrClient
+    const useAuth = createAuthStore(client, storage)
+    useAuth.setState({ user: { ...user, has_password: false }, isAuthenticated: true })
+
+    await useAuth.getState().changePassword('', 'new password')
+
+    expect(calls).toEqual([{ current_password: '', new_password: 'new password' }])
+    expect(useAuth.getState().user?.has_password).toBe(true)
+    expect(JSON.parse((await storage.get(STORAGE_KEYS.user))!).has_password).toBe(true)
+  })
+
+  it('an older server answers without a user, and the stored one stays', async () => {
+    const client = { userAPI: { changePassword: async () => undefined } } as unknown as LyftrClient
+    const useAuth = createAuthStore(client, createMemoryStorage())
+    useAuth.setState({ user: fakeAuthResponse.user })
+    await useAuth.getState().changePassword('a', 'b')
+    expect(useAuth.getState().user).toBe(fakeAuthResponse.user)
+  })
+})

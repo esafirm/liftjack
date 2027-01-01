@@ -54,10 +54,20 @@
         "submit": "Update password",
         "changedTitle": "Password changed",
         "changedBody": "You are still signed in here. Every other device has been signed out and will need the new password.",
-        "changeFailed": "Couldn't change your password. Please try again."
+        "changeFailed": "Couldn't change your password. Please try again.",
+        "setTitle": "Set a password",
+        "setSubtitle": "You can then sign in with your email too. Every other device is signed out.",
+        "setDescription": "Set one to sign in with your email too"
       },
       "backToSettings": "Back to settings",
-      "saving": "Saving"
+      "saving": "Saving",
+      "google": {
+        "confirm": "Your account has no password, so confirm it's you with Google first.",
+        "webOnly": "Your account has no password, so this needs Google. Open this server's website to do it.",
+        "cancelled": "Google was closed before it was done.",
+        "failed": "Google couldn't confirm it's you.",
+        "expired": "That was too long ago. Confirm again."
+      }
     },
     "appearance": {
       "title": "Appearance",
@@ -428,7 +438,8 @@
       "sheetTitle": "Delete account?",
       "sheetMessage": "This permanently deletes your account and all of your data. This can't be undone. Enter your password to confirm.",
       "confirm": "Delete account",
-      "failed": "Could not delete account"
+      "failed": "Could not delete account",
+      "sheetMessageGoogle": "This permanently deletes your account and all of your data. This can't be undone."
     },
     "saveFailed": "Failed to save settings",
     "sections": {
@@ -679,7 +690,10 @@
         "INVALID_CLIENT_ID": "That request id isn't valid.",
         "WORKOUT_DELETED": "That workout was deleted.",
         "WEIGHT_DAY_TAKEN": "You already logged a weight for that day.",
-        "ENTRY_DELETED": "That entry was deleted."
+        "ENTRY_DELETED": "That entry was deleted.",
+        "GOOGLE_SIGN_IN_EXPIRED": "That Google sign-in expired. Continue with Google again.",
+        "GOOGLE_ACCOUNT_EXISTS": "{{email}} already has an account here. Enter its password to connect it to Google.",
+        "GOOGLE_CONFIRM_REQUIRED": "Confirm it's you with Google first."
       },
       "fields": {
         "accept": "Accept",
@@ -831,7 +845,7 @@
       "repeat": "Repeat the new password"
     },
     "divider": {
-      "or": "OR",
+      "or": "or",
       "orLower": "or"
     },
     "field": {
@@ -891,6 +905,17 @@
       "privacyLink": "Privacy policy",
       "consent": "I agree to the {{terms}} and {{privacy}}, and to Liftjack storing the workout, food and body-weight data I log.",
       "signInLink": "Sign in"
+    },
+    "google": {
+      "continue": "Continue with Google",
+      "finishing": "One moment.",
+      "connectHeading": "Connect Google",
+      "connectSubmit": "Connect and sign in",
+      "joinSubtitle": "One more step before your account is made.",
+      "failedHeading": "Google sign-in didn't finish",
+      "failedSubtitle": "Nothing was changed.",
+      "failed": "Couldn't sign in with Google.",
+      "cancelled": "Google was closed before it was done."
     }
   },
   "weight": {

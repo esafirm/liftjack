@@ -24,5 +24,6 @@
     "DEMO_MODE": "false"
   },
   // JWT_SECRET is a secret: `wrangler secret put JWT_SECRET`, or .dev.vars locally.
+  // So are GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET, which turn on sign in with Google (README.md).
   "observability": { "enabled": true }
 }

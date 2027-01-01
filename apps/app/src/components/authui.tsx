@@ -196,7 +196,7 @@ export function GradientButton({
   )
 }
 
-export function SecondaryButton({ title, hint, onPress, disabled }: { title: string; hint?: string; onPress?: () => void; disabled?: boolean }) {
+export function SecondaryButton({ title, hint, icon, onPress, disabled }: { title: string; hint?: string; icon?: ReactNode; onPress?: () => void; disabled?: boolean }) {
   const { colors, brand } = useTheme()
   return (
     <Pressable
@@ -217,7 +217,7 @@ export function SecondaryButton({ title, hint, onPress, disabled }: { title: str
         borderColor: colors.border,
       }}
     >
-      <Play size={17} color={brand.cyan} strokeWidth={2.2} fill="rgba(0,184,217,0.18)" />
+      {icon ?? <Play size={17} color={brand.cyan} strokeWidth={2.2} fill="rgba(0,184,217,0.18)" />}
       <Text style={{ fontFamily: FONT.btn, fontSize: 15, color: colors.txPrimary }}>{title}</Text>
       {hint ? <Text style={{ fontFamily: FONT.body, fontSize: 12.5, color: colors.txMuted }}>{hint}</Text> : null}
     </Pressable>

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { Linking, Platform } from 'react-native'
 import { useTranslation } from '@lyftr/shared'
-import { SecondaryButton } from '../authui'
+import { AuthDivider, SecondaryButton } from '../authui'
 
 // Public hosted demo (Fly). Native has no server to sign in to here, so it opens this.
 export const DEMO_URL = 'https://lyftr-demo.fly.dev'
@@ -31,5 +31,10 @@ export function DemoButton({ demoEnabled, signIn, onFailed }: Props) {
     setBusy(true)
     signIn(DEMO_EMAIL, DEMO_PASSWORD).catch(onFailed).finally(() => { inFlight.current = false; setBusy(false) })
   }
-  return <SecondaryButton title={t('auth.login.demo')} hint={t('auth.login.demoHint')} onPress={press} disabled={busy} />
+  return (
+    <>
+      <AuthDivider />
+      <SecondaryButton title={t('auth.login.demo')} hint={t('auth.login.demoHint')} onPress={press} disabled={busy} />
+    </>
+  )
 }

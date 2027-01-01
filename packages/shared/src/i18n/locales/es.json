@@ -54,10 +54,20 @@
         "submit": "Actualizar contraseña",
         "changedTitle": "Contraseña cambiada",
         "changedBody": "Sigues con la sesión iniciada aquí. Se cerró la sesión en todos los demás dispositivos y necesitarán la contraseña nueva.",
-        "changeFailed": "No se pudo cambiar tu contraseña. Inténtalo de nuevo."
+        "changeFailed": "No se pudo cambiar tu contraseña. Inténtalo de nuevo.",
+        "setTitle": "Crear una contraseña",
+        "setSubtitle": "Así también podrás iniciar sesión con tu correo. Se cierra la sesión en todos los demás dispositivos.",
+        "setDescription": "Crea una para iniciar sesión también con tu correo"
       },
       "backToSettings": "Volver a Ajustes",
-      "saving": "Guardando"
+      "saving": "Guardando",
+      "google": {
+        "confirm": "Tu cuenta no tiene contraseña, así que primero confirma con Google que eres tú.",
+        "webOnly": "Tu cuenta no tiene contraseña, así que esto necesita Google. Hazlo en el sitio web de este servidor.",
+        "cancelled": "Se cerró Google antes de terminar.",
+        "failed": "Google no pudo confirmar que eres tú.",
+        "expired": "Pasó demasiado tiempo. Confirma de nuevo."
+      }
     },
     "appearance": {
       "title": "Apariencia",
@@ -456,7 +466,8 @@
       "sheetTitle": "¿Eliminar la cuenta?",
       "sheetMessage": "Esto elimina permanentemente tu cuenta y todos tus datos. No se puede deshacer. Escribe tu contraseña para confirmar.",
       "confirm": "Eliminar cuenta",
-      "failed": "No se pudo eliminar la cuenta"
+      "failed": "No se pudo eliminar la cuenta",
+      "sheetMessageGoogle": "Esto elimina permanentemente tu cuenta y todos tus datos. No se puede deshacer."
     },
     "saveFailed": "No se pudieron guardar los ajustes",
     "sections": {
@@ -712,7 +723,10 @@
         "INVALID_CLIENT_ID": "El identificador de la solicitud no es válido.",
         "WORKOUT_DELETED": "Ese entrenamiento se eliminó.",
         "WEIGHT_DAY_TAKEN": "Ya registraste un peso ese día.",
-        "ENTRY_DELETED": "Esa entrada se eliminó."
+        "ENTRY_DELETED": "Esa entrada se eliminó.",
+        "GOOGLE_SIGN_IN_EXPIRED": "Ese inicio de sesión con Google caducó. Continúa con Google de nuevo.",
+        "GOOGLE_ACCOUNT_EXISTS": "{{email}} ya tiene una cuenta aquí. Escribe su contraseña para conectarla con Google.",
+        "GOOGLE_CONFIRM_REQUIRED": "Primero confirma con Google que eres tú."
       },
       "fields": {
         "accept": "Aceptadas",
@@ -866,7 +880,7 @@
       "repeat": "Repite la contraseña nueva"
     },
     "divider": {
-      "or": "O",
+      "or": "o",
       "orLower": "o"
     },
     "field": {
@@ -926,6 +940,17 @@
       "privacyLink": "Política de privacidad",
       "consent": "Acepto los {{terms}} y la {{privacy}}, y que Liftjack almacene los datos de entrenamiento, comida y peso corporal que registro.",
       "signInLink": "Inicia sesión"
+    },
+    "google": {
+      "continue": "Continuar con Google",
+      "finishing": "Un momento.",
+      "connectHeading": "Conectar Google",
+      "connectSubmit": "Conectar e iniciar sesión",
+      "joinSubtitle": "Un paso más antes de crear tu cuenta.",
+      "failedHeading": "No se completó el inicio con Google",
+      "failedSubtitle": "No se cambió nada.",
+      "failed": "No se pudo iniciar sesión con Google.",
+      "cancelled": "Se cerró Google antes de terminar."
     }
   },
   "weight": {

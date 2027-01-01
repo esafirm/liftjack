@@ -211,6 +211,11 @@ CREATE TABLE exercise_photos (
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 `,
+  `
+-- Google's id of the person, who may sign in with it. An account made that way has no password: password_hash is ''.
+ALTER TABLE users ADD COLUMN google_sub TEXT;
+CREATE UNIQUE INDEX idx_users_google_sub ON users(google_sub) WHERE google_sub IS NOT NULL;
+`,
 ]
 
 export function migrate(db: Db) {

@@ -7,19 +7,20 @@ export const DEMO_EMAIL = 'demo@liftjack.local'
 export const isDemoEmail = (email: string) => email.toLowerCase() === DEMO_EMAIL
 
 /** An account as the API sends it. */
-export type User = { id: number; email: string; is_admin: boolean; created_at: string; updated_at: string }
-/** What signing in needs besides. Never sent. */
-export type Account = { user: User; passwordHash: string; tokenVersion: number }
+export type User = { id: number; email: string; is_admin: boolean; has_password: boolean; created_at: string; updated_at: string }
+/** What signing in needs besides. Never sent. `passwordHash` is '' for an account made with Google that has set none. */
+export type Account = { user: User; passwordHash: string; googleSub: string | null; tokenVersion: number }
 
-type UserRow = { id: number; email: string; is_admin: number; created_at: string; updated_at: string; password_hash: string; token_version: number }
-const COLS = 'id, email, is_admin, created_at, updated_at, password_hash, token_version'
+type UserRow = { id: number; email: string; is_admin: number; created_at: string; updated_at: string; password_hash: string; google_sub: string | null; token_version: number }
+const COLS = 'id, email, is_admin, created_at, updated_at, password_hash, google_sub, token_version'
 
 const accountOf = (r: UserRow): Account => ({
   user: {
-    id: r.id, email: r.email, is_admin: r.is_admin === 1 && !isDemoEmail(r.email),
+    id: r.id, email: r.email, is_admin: r.is_admin === 1 && !isDemoEmail(r.email), has_password: r.password_hash !== '',
     created_at: toJson(r.created_at), updated_at: toJson(r.updated_at),
   },
   passwordHash: r.password_hash,
+  googleSub: r.google_sub,
   tokenVersion: r.token_version,
 })
 
@@ -34,6 +35,17 @@ export function accountByEmail(ctx: Ctx, email: string): Account | undefined {
   return row && accountOf(row)
 }
 
+export function accountByGoogle(ctx: Ctx, sub: string): Account | undefined {
+  const row = ctx.db.get<UserRow>(`SELECT ${COLS} FROM users WHERE google_sub = ?`, sub)
+  return row && accountOf(row)
+}
+
+/** Lets the person sign in to this account with Google. The caller has checked that it is theirs. */
+export function connectGoogle(ctx: Ctx, uid: number, sub: string): Account {
+  ctx.db.run('UPDATE users SET google_sub = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?', sub, uid)
+  return accountById(ctx, uid)!
+}
+
 export function registrationOpen(ctx: Ctx): boolean {
   const mode = ctx.config.registration
   return mode === 'open' || (mode === 'first-user' && !ctx.db.get('SELECT 1 FROM users LIMIT 1'))
@@ -44,15 +56,15 @@ function refuseTaken(ctx: Ctx, email: string, exceptId = 0) {
 }
 
 /** Adds an account with its settings. The first real one becomes the admin. */
-export function createUser(ctx: Ctx, email: string, passwordHash: string, consented: boolean): Account {
+export function createUser(ctx: Ctx, email: string, passwordHash: string, consented: boolean, googleSub: string | null = null): Account {
   return ctx.db.tx(() => {
     // Again, as another registration may have finished while this one's password was hashed.
     if (!registrationOpen(ctx)) throw new ApiError('REGISTRATION_CLOSED')
     refuseTaken(ctx, email)
     const admin = !isDemoEmail(email) && !ctx.db.get('SELECT 1 FROM users WHERE is_admin = 1 AND email != ? COLLATE NOCASE', DEMO_EMAIL)
     const { id } = ctx.db.run(
-      'INSERT INTO users (email, password_hash, is_admin, consent_at) VALUES (?, ?, ?, ?)',
-      email, passwordHash, admin ? 1 : 0, consented ? toSql(ctx.now()) : null,
+      'INSERT INTO users (email, password_hash, is_admin, consent_at, google_sub) VALUES (?, ?, ?, ?, ?)',
+      email, passwordHash, admin ? 1 : 0, consented ? toSql(ctx.now()) : null, googleSub,
     )
     ctx.db.run('INSERT INTO user_settings (user_id) VALUES (?)', id)
     return accountById(ctx, id)!

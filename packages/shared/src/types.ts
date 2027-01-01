@@ -5,6 +5,8 @@ export interface User {
   email: string
   // Absent from a user persisted before the field existed; read it as "not an admin".
   is_admin?: boolean
+  // False for an account made with Google that has set none. Absent from older servers: read it as true.
+  has_password?: boolean
   created_at: string
   updated_at?: string
 }
@@ -518,6 +520,13 @@ export interface RegisterRequest {
 export interface TokenPair {
   token: string
   refresh_token: string
+}
+
+/** What a server may still ask for after Google said who it is. */
+export interface GoogleRequest {
+  password?: string
+  invite_code?: string
+  consent?: boolean
 }
 
 export interface ChangeEmailRequest {

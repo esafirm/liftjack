@@ -109,6 +109,12 @@ export function demoMode(info: ServerInfo | null | undefined): boolean {
   return info?.demo_mode === true
 }
 
+// Whether this server signs people in with Google. Only an explicit true: anywhere else the button
+// would lead to an error page.
+export function googleSignIn(info: ServerInfo | null | undefined): boolean {
+  return info?.google_sign_in === true
+}
+
 // Whether a replayed POST /workouts with the same client_id returns the first workout instead
 // of storing a second. Only an explicit true: an older server duplicates, so a queued workout
 // gets one automatic send there rather than a retry loop.

@@ -1,54 +1,21 @@
-import { useEffect, useState, type ReactNode } from 'react'
-import { Linking, Platform, Text, View } from 'react-native'
+import { useEffect, useState } from 'react'
+import { Platform, Text, View } from 'react-native'
 import { AuthScaffold } from '../AuthScaffold'
-import { Checkbox, PasswordRule, linkProps } from '../ui'
+import { PasswordRule } from '../ui'
 import { IconInput, GradientButton, AuthError, AuthLink, Footer } from '../authui'
 import {
   apiErrorCode, inviteRequired, needsOwnServerUrl, registrationOpen, termsLinks, lengthRuleLabel, matchRuleLabel,
   newPasswordRules, uiMessage, useTranslation, type UiMessage,
 } from '@lyftr/shared'
 import { refreshServerInfo, useAuthStore, useServerInfo, useServerStore } from '../../lib/lyftr'
+import { ConsentCheckbox } from './ConsentCheckbox'
+import { GoogleSignIn } from './GoogleSignIn'
 import { ServerChoice } from './ServerChoice'
 import { useTheme } from '../../theme/useTheme'
 
 // Same intent as the web's <input type=email required>: a lightweight shape check,
 // not RFC validation — the server has the final say.
 const EMAIL_RE = /^\S+@\S+\.\S+$/
-
-// A marker the translated sentence carries in place of each link, so a language may put the
-// two words wherever its grammar wants them.
-const MARK = '\u0001'
-
-// react-native-web renders the anchor from href; these make it open beside the app.
-const WEB_LINK_ATTRS = (Platform.OS === 'web' ? { hrefAttrs: { target: '_blank', rel: 'noopener noreferrer' } } : {}) as object
-
-function openOutside(url: string) {
-  if (Platform.OS === 'web') window.open(url, '_blank', 'noopener,noreferrer')
-  else Linking.openURL(url).catch(() => {})
-}
-
-// Sentence links, so WCAG 2.5.8's inline exemption applies: no touchPad, which would overlap the
-// neighbouring words. e2e/touch-targets.spec.ts would need an exemption if /register with terms
-// is ever scanned.
-function ExternalLink({ url, children }: { url: string; children: ReactNode }) {
-  const { accent } = useTheme()
-  const press = linkProps(url, () => openOutside(url))
-  return (
-    <Text
-      {...press}
-      accessibilityRole="link"
-      onPress={(e) => {
-        // The sentence beside the box toggles it; a link must only open its page.
-        ;(e as { stopPropagation?: () => void })?.stopPropagation?.()
-        press.onPress(e)
-      }}
-      {...WEB_LINK_ATTRS}
-      style={{ color: accent, textDecorationLine: 'underline', fontFamily: 'Archivo_600SemiBold' }}
-    >
-      {children}
-    </Text>
-  )
-}
 
 export function RegisterScreen() {
   const { t } = useTranslation()
@@ -175,13 +142,6 @@ export function RegisterScreen() {
     )
   }
 
-  const consentParts = terms
-    ? t('auth.register.consent', { terms: `${MARK}terms${MARK}`, privacy: `${MARK}privacy${MARK}` }).split(MARK)
-    : []
-  const consentPlain = terms
-    ? t('auth.register.consent', { terms: t('auth.register.termsLink'), privacy: t('auth.register.privacyLink') })
-    : ''
-
   return (
     <AuthScaffold heading={t('auth.register.heading')} subtitle={t('auth.register.subtitleNative')}>
       {choice}
@@ -236,19 +196,10 @@ export function RegisterScreen() {
           onSubmitEditing={terms ? undefined : submit}
         />
       ) : null}
-      {terms ? (
-        <View style={{ marginTop: 16 }}>
-          <Checkbox checked={consent} onChange={(v) => { clearError(); setLocalError(null); setConsent(v) }} accessibilityLabel={consentPlain}>
-            {consentParts.map((part, i) =>
-              i % 2 === 0 ? part
-                : part === 'terms' ? <ExternalLink key={i} url={terms.terms}>{t('auth.register.termsLink')}</ExternalLink>
-                  : <ExternalLink key={i} url={terms.privacy}>{t('auth.register.privacyLink')}</ExternalLink>,
-            )}
-          </Checkbox>
-        </View>
-      ) : null}
+      {terms ? <ConsentCheckbox terms={terms} checked={consent} onChange={(v) => { clearError(); setLocalError(null); setConsent(v) }} /> : null}
       {shownError ? <AuthError message={uiMessage(shownError)} /> : null}
       <GradientButton title={t('auth.register.submit')} onPress={submit} loading={loading} disabled={!rules.ready} />
+      <GoogleSignIn />
       {signInFooter}
     </AuthScaffold>
   )

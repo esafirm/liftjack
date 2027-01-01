@@ -13,7 +13,8 @@ import {
   PasswordRule,
   Screen, scrollBleed,
 } from '../../../src/components/ui'
-import { client } from '../../../src/lib/lyftr'
+import { GoogleConfirm, useGoogleConfirm } from '../../../src/components/settings/GoogleConfirm'
+import { useAuthStore } from '../../../src/lib/lyftr'
 import { useTheme } from '../../../src/theme/useTheme'
 
 // Its own screen rather than a panel inside Settings, matching web's /settings/password.
@@ -27,20 +28,22 @@ import { useTheme } from '../../../src/theme/useTheme'
 export default function ChangePasswordScreen() {
   const { t } = useTranslation()
   const { brand } = useTheme()
+  const changePassword = useAuthStore((s) => s.changePassword)
+  const google = useGoogleConfirm()
 
   const [current, setCurrent] = useState('')
   const [next, setNext] = useState('')
   const [confirm, setConfirm] = useState('')
   const [done, setDone] = useState(false)
 
-  const rules = newPasswordRules({ password: next, confirm, current })
+  const rules = newPasswordRules({ password: next, confirm, current: google.needed ? undefined : current })
 
   const back = () => (router.canGoBack() ? router.back() : router.navigate('/settings'))
 
   const save = useAsyncAction(async () => {
     // The shared client persists the returned token pair, so this device stays signed
     // in while every other one is evicted.
-    await client.userAPI.changePassword({ current_password: current, new_password: next })
+    await google.guard(changePassword(current, next))
     setCurrent(''); setNext(''); setConfirm('')
     setDone(true)
   }, t('settings.account.password.changeFailed'))
@@ -84,24 +87,39 @@ export default function ChangePasswordScreen() {
     )
   }
 
+  const header = google.needed
+    ? { title: t('settings.account.password.setTitle'), subtitle: t('settings.account.password.setSubtitle') }
+    : { title: t('settings.account.password.pageTitle'), subtitle: t('settings.account.password.pageSubtitle') }
+
+  if (google.needed && !google.done) {
+    return (
+      <Screen maxWidth="narrow">
+        <ScrollView style={scrollBleed} showsVerticalScrollIndicator={false}>
+          <View className="gap-5 py-4">
+            <PageHeader back={backNav} {...header} />
+            <Card><GoogleConfirm to="password" /></Card>
+          </View>
+        </ScrollView>
+      </Screen>
+    )
+  }
+
   return (
     <Screen maxWidth="narrow">
       <ScrollView style={scrollBleed} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View className="gap-5 py-4">
-          <PageHeader
-            back={backNav}
-            title={t('settings.account.password.pageTitle')}
-            subtitle={t('settings.account.password.pageSubtitle')}
-          />
+          <PageHeader back={backNav} {...header} />
 
           <Card className="gap-4">
-            <PasswordField
-              id="current-password"
-              label={t('settings.account.password.current')}
-              value={current}
-              onChangeText={setCurrent}
-              textContentType="password"
-            />
+            {google.needed ? null : (
+              <PasswordField
+                id="current-password"
+                label={t('settings.account.password.current')}
+                value={current}
+                onChangeText={setCurrent}
+                textContentType="password"
+              />
+            )}
             {/* newPassword lets the OS keychain offer to generate and save one, and stops
                 it filing the new value under the old password's entry. */}
             <PasswordField
@@ -112,7 +130,7 @@ export default function ChangePasswordScreen() {
               textContentType="newPassword"
             >
               <PasswordRule state={rules.length}>{lengthRuleLabel(next)}</PasswordRule>
-              <PasswordRule state={rules.different}>{differentRuleLabel()}</PasswordRule>
+              {google.needed ? null : <PasswordRule state={rules.different}>{differentRuleLabel()}</PasswordRule>}
             </PasswordField>
             <PasswordField
               id="confirm-password"
@@ -137,7 +155,7 @@ export default function ChangePasswordScreen() {
                 disabled={save.busy}
               />
               <Button
-                title={t('settings.account.password.submit')}
+                title={google.needed ? header.title : t('settings.account.password.submit')}
                 onPress={submit}
                 loading={save.busy}
                 disabled={!rules.ready}

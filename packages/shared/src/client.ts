@@ -25,6 +25,8 @@ export interface ServerInfo {
   // "absent" means no demo account. Guessing wrong here shows a sign-in button that 401s,
   // whereas guessing wrong on registration only hides a link that would have worked.
   demo_mode?: boolean
+  // Optional: read through googleSignIn(); only an explicit true offers it.
+  google_sign_in?: boolean
   // Optional: absent on a server with no invite code. Read through inviteRequired().
   invite_required?: boolean
   // Optional: both present or both absent, read through termsLinks().
@@ -435,6 +437,8 @@ export function createClient(
   const authAPI = {
     login:    (data: types.LoginRequest)    => api.post<{ data: types.AuthResponse }>('/auth/login', data).then(unwrap),
     register: (data: types.RegisterRequest) => api.post<{ data: types.AuthResponse }>('/auth/register', data).then(unwrap),
+    // The person the browser just showed to be at Google, which the server keeps in a cookie: same origin only.
+    google:   (data: types.GoogleRequest) => api.post<{ data: types.AuthResponse }>('/auth/google/finish', data).then(unwrap),
     // Tells the server to retire this device's refresh token. Its own short timeout: it is
     // best-effort, and the caller must not wait on a dead network to finish signing out.
     // It sits under /auth/, so a failure here never goes through the refresh interceptor.
@@ -509,10 +513,12 @@ export function createClient(
       return user
     },
     changePassword: async (data: types.ChangePasswordRequest) => {
-      const res = await api.put<{ data: types.TokenPair }>('/me/password', data)
+      const res = await api.put<{ data: types.TokenPair & { user?: types.User } }>('/me/password', data)
       const pair = res.data.data
       await storage.set(STORAGE_KEYS.access, pair.token)
       await storage.set(STORAGE_KEYS.refresh, pair.refresh_token)
+      // Absent from an older server.
+      return pair.user
     },
   }
 

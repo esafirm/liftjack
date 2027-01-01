@@ -27,7 +27,7 @@ test('a new password keeps this device and signs the others out', async () => {
   const [u, bystander] = [await person(s), await person(s)]
   const a = await u.put('/me/password', { current_password: PASSWORD, new_password: NEW })
   expect(a.status).toBe(200)
-  expect(Object.keys(a.data).sort()).toEqual(['refresh_token', 'token'])
+  expect(Object.keys(a.data).sort()).toEqual(['refresh_token', 'token', 'user'])
   expect(await status(s, a.data.token)).toBe(200)
   expect((await refresh(s, a.data.refresh_token)).status).toBe(200)
   expect(await status(s, u.other.token)).toBe(401)

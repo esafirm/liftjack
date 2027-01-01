@@ -34,6 +34,18 @@ openssl rand -base64 48 | npx wrangler secret put JWT_SECRET
 Until `JWT_SECRET` is set, every API call fails on purpose. `REGISTRATION` in `wrangler.jsonc` is `first-user`: the first account made is the admin and closes the door
 behind it, so make yours right after the deploy. `open` and `closed` are the other choices.
 
+## Sign in with Google
+
+Off until both settings are there:
+
+1. In [Google Cloud Console](https://console.cloud.google.com/auth/clients), create an OAuth client of type Web application. Its authorized redirect URI is `https://<your domain>/api/v1/auth/google/callback`.
+2. On the consent screen, `openid` and `email` are the only scopes. Publish the app, or only its test users get in.
+3. Run `npx wrangler secret put GOOGLE_CLIENT_ID` and `npx wrangler secret put GOOGLE_CLIENT_SECRET`.
+
+`REGISTRATION` and `INVITE_CODE` hold for new accounts made this way too. An account that already has the Google address is connected once its
+password is given. To try it locally, add `http://localhost:8787/api/v1/auth/google/callback` to the client and both settings to `.dev.vars`, and
+start with `npx wrangler dev --host localhost:8787`, as it goes by the domain in `wrangler.jsonc` otherwise.
+
 ## Limits of the free plan
 
 - 100,000 requests and 100,000 written rows a day. Importing about 1,600 workouts of 20 sets uses a day's rows. What was stored stays, and sending the file again the next day adds the rest.

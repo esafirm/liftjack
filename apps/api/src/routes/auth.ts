@@ -1,10 +1,11 @@
 import { createHash, timingSafeEqual } from 'node:crypto'
 import type { App, Ctx } from '../context.ts'
 import { ApiError } from '../errors.ts'
+import { finishGoogle, forgetGoogle, googleEnabled, googleIdentity, startGoogle } from '../google.ts'
 import { checkPassword, hashPassword, passwordTooLong } from '../password.ts'
 import { addressOf, limitByAddress, Limiter } from '../ratelimit.ts'
 import { revokeRefreshToken, spendRefreshToken, startSession } from '../stores/refresh.ts'
-import { accountByEmail, accountById, createUser, endSessions, isDemoEmail, registrationOpen, type Account } from '../stores/users.ts'
+import { accountByEmail, accountByGoogle, accountById, connectGoogle, createUser, endSessions, isDemoEmail, registrationOpen, type Account } from '../stores/users.ts'
 import { readToken } from '../token.ts'
 import { bodyOf, bool, object, text } from '../validate.ts'
 
@@ -12,6 +13,7 @@ const REGISTER = object({
   email: text({ required: true, email: true }), password: text({ required: true, min: 8 }), invite_code: text(), consent: bool(),
 })
 const LOGIN = object({ email: text({ required: true, email: true }), password: text({ required: true }) })
+const GOOGLE = object({ password: text(), invite_code: text(), consent: bool() })
 
 /** Digests are compared, so the time doesn't tell how much of a code was right or how long it is. */
 function inviteAccepted(wanted: string, given: string) {
@@ -30,6 +32,38 @@ export function authRoutes(api: App, ctx: Ctx) {
   const byPair = new Limiter(5, 5, ctx.now)
   const byEmail = new Limiter(20, 20, ctx.now)
 
+  /** What a new account needs besides its address. */
+  function admit(invite: string, consent: boolean) {
+    if (!registrationOpen(ctx)) throw new ApiError('REGISTRATION_CLOSED')
+    if (!inviteAccepted(config.inviteCode, invite)) throw new ApiError('INVITE_CODE_INVALID')
+    if (consentRequired && !consent) throw new ApiError('CONSENT_REQUIRED')
+  }
+
+  /** The account behind an address and its password. */
+  async function byPassword(address: string, email: string, password: string): Promise<Account> {
+    // Spent before the lookup, so an address with no account is limited like one that has one. A right
+    // password gives it back. The demo's password is published and every visitor shares the account.
+    const key = email.toLowerCase()
+    const pair = `${address}|${key}`
+    const limited = !(config.demoMode && isDemoEmail(key))
+    if (limited) {
+      byPair.spend(pair)
+      try {
+        byEmail.spend(key)
+      } catch (err) {
+        byPair.refund(pair)
+        throw err
+      }
+    }
+    const account = accountByEmail(ctx, email)
+    if (!(await checkPassword(password, account?.passwordHash)) || !account) throw new ApiError('INVALID_CREDENTIALS')
+    if (limited) {
+      byPair.refund(pair)
+      byEmail.refund(key)
+    }
+    return account
+  }
+
   api.get('/info', (c) => c.json({
     data: {
       name: 'Liftjack',
@@ -45,6 +79,7 @@ export function authRoutes(api: App, ctx: Ctx) {
       log_client_id: true,
       onboarding: true,
       hide_sections: true,
+      ...(googleEnabled(ctx) && { google_sign_in: true }),
       ...(config.inviteCode && { invite_required: true }),
       ...(consentRequired && { terms_url: config.termsUrl, privacy_url: config.privacyUrl }),
     },
@@ -54,8 +89,7 @@ export function authRoutes(api: App, ctx: Ctx) {
     // The cheap refusals come first: hashing for anyone who asks would be free work for them.
     if (!registrationOpen(ctx)) throw new ApiError('REGISTRATION_CLOSED')
     const body = await bodyOf(c, REGISTER)
-    if (!inviteAccepted(config.inviteCode, body.invite_code)) throw new ApiError('INVITE_CODE_INVALID')
-    if (consentRequired && !body.consent) throw new ApiError('CONSENT_REQUIRED')
+    admit(body.invite_code, body.consent)
     if (passwordTooLong(body.password)) throw new ApiError('PASSWORD_TOO_LONG')
     const hash = await hashPassword(body.password)
     return c.json(answer(createUser(ctx, body.email, hash, consentRequired)), 201)
@@ -63,28 +97,35 @@ export function authRoutes(api: App, ctx: Ctx) {
 
   api.post('/auth/login', perAddress(), async (c) => {
     const body = await bodyOf(c, LOGIN)
-    // Spent before the lookup, so an address with no account is limited like one that has one. A right
-    // password gives it back. The demo's password is published and every visitor shares the account.
-    const email = body.email.toLowerCase()
-    const pair = `${addressOf(c.req)}|${email}`
-    const limited = !(config.demoMode && isDemoEmail(email))
-    if (limited) {
-      byPair.spend(pair)
-      try {
-        byEmail.spend(email)
-      } catch (err) {
-        byPair.refund(pair)
-        throw err
-      }
-    }
-    const account = accountByEmail(ctx, body.email)
-    if (!(await checkPassword(body.password, account?.passwordHash)) || !account) throw new ApiError('INVALID_CREDENTIALS')
-    if (limited) {
-      byPair.refund(pair)
-      byEmail.refund(email)
-    }
-    return c.json(answer(account))
+    return c.json(answer(await byPassword(addressOf(c.req), body.email, body.password)))
   })
+
+  if (googleEnabled(ctx)) {
+    api.get('/auth/google/start', perAddress(), (c) => startGoogle(c, ctx))
+    api.get('/auth/google/callback', perAddress(), (c) => finishGoogle(c, ctx))
+
+    // The app calls it once the browser is back. Each refusal says what is still missing, and it calls again with that.
+    api.post('/auth/google/finish', perAddress(), async (c) => {
+      const body = await bodyOf(c, GOOGLE)
+      const google = googleIdentity(c, ctx)
+      if (!google) throw new ApiError('GOOGLE_SIGN_IN_EXPIRED')
+      let account = accountByGoogle(ctx, google.sub)
+      const sameEmail = account ? undefined : accountByEmail(ctx, google.email)
+      if (sameEmail) {
+        // Nobody had to prove an address to sign up with it, so whoever made this account shows that it is theirs.
+        if (!sameEmail.passwordHash) throw new ApiError('EMAIL_TAKEN')
+        if (!body.password) throw new ApiError('GOOGLE_ACCOUNT_EXISTS', { email: sameEmail.user.email })
+        const { user } = await byPassword(addressOf(c.req), google.email, body.password)
+        account = connectGoogle(ctx, user.id, google.sub)
+      }
+      if (!account) {
+        admit(body.invite_code, body.consent)
+        account = createUser(ctx, google.email, '', consentRequired, google.sub)
+      }
+      forgetGoogle(c)
+      return c.json(answer(account))
+    })
+  }
 
   api.post('/auth/refresh', perAddress(), async (c) => {
     const { refresh_token } = await bodyOf(c, object({ refresh_token: text() }))

@@ -58,7 +58,7 @@ test('registering signs in, and the first account is the admin', async () => {
   const s = server()
   const a = await register(s, 'New@Example.com')
   expect(a.status).toBe(201)
-  expect(a.data.user).toEqual({ id: 1, email: 'New@Example.com', is_admin: true, created_at: expect.stringMatching(/^20\d\d-\d\d-\d\dT[\d:]{8}Z$/), updated_at: expect.any(String) })
+  expect(a.data.user).toEqual({ id: 1, email: 'New@Example.com', is_admin: true, has_password: true, created_at: expect.stringMatching(/^20\d\d-\d\d-\d\dT[\d:]{8}Z$/), updated_at: expect.any(String) })
   expect((await s.call('GET', '/me', undefined, a.data.token)).data).toEqual(a.data.user)
   expect((await s.call('GET', '/settings', undefined, a.data.token)).data.weight_unit).toBe('lbs')
   expect(outcome(await register(s, 'new@example.com'))).toEqual([409, 'EMAIL_TAKEN'])

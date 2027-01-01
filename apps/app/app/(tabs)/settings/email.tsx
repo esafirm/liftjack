@@ -13,6 +13,7 @@ import {
   PasswordField,
   Screen, scrollBleed,
 } from '../../../src/components/ui'
+import { GoogleConfirm, useGoogleConfirm } from '../../../src/components/settings/GoogleConfirm'
 import { useAuthStore } from '../../../src/lib/lyftr'
 import { useTheme } from '../../../src/theme/useTheme'
 
@@ -25,6 +26,7 @@ export default function ChangeEmailScreen() {
   const { brand } = useTheme()
   const user = useAuthStore((s) => s.user)
   const changeEmail = useAuthStore((s) => s.changeEmail)
+  const google = useGoogleConfirm()
 
   const [email, setEmail] = useState('')
   const [current, setCurrent] = useState('')
@@ -35,13 +37,13 @@ export default function ChangeEmailScreen() {
 
   const save = useAsyncAction(async () => {
     const onlyCase = onlyLetterCaseChanged(email, user?.email)
-    const updated = await changeEmail(email, current)
+    const updated = await google.guard(changeEmail(email, current))
     setCurrent('')
     setCaseOnly(onlyCase)
     setChangedTo(updated.email)
   }, t('settings.account.email.changeFailed'))
 
-  const ready = emailChanged(email, user?.email) && !!current
+  const ready = emailChanged(email, user?.email) && (google.needed || !!current)
 
   const submit = () => {
     if (!ready) return
@@ -77,15 +79,32 @@ export default function ChangeEmailScreen() {
     )
   }
 
+  const header = (
+    <PageHeader
+      back={backNav}
+      title={t('settings.account.email.pageTitle')}
+      subtitle={t('settings.account.email.pageSubtitle')}
+    />
+  )
+
+  if (google.needed && !google.done) {
+    return (
+      <Screen maxWidth="narrow">
+        <ScrollView style={scrollBleed} showsVerticalScrollIndicator={false}>
+          <View className="gap-5 py-4">
+            {header}
+            <Card><GoogleConfirm to="email" /></Card>
+          </View>
+        </ScrollView>
+      </Screen>
+    )
+  }
+
   return (
     <Screen maxWidth="narrow">
       <ScrollView style={scrollBleed} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View className="gap-5 py-4">
-          <PageHeader
-            back={backNav}
-            title={t('settings.account.email.pageTitle')}
-            subtitle={t('settings.account.email.pageSubtitle')}
-          />
+          {header}
 
           <Card className="gap-4">
             <View className="gap-1">
@@ -106,13 +125,15 @@ export default function ChangeEmailScreen() {
               textContentType="emailAddress"
               autoFocus
             />
-            <PasswordField
-              id="current-password"
-              label={t('settings.account.password.current')}
-              value={current}
-              onChangeText={setCurrent}
-              textContentType="password"
-            />
+            {google.needed ? null : (
+              <PasswordField
+                id="current-password"
+                label={t('settings.account.password.current')}
+                value={current}
+                onChangeText={setCurrent}
+                textContentType="password"
+              />
+            )}
 
             {save.error ? <Alert variant="error">{save.error}</Alert> : null}
 

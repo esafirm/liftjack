@@ -14,8 +14,11 @@ export interface AuthStore {
   hydrate:   () => Promise<void>
   login:     (email: string, password: string) => Promise<void>
   register:  (email: string, password: string, extra?: RegisterExtra) => Promise<void>
+  /** Throws the refusal, which says what to ask for next; it is not kept in `error`. */
+  google:    (answers: types.GoogleRequest) => Promise<void>
   logout:    () => Promise<void>
   changeEmail: (email: string, currentPassword: string) => Promise<types.User>
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>
   clearError: () => void
 }
 
@@ -94,6 +97,14 @@ export function createAuthStore(client: LyftrClient, storage: StorageAdapter) {
       }
     },
 
+    google: async (answers) => {
+      const data = await client.authAPI.google(answers)
+      await storage.set(STORAGE_KEYS.access, data.token)
+      await storage.set(STORAGE_KEYS.refresh, data.refresh_token)
+      await storage.set(STORAGE_KEYS.user, JSON.stringify(data.user))
+      set({ user: data.user, isAuthenticated: true, error: null })
+    },
+
     logout: async () => {
       // Read before the storage is cleared, sent after, and never awaited: signing out has to
       // work with no network, and what the server learns is a courtesy (it stops a copied
@@ -121,6 +132,13 @@ export function createAuthStore(client: LyftrClient, storage: StorageAdapter) {
       await storage.set(STORAGE_KEYS.user, JSON.stringify(user))
       set({ user })
       return user
+    },
+
+    changePassword: async (currentPassword, newPassword) => {
+      const user = await client.userAPI.changePassword({ current_password: currentPassword, new_password: newPassword })
+      if (!user) return
+      await storage.set(STORAGE_KEYS.user, JSON.stringify(user))
+      set({ user })
     },
 
     clearError: () => set({ error: null }),

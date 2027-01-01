@@ -6,6 +6,7 @@ jest.mock('@lyftr/shared', () => ({ useTranslation: () => ({ t: (k: string) => k
 jest.mock('../authui', () => {
   const { Pressable, Text } = require('react-native')
   return {
+    AuthDivider: () => null,
     SecondaryButton: ({ title, onPress }: any) => (
       <Pressable accessibilityRole="button" onPress={onPress}><Text>{title}</Text></Pressable>
     ),

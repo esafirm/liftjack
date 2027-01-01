@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Linking, Platform, Pressable, Text, View } from 'react-native'
 import { AuthScaffold } from '../../src/components/AuthScaffold'
-import { IconInput, GradientButton, AuthDivider, AuthError, AuthLink, Footer } from '../../src/components/authui'
+import { IconInput, GradientButton, AuthError, AuthLink, Footer } from '../../src/components/authui'
 import { ServerChoice } from '../../src/components/auth/ServerChoice'
 import { DemoButton } from '../../src/components/auth/DemoButton'
+import { GoogleSignIn } from '../../src/components/auth/GoogleSignIn'
 import { demoMode, needsOwnServerUrl, registrationOpen, uiMessage, useTranslation, type UiMessage } from '@lyftr/shared'
 import { useAuthStore, useServerInfo, useServerStore } from '../../src/lib/lyftr'
 import { useTheme } from '../../src/theme/useTheme'
@@ -78,7 +79,7 @@ export default function Login() {
           />
           {shownError ? <AuthError message={uiMessage(shownError)} /> : null}
           <GradientButton title={t('auth.login.submit')} onPress={submit} loading={loading} />
-          <AuthDivider />
+          <GoogleSignIn />
           <DemoButton demoEnabled={demoMode(serverInfo)} signIn={login} onFailed={demoFailed} />
         </>
       )}
