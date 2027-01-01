@@ -67,7 +67,7 @@ test('import a CSV, create the unknown exercise, find the workouts, and a second
   await expect(importBtn).toBeEnabled()
   await importBtn.click()
 
-  await expect(page.getByRole('heading', { name: '2 workouts are in Lyftr' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '2 workouts are in Liftjack' })).toBeVisible()
   await expect(page.getByText('Workouts imported')).toBeVisible()
   await expect(page.getByText('Exercise created')).toBeVisible()
   expect(await noHorizontalScroll(page)).toBe(true)
@@ -80,7 +80,7 @@ test('import a CSV, create the unknown exercise, find the workouts, and a second
   await pickFile(page)
   // Nothing new: one message and a way out, not a unit question for a file that writes nothing.
   await expect(page.getByText('Nothing new in this file')).toBeVisible()
-  await expect(page.getByText('All 2 workouts in it are already in Lyftr.')).toBeVisible()
+  await expect(page.getByText('All 2 workouts in it are already in Liftjack.')).toBeVisible()
   await expect(page.getByRole('radio', { name: 'kg', exact: true })).toHaveCount(0)
   const done = primary(page, /^Done$/)
   await expect(done).toBeEnabled()
@@ -88,13 +88,11 @@ test('import a CSV, create the unknown exercise, find the workouts, and a second
   await expect(page).toHaveURL(/\/settings\/data$/)
 })
 
-// Three names the catalog only resembles (e2e/oedb-stub/catalog.json holds "Atlas Stones",
-// "Atlas Stone Trainer" and "Balance Board", which the three `Zz` names below resemble; rename
-// those and the suggestions here stop appearing): each row offers its best match inline, one tap takes it,
+// Three names the catalog only resembles: each row offers its best match inline, one tap takes it,
 // and "Use suggestions" settles the rest together.
 test('a suggestion is taken inline and Use suggestions settles the others', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  const names = [`Zz Atlas Stones ${TAG}`, `Zz Balance Board ${TAG}`, `Zz Atlas Stone Trainer ${TAG}`]
+  const names = [`Zz Turkish Get-Up ${TAG}`, `Zz Battle Ropes ${TAG}`, `Zz Turkish Get-Up Hold ${TAG}`]
   // One timestamp for every row: the three names are one workout.
   const at = `2026-04-02 18:30:${rand()}`
   const suggest = 'Date,Workout Name,Duration,Exercise Name,Set Order,Weight (kg),Reps\n' +

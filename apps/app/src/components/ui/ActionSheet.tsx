@@ -76,7 +76,7 @@ export function ActionSheet({
         ) : (title || subtitle) ? (
           <View nativeID={headingId} className="items-center pb-5">
             {title ? (
-              <AppText variant="label" color="muted" className="uppercase" style={{ letterSpacing: 1.5 }}>
+              <AppText variant="label" color="muted">
                 {title}
               </AppText>
             ) : null}

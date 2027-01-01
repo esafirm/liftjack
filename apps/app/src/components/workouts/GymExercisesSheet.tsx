@@ -6,6 +6,7 @@ import { AppText, Sheet, SheetButton } from '../ui'
 import { currentStep, interactive } from '../ui/interaction'
 import { useTheme } from '../../theme/useTheme'
 import { ReorderList } from './ReorderExercisesSheet'
+import type { Muscles } from './MuscleThumb'
 import { ExerciseThumb } from './superset'
 
 export type ExercisesSheetMode = 'list' | 'reorder'
@@ -21,6 +22,7 @@ export interface ExerciseProgress {
   /** Set when it is in a superset. */
   superset?: { letter: string; position: number; total: number }
   imageUrl?: string
+  muscles?: Muscles
   photo?: { exerciseId: number; photoId?: string }
   /** groupColorIndex of the row; only read when it is in a superset. */
   colorIndex?: number
@@ -106,7 +108,7 @@ function Body({
             className={`h-11 flex-row items-center gap-1.5 rounded-xl px-4 active:scale-95 ${reorder ? 'bg-primary' : 'border border-surface-border bg-surface-muted'} ${interactive(reorder ? 'hover:bg-primary-hover' : 'hover:bg-surface-border')}`}
           >
             {reorder ? null : <ArrowUpDown size={14} color={colors.txSecondary} />}
-            <Text className={`font-sans-semibold text-sm ${reorder ? 'text-white' : 'text-tx-secondary'}`} numberOfLines={1}>
+            <Text className={`font-sans-semibold text-sm ${reorder ? 'text-tx-inverse' : 'text-tx-secondary'}`} numberOfLines={1}>
               {reorder ? t('common.done') : t('workouts.reorder.button')}
             </Text>
           </Pressable>
@@ -150,6 +152,7 @@ function Body({
                   <Text className="font-sans-bold text-sm" style={{ color: here ? accent : colors.txMuted, fontVariant: ['tabular-nums'], minWidth: 18 }}>{i + 1}</Text>
                   <ExerciseThumb
                     url={e.imageUrl}
+                    muscles={e.muscles}
                     photo={e.photo}
                     size={36}
                     tag={e.superset ? `${e.superset.letter}${e.superset.position}` : undefined}

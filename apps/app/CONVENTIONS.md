@@ -1,4 +1,4 @@
-# Lyftr Mobile — Conventions
+# Liftjack Mobile — Conventions
 
 Read this before touching `apps/app/`. It is the native analog of the old web app's
 conventions: same design language, same tokens — expressed in React Native / Expo idioms.

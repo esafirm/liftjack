@@ -6,7 +6,7 @@ import {
   Layers, Moon, Pencil, Play, TimerOff, TrendingUp, Trash2, X,
 } from '../../../src/components/ui/icons'
 import { useAsyncAction,
-  activeSessionExercisesForDay, allExercises, dayLabel, displayWeight, sessionNameForDay,
+  activeSessionExercisesForDay, allExercises, dayLabel, displayWeight, formatDuration, sessionNameForDay,
   weightShort, type Program, type ProgramSet, formatDate, uiMessage, useTranslation, type UiMessage
 } from '@lyftr/shared'
 import { AppText, Button, ConfirmSheet, ErrorState, IconButton, Loading, PageHeader, Screen, scrollBleed, deleteConfirmProps } from '../../../src/components/ui'
@@ -35,7 +35,6 @@ const activeHref = '/workouts/active' as unknown as Href
 const SUGGESTION_CAP = 3
 
 function SetChip({ set, isBest, hasSuggestion, unit }: { set: ProgramSet; isBest: boolean; hasSuggestion: boolean; unit: string }) {
-  const { t } = useTranslation()
   return (
     <View
       className={`px-2.5 py-1.5 rounded-lg border ${
@@ -44,8 +43,9 @@ function SetChip({ set, isBest, hasSuggestion, unit }: { set: ProgramSet; isBest
       }`}
     >
       <AppText variant="caption" color={hasSuggestion ? 'secondary' : isBest ? 'brand' : 'secondary'} style={{ fontVariant: ['tabular-nums'] }}>
-        {set.target_reps > 0 ? set.target_reps : '—'} ×{' '}
-        {set.target_weight > 0 ? `${displayWeight(set.target_weight, unit)} ${unit}` : t('weight.bodyweightShort')}
+        {set.target_duration && !set.target_reps
+          ? formatDuration(set.target_duration)
+          : `${set.target_reps > 0 ? set.target_reps : '—'} × ${targetWeightLabel(set.target_weight, unit)}`}
       </AppText>
     </View>
   )
@@ -397,7 +397,7 @@ export default function ProgramDetail() {
           {/* Header card */}
           <View className="bg-surface-raised border border-surface-border rounded-2xl p-4">
             <View className="flex-row items-start gap-3">
-              <ExerciseImage url={allExs[0]?.exercise?.image_url} photo={allExs[0] ? { exerciseId: allExs[0].exercise_id, photoId: allExs[0].exercise?.photo_id } : undefined} size="hero" fallbackIcon={BookOpen} />
+              <ExerciseImage url={allExs[0]?.exercise?.image_url} muscles={allExs[0]?.exercise} photo={allExs[0] ? { exerciseId: allExs[0].exercise_id, photoId: allExs[0].exercise?.photo_id } : undefined} size="hero" fallbackIcon={BookOpen} />
               <View className="flex-1">
                 <AppText variant="heading" headingLevel={1}>{program.name}</AppText>
                 <AppText variant="body" color="muted" className="mt-0.5">
@@ -479,16 +479,16 @@ export default function ProgramDetail() {
                       }`}
                     >
                     {day.is_rest_day
-                      ? <Moon size={14} color={isSelected ? '#ffffff' : colors.txMuted} />
-                      : <Dumbbell size={14} color={isSelected ? '#ffffff' : accent} />}
-                    <AppText variant="label" style={{ color: isSelected ? '#ffffff' : (day.is_rest_day ? colors.txMuted : colors.txSecondary) }} numberOfLines={1}>
+                      ? <Moon size={14} color={isSelected ? colors.txInverse : colors.txMuted} />
+                      : <Dumbbell size={14} color={isSelected ? colors.txInverse : accent} />}
+                    <AppText variant="label" style={{ color: isSelected ? colors.txInverse : (day.is_rest_day ? colors.txMuted : colors.txSecondary) }} numberOfLines={1}>
                       {dayLabel(day, day.order_index)}
                     </AppText>
                     {/* Textual chip, not a bare dot — a color-only marker isn't
                         distinguishable by shape/text (a11y) and reads as decoration. */}
                     {isToday ? (
                       <View className={`rounded-full px-1.5 py-0.5 ${isSelected ? 'bg-black/20' : 'bg-brand-500/15'}`}>
-                        <AppText variant="caption" style={{ color: isSelected ? '#ffffff' : accent, letterSpacing: 0.5 }}>{t('common.todayChip')}</AppText>
+                        <AppText variant="caption" style={{ color: isSelected ? colors.txInverse : accent, letterSpacing: 0.5 }}>{t('common.todayChip')}</AppText>
                       </View>
                     ) : null}
                     </View>
@@ -541,7 +541,7 @@ export default function ProgramDetail() {
                   className={`relative overflow-hidden active:scale-[0.99] ${slot.grouped ? '' : `bg-surface-raised border border-surface-border rounded-2xl ${interactive('hover:border-brand-500/40')}`}`}
                 >
                   <View className="flex-row items-center gap-3 p-4">
-                    {slot.grouped ? <ExerciseThumb url={ex.exercise?.image_url} photo={{ exerciseId: ex.exercise_id, photoId: ex.exercise?.photo_id }} tag={slot.tag} colorIndex={slot.colorIndex} /> : <ExerciseImage url={ex.exercise?.image_url} photo={{ exerciseId: ex.exercise_id, photoId: ex.exercise?.photo_id }} />}
+                    {slot.grouped ? <ExerciseThumb url={ex.exercise?.image_url} muscles={ex.exercise} photo={{ exerciseId: ex.exercise_id, photoId: ex.exercise?.photo_id }} tag={slot.tag} colorIndex={slot.colorIndex} /> : <ExerciseImage url={ex.exercise?.image_url} muscles={ex.exercise} photo={{ exerciseId: ex.exercise_id, photoId: ex.exercise?.photo_id }} />}
                     <View className="flex-1">
                       <AppText variant="subheading" numberOfLines={1}>{ex.exercise?.name}</AppText>
                       <View className="flex-row items-center gap-2 mt-0.5">

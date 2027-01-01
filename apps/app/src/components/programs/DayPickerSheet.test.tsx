@@ -86,9 +86,9 @@ describe('DayPickerSheet', () => {
     expect(screen.queryByText('Rest day')).toBeNull()
   })
 
-  it('marks the due day with a TODAY chip', async () => {
+  it('marks the due day with a Today chip', async () => {
     await render(<DayPickerSheet program={program(days, 2)} onSelect={() => {}} onClose={() => {}} />)
-    expect(screen.getByText('TODAY')).toBeTruthy()
+    expect(screen.getByText('Today')).toBeTruthy()
   })
 
   it('selecting a day fires onSelect with the program and that day', async () => {

@@ -115,7 +115,7 @@ export default function Programs() {
     return (
       <Screen>
         <View className="flex-1 gap-5 py-4">
-          <PageHeader title={t('programs.title')} subtitle={t('programs.subtitle')} />
+          <PageHeader title={t('programs.title')} />
           <ErrorState size="page" title={t('programs.list.loadFailed')} message={listError} onRetry={retryList} retrying={loading} />
         </View>
       </Screen>
@@ -169,7 +169,6 @@ export default function Programs() {
           <View className="gap-5 py-4">
             <PageHeader
               title={t('programs.title')}
-              subtitle={t('programs.subtitle')}
               action={
                 <IconButton
                   icon={Plus}

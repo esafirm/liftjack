@@ -20,7 +20,7 @@ export function SettingsGroup({ title, footnote, children, className = '' }: Pro
   return (
     <View className={className}>
       {title ? (
-        <AppText variant="caption" color="muted" className="mb-2 ml-1 uppercase tracking-wider">
+        <AppText variant="caption" color="muted" className="mb-2 ml-1">
           {title}
         </AppText>
       ) : null}

@@ -65,7 +65,7 @@ const BrowseRow = memo(function BrowseRow({ exercise, card = false }: { exercise
         ? `${PRESS.card} rounded-xl border border-surface-border bg-surface-raised motion-safe:transition-colors motion-safe:duration-[120ms] ${interactive('hover:border-brand-500/40')}`
         : `${PRESS.row} ${interactive('hover:bg-surface-muted/60', { inset: true })}`}`}
     >
-      <ExerciseImage url={exercise.image_url} photo={{ exerciseId: exercise.id, photoId: exercise.photo_id }} />
+      <ExerciseImage url={exercise.image_url} muscles={exercise} photo={{ exerciseId: exercise.id, photoId: exercise.photo_id }} />
       <View className="flex-1">
         <AppText variant="subheading" numberOfLines={2}>{exercise.name}</AppText>
         <View className="mt-0.5 flex-row flex-wrap items-center gap-1.5">

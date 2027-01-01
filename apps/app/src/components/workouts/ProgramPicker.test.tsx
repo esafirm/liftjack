@@ -65,7 +65,7 @@ describe('ProgramPicker (mobile)', () => {
     expect(screen.getByText('Cargar desde un programa')).toBeTruthy()
     await fireEvent.press(await screen.findByText('PPL'))
     expect(screen.getByText('Elige un día para rellenar los ejercicios')).toBeTruthy()
-    expect(screen.getByText('HOY')).toBeTruthy()
+    expect(screen.getByText('Hoy')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Cerrar selector de programas' })).toBeTruthy()
   })
 
@@ -97,13 +97,13 @@ describe('ProgramPicker (mobile)', () => {
     expect(screen.queryByText('Rest day')).toBeNull()
   })
 
-  it('marks the due day with a TODAY chip in the day step', async () => {
+  it('marks the due day with a Today chip in the day step', async () => {
     await open([multiDay()])
     await fireEvent.press(await screen.findByText('PPL'))
     // The chip sits inside the due day's row (the unnamed "Day 3"), not Push's.
     const due = screen.getByRole('button', { name: /Day 3/ })
-    expect(within(due).getByText('TODAY')).toBeTruthy()
-    expect(within(screen.getByRole('button', { name: /Push/ })).queryByText('TODAY')).toBeNull()
+    expect(within(due).getByText('Today')).toBeTruthy()
+    expect(within(screen.getByRole('button', { name: /Push/ })).queryByText('Today')).toBeNull()
   })
 
   it('picking a day fires onSelect with the program and that day', async () => {

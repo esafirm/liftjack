@@ -4,7 +4,7 @@ import { createMemoryStorage } from '../testing/memoryStorage'
 import type { LogOutboxEntry } from '../types'
 
 const SERVER = 'https://lyftr.example'
-const info = (flags: Record<string, boolean>) => ({ ok: true as const, info: { name: 'Lyftr', version: '1', ...flags } })
+const info = (flags: Record<string, boolean>) => ({ ok: true as const, info: { name: 'Liftjack', version: '1', ...flags } })
 const answered = (status: number, data: unknown) => ({ response: { status, data } })
 
 const weight = (id: string, day: string, over: Partial<LogOutboxEntry> = {}): LogOutboxEntry => ({

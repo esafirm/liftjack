@@ -3,23 +3,21 @@ import { Text as RNText, TextProps, TextStyle } from 'react-native'
 import { semanticInk, type SemanticTone } from '@lyftr/shared'
 import { useTheme } from '../../theme/useTheme'
 
-// The ONLY sanctioned way to render text. The brand fonts (Outfit for display,
-// Plus Jakarta Sans for body) are loaded per-weight in app/_layout.tsx — each weight
-// is a separate fontFamily, so bare `font-bold`/`font-semibold` classNames silently
-// fall back to the SYSTEM font. Routing all text through these variants is what
-// actually puts the loaded fonts on screen (and keeps the type scale consistent
-// with the web app: Outfit headings, Jakarta body, same token colors).
+// The ONLY sanctioned way to render text. The font (Archivo, a little wide, in assets/fonts) is
+// loaded per weight in app/_layout.tsx, and each weight is a separate fontFamily, so bare
+// `font-bold`/`font-semibold` classNames silently fall back to the SYSTEM font. Routing all text
+// through these variants is what puts the loaded font on screen.
 
 export type TextVariant =
-  | 'display' // hero / brand moments (Outfit 800)
-  | 'title' // page titles — the H1 (Outfit 700, 2xl)
-  | 'heading' // card / modal headings (Outfit 700, lg)
-  | 'subheading' // row titles, small headings (Jakarta 700, sm)
-  | 'body' // default copy (Jakarta 500)
-  | 'bodySemibold' // emphasized copy, button-ish text (Jakarta 600)
-  | 'caption' // secondary small print (Jakarta 500, xs)
-  | 'label' // uppercase micro-labels above fields/sections (Jakarta 700)
-  | 'numeric' // big metric values (Outfit 800, tabular)
+  | 'display' // hero / brand moments
+  | 'title' // page titles — the H1
+  | 'heading' // card / modal headings
+  | 'subheading' // row titles, small headings
+  | 'body' // default copy
+  | 'bodySemibold' // emphasized copy, button-ish text
+  | 'caption' // secondary small print
+  | 'label' // small labels above fields/sections
+  | 'numeric' // big metric values
 
 export type TextColor =
   | 'primary'
@@ -33,14 +31,14 @@ export type TextColor =
   | 'white'
 
 const VARIANT: Record<TextVariant, string> = {
-  display: 'font-display-heavy text-[28px] tracking-tight',
+  display: 'font-display-heavy text-[32px] tracking-tight',
   title: 'font-display text-2xl tracking-tight',
   heading: 'font-display text-lg',
   subheading: 'font-sans-bold text-sm',
   body: 'font-sans text-[15px]',
   bodySemibold: 'font-sans-semibold text-[15px]',
   caption: 'font-sans text-xs',
-  label: 'font-sans-bold text-[11px] uppercase tracking-widest',
+  label: 'font-sans-semibold text-[13px]',
   numeric: 'font-display-heavy text-3xl',
 }
 

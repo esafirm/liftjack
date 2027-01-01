@@ -1,5 +1,5 @@
 import { i18n } from '../i18n'
-import { BODYWEIGHT_STEP, PLATE_STEP, REP_STEP, clampStep, clampValue, formatNumber, sanitizeNumericInput } from './number'
+import { BODYWEIGHT_STEP, PLATE_STEP, REP_STEP, clampStep, clampValue, formatNumber, sanitizeNumericInput, withinCap } from './number'
 
 // The stepping math behind every +/- button in the app. It used to be covered only
 // through WeightInput's buttons; those moved to StepperTile (#91), so it's tested
@@ -152,6 +152,17 @@ describe('sanitizeNumericInput', () => {
   it('leaves an empty field empty', () => {
     expect(dec('')).toBe('')
     expect(dec(',')).toBe('.')
+  })
+})
+
+describe('withinCap', () => {
+  it('takes what fits, refuses what passes the cap, and always lets a value down', () => {
+    expect(withinCap('2000', 2000, '200')).toBe(true)
+    expect(withinCap('2000.1', 2000, '2000')).toBe(false)
+    expect(withinCap('5000', 2000, '')).toBe(false)
+    expect(withinCap('', 2000, '5')).toBe(true)
+    // A value stored over the cap before there was one.
+    expect(withinCap('3000', 2000, '30000')).toBe(true)
   })
 })
 

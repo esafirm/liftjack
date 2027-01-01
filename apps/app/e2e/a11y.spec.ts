@@ -92,7 +92,7 @@ test.describe('the page language follows the app language', () => {
 // Colour contrast in both themes, on every top-level screen and the login screen. The web lifts
 // muted text, solid brand fills and a few literal inks to AA (useDocumentChrome, theme.ts);
 // native keeps the shared palette. The scanned account is populated: an empty one renders no
-// muscle chips, no TODAY / UP NEXT tag, no weight delta and no meal pills, which is where the
+// muscle chips, no Today tag, no weight delta and no meal pills, which is where the
 // contrast failures were. Each scan first waits for the seeded thing it exists to measure, so it
 // cannot pass by scanning an empty screen.
 const SEED_WORKOUT = 'E2E Contrast Workout'
@@ -128,7 +128,7 @@ test.describe('axe: colour contrast meets WCAG AA', () => {
       })),
     })).id
 
-    // Seven working days: whichever one is current, TODAY and UP NEXT render.
+    // Seven working days: whichever one is current, its Today chip renders.
     seeded.programId = (await post('/programs', {
       name: SEED_PROGRAM, notes: '',
       days: Array.from({ length: 7 }, (_, i) => ({
@@ -160,8 +160,7 @@ test.describe('axe: colour contrast meets WCAG AA', () => {
     '/': {
       path: () => '/',
       ready: async page => {
-        await expect(page.getByText(/^Up next/i).first()).toBeVisible()
-        await expect(page.getByText(/7d · ↓/).first()).toBeVisible()
+        await expect(page.getByRole('main').getByRole('button', { name: 'Start', exact: true })).toBeVisible()
       },
     },
     '/workouts': { path: () => '/workouts', ready: async page => { await expect(page.getByText(SEED_WORKOUT).first()).toBeVisible() } },
@@ -187,11 +186,11 @@ test.describe('axe: colour contrast meets WCAG AA', () => {
     },
     '/programs/:id': {
       path: () => `/programs/${seeded.programId}`,
-      ready: async page => { await expect(page.getByText('TODAY', { exact: true }).first()).toBeVisible() },
-      // Picking another day makes TODAY the unselected chip, a different pairing.
+      ready: async page => { await expect(page.getByRole('main').getByText('Today', { exact: true }).locator('visible=true').first()).toBeVisible() },
+      // Picking another day makes Today the unselected chip, a different pairing.
       then: async page => {
         await page.getByText('Day 2', { exact: true }).first().click()
-        await expect(page.getByText('TODAY', { exact: true }).first()).toBeVisible()
+        await expect(page.getByRole('main').getByText('Today', { exact: true }).locator('visible=true').first()).toBeVisible()
       },
     },
   }

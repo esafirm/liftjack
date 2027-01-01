@@ -158,7 +158,7 @@ export function RestTimerBanner({ bottomInset = true }: { bottomInset?: boolean 
               <Check size={26} color={brand.success} />
             </Animated.View>
             <Pressable onPress={() => clearRest()} accessibilityRole={WEB_BUTTON} className={`w-full items-center justify-center rounded-2xl bg-primary py-4 active:scale-95 ${interactive('hover:bg-primary-hover')}`}>
-              <Text className="font-sans-bold text-base text-white">{t('common.done')}</Text>
+              <Text className="font-sans-bold text-base text-tx-inverse">{t('common.done')}</Text>
             </Pressable>
           </View>
         ) : (
@@ -188,8 +188,8 @@ export function RestTimerBanner({ bottomInset = true }: { bottomInset?: boolean 
                 <Text className="font-sans-bold text-base text-tx-secondary" style={{ fontVariant: ['tabular-nums'] }}>+15</Text>
               </Pressable>
               <Pressable onPress={() => clearRest()} accessibilityRole={WEB_BUTTON} className={brandBtn}>
-                <SkipForward size={18} color="#ffffff" />
-                <Text className="font-sans-bold text-base text-white">{t('workouts.rest.skip')}</Text>
+                <SkipForward size={18} color={colors.txInverse} />
+                <Text className="font-sans-bold text-base text-tx-inverse">{t('workouts.rest.skip')}</Text>
               </Pressable>
             </View>
           </>

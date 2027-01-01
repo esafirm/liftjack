@@ -15,7 +15,7 @@ test('home loads after register with the nav and no console errors @mobile', asy
 
   await expect(page.getByRole('navigation')).toBeVisible()
   await expect(page.getByRole('main')).toBeVisible()
-  await expect(page.getByRole('navigation').getByText('Workouts', { exact: true })).toBeVisible()
+  await expect(page.getByRole('navigation').getByText('Progress', { exact: true })).toBeVisible()
 
   // Settle past the first data fetches before judging the console.
   await page.waitForLoadState('networkidle')

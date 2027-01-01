@@ -27,6 +27,13 @@ describe('saveLog', () => {
     expect(typeof e.payload.logged_at).toBe('string')
   })
 
+  it('asks the server before replacing a day\'s weigh-in, until the person said to', async () => {
+    await queue(saveWeightLog({ weight: 175, day: '2026-12-08' }))
+    await queue(saveWeightLog({ weight: 176, day: '2026-12-09', overwrite: true }))
+    const sent = useLogOutbox.getState().entries.map((e) => [e.payload.logged_on, e.payload.on_conflict])
+    expect(sent).toEqual([['2026-12-08', 'ask'], ['2026-12-09', undefined]])
+  })
+
   it('Edit and retry mints a new client_id and removes the refused entry once the new one is held', async () => {
     await useLogOutbox.getState().enqueue({ kind: 'food.log', client_id: 'old', user_id: 7, server_url: 'https://s.example', payload: { name: 'Oats', meal: 'lunch', logged_at: 'x', logged_on: '2026-12-08', client_id: 'old' }, queued_at: '2026-12-08T10:00:00.000Z', attempts: 1, state: 'rejected' })
     await queue(saveFoodLog({ food: { name: 'Oats' }, meal: 'lunch', day: '2026-12-08', replaces: 'old' }))

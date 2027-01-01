@@ -111,8 +111,8 @@ describe('YearReviewScreen', () => {
   })
 
   it('shows the little-data card, with no share, when under the minimum', async () => {
-    mockYear.mockResolvedValue(review({ eligible: false, workouts: 4 }))
-    await render(<YearReviewScreen year={2026} />)
+    mockYear.mockResolvedValue(review({ year: new Date().getFullYear(), eligible: false, workouts: 4 }))
+    await render(<YearReviewScreen year={new Date().getFullYear()} />)
     await screen.findByLabelText('Close').catch(() => null)
     await layOut()
     expect(await screen.findByText('Your year in review is almost ready')).toBeTruthy()

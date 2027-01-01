@@ -265,7 +265,7 @@ export const otherYear = (day: string): string => (DAY_RE.test(day) && day.slice
  * anyway. Go's zero time serialises as "0001-01-01T00:00:00Z", which is truthy and parses
  * fine, so a plain `created_at ? format(...) : '—'` rendered it — web showed "December 1"
  * and mobile "January 1" for a brand new account. The backend no longer sends it, but an
- * older server still can, and no real account predates Lyftr.
+ * older server still can, and no real account predates Liftjack.
  *
  * Read in UTC on purpose. Unlike the day-scoped rows above, `created_at` is a bare
  * instant with no stored offset, so deriving the month from the reader's clock would move

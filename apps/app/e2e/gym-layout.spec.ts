@@ -58,28 +58,19 @@ const heading = (page: Page) => dialog(page).getByTestId('gym-exercise-switcher'
 const exercisesSheet = (page: Page) => page.getByRole('dialog', { name: 'Exercises' })
 const storedNames = async (page: Page) => (await storedSession(page)).exercises.map((e: { exercise: { name: string } }) => e.exercise.name)
 
-// The top row holds only whole-workout things: Minimize, the clock, Finish (an icon) and the menu, in
-// that order, none over another, all inside the panel, every control a 44px target, and the menu the
-// right-most of them.
-async function barFits(page: Page, labels: { minimize: string; more: string; finish: string }) {
+// The top row holds only whole-workout things: Minimize and the menu, apart, inside the panel, 44px each.
+async function barFits(page: Page, labels: { minimize: string; more: string }) {
   const gym = page.getByRole('dialog').filter({ has: page.getByTestId('gym-panel') })
   const panel = await box(page.getByTestId('gym-panel'))
-  const row = [
-    await box(button(gym, labels.minimize)),
-    await box(gym.getByTestId('gym-clock')),
-    await box(button(gym, labels.finish)),
-    await box(button(gym, labels.more)),
-  ]
-  for (let i = 0; i < row.length; i++) {
-    if (i !== 1) expect(row[i].height, `control ${i} height`).toBeGreaterThanOrEqual(44)
-    expect(row[i].x).toBeGreaterThanOrEqual(panel.x)
-    expect(row[i].x + row[i].width).toBeLessThanOrEqual(panel.x + panel.width)
-    if (i > 0) expect(row[i].x, `control ${i} overlaps the one before`).toBeGreaterThanOrEqual(row[i - 1].x + row[i - 1].width)
+  const left = await box(button(gym, labels.minimize))
+  const right = await box(button(gym, labels.more))
+  for (const control of [left, right]) {
+    expect(control.height).toBeGreaterThanOrEqual(44)
+    expect(control.width).toBeGreaterThanOrEqual(44)
   }
-  expect(row[2].width, 'Finish width').toBeGreaterThanOrEqual(44)
-  expect(row[2].height, 'Finish height').toBeGreaterThanOrEqual(44)
-  const right = Math.max(...row.map(r => r.x + r.width))
-  expect(row[3].x + row[3].width, 'the menu is the right-most control').toBe(right)
+  expect(left.x).toBeGreaterThanOrEqual(panel.x)
+  expect(right.x).toBeGreaterThanOrEqual(left.x + left.width)
+  expect(right.x + right.width).toBeLessThanOrEqual(panel.x + panel.width)
 }
 
 async function tabTo(page: Page, target: Locator) {
@@ -104,8 +95,7 @@ async function openGym(page: Page, width: number, height = 800) {
 
 async function toSets(page: Page) {
   await button(dialog(page), 'Start workout').click()
-  await button(dialog(page), 'Begin exercise').click()
-  await expect(button(dialog(page), 'Complete set')).toBeVisible()
+  await expect(button(dialog(page), 'Done')).toBeVisible()
 }
 
 for (const widths of WIDTH_GROUPS) {
@@ -152,21 +142,19 @@ test('at 390 gym mode fills the screen @mobile', async ({ page }) => {
   expect(panel.height).toBe(844)
 })
 
-const EN_BAR = { minimize: 'Minimize', more: 'More options', finish: 'Finish' }
+const EN_BAR = { minimize: 'Minimize', more: 'More options' }
 
 for (const width of [390, 1280]) {
   test(`the heading says where you are at ${width}, and the top row fits`, async ({ page }) => {
     await seed(page, { names: NAMES })
     await openGym(page, width, width === 390 ? 844 : 800)
     await toSets(page)
-    await expect(heading(page)).toHaveAccessibleName('Exercises, 1 of 3, Bench Press, chest, 0/2 sets done')
+    await expect(heading(page)).toHaveAccessibleName('Exercises, 1 of 3, Bench Press')
     await expect(heading(page)).toContainText('Bench Press')
-    await expect(heading(page)).toContainText('1/3')
-    await expect(heading(page)).toContainText('0/2 sets done')
+    await expect(dialog(page).getByText('Set 1 of 2', { exact: true })).toBeVisible()
     // The name is shown once, in the heading; nothing in the top row repeats it.
     await expect(dialog(page).getByText('Bench Press', { exact: true })).toHaveCount(1)
     await expect(button(dialog(page), 'Back')).toHaveCount(0)
-    await expect(dialog(page).getByTestId('gym-clock')).toContainText('0/6 sets')
     await barFits(page, EN_BAR)
   })
 }
@@ -175,7 +163,7 @@ test('at 320 the top row keeps its 44px targets and the heading ellipsizes @mobi
   await seed(page, { names: ['Romanian Deadlift with a Long Pause at the Bottom', ...NAMES.slice(1)] })
   await openGym(page, 320, 700)
   await toSets(page)
-  await expect(heading(page)).toHaveAccessibleName('Exercises, 1 of 3, Romanian Deadlift with a Long Pause at the Bottom, chest, 0/2 sets done')
+  await expect(heading(page)).toHaveAccessibleName('Exercises, 1 of 3, Romanian Deadlift with a Long Pause at the Bottom')
   await barFits(page, EN_BAR)
   const panel = await box(page.getByTestId('gym-panel'))
   const h = await box(heading(page))
@@ -203,12 +191,10 @@ test('the heading opens the exercises sheet, which jumps to the exercise picked'
 
   await sheet.getByRole('button', { name: /^3\. Overhead Press/ }).click()
   await expect(sheet).toBeHidden()
-  await expect(button(dialog(page), 'Begin exercise')).toBeVisible()
-  // The info phase's title is the same switcher: with Back gone, it is the way to any other.
-  await expect(heading(page)).toHaveAccessibleName('Exercises, 3 of 3, Overhead Press, chest, Barbell, strength')
+  await expect(heading(page)).toHaveAccessibleName('Exercises, 3 of 3, Overhead Press')
   await heading(page).click()
   await sheet.getByRole('button', { name: /^1\. Bench Press/ }).click()
-  await expect(heading(page)).toHaveAccessibleName('Exercises, 1 of 3, Bench Press, chest, Barbell, strength')
+  await expect(heading(page)).toHaveAccessibleName('Exercises, 1 of 3, Bench Press')
 })
 
 test('Reorder is reachable from the exercise screen, and the order survives a reload', async ({ page }) => {
@@ -228,13 +214,13 @@ test('Reorder is reachable from the exercise screen, and the order survives a re
   await expect(exercisesSheet(page).getByRole('button', { name: '2. Bench Press, current exercise, 0/2 sets done' })).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(exercisesSheet(page)).toBeHidden()
-  await expect(button(dialog(page), 'Complete set')).toBeVisible()
-  await expect(heading(page)).toHaveAccessibleName('Exercises, 2 of 3, Bench Press, chest, 0/2 sets done')
+  await expect(button(dialog(page), 'Done')).toBeVisible()
+  await expect(heading(page)).toHaveAccessibleName('Exercises, 2 of 3, Bench Press')
   expect(await storedNames(page)).toEqual(['Barbell Row', 'Bench Press', 'Overhead Press'])
 
   await page.reload()
   await expect(dialog(page)).toBeVisible()
-  await expect(heading(page)).toHaveAccessibleName('Exercises, 2 of 3, Bench Press, chest, 0/2 sets done')
+  await expect(heading(page)).toHaveAccessibleName('Exercises, 2 of 3, Bench Press')
   await heading(page).click()
   await exercisesSheet(page).getByRole('button', { name: 'Reorder exercises' }).click()
   const names = await page.getByRole('dialog', { name: 'Reorder exercises' }).getByRole('button', { name: /^Move .* up$/ })
@@ -260,7 +246,7 @@ test('the menu holds the workout actions and discards only once confirmed; the c
   await toSets(page)
   const more = button(dialog(page), 'More options')
   await more.click()
-  await expect(page.getByRole('menuitem')).toHaveText(['Add exercise', 'Reorder exercises', 'All exercises', 'Superset with…', 'Workout overview', 'Discard workout'])
+  await expect(page.getByRole('menuitem')).toHaveText(['Add exercise', 'Reorder exercises', 'All exercises', 'Superset with…', 'Workout overview', 'Finish workout', 'Discard workout'])
   await expect(page.getByRole('menu').getByRole('separator')).toHaveCount(1)
   await page.getByRole('menuitem', { name: 'Discard workout' }).click()
   const confirm = page.getByRole('dialog').filter({ hasText: 'Discard workout?' })
@@ -272,7 +258,7 @@ test('the menu holds the workout actions and discards only once confirmed; the c
   await button(dialog(page), 'Minimize').click()
   await expect(dialog(page)).toBeHidden()
   await pill(page).click()
-  await expect(button(dialog(page), 'Complete set')).toBeVisible()
+  await expect(button(dialog(page), 'Done')).toBeVisible()
 
   await more.click()
   await page.getByRole('menuitem', { name: 'Discard workout' }).click()
@@ -316,18 +302,16 @@ test('the menu opens the picker, the reorder list, the exercise list and the ove
   await expect(page.getByRole('menuitem')).toHaveText(['Discard workout'])
 })
 
-test('keyboard: Minimize, Finish, the menu, then the heading; Escape returns focus to what opened it', async ({ page }) => {
+test('keyboard: Minimize, the menu, then the heading; Escape returns focus to what opened it', async ({ page }) => {
   await seed(page, { names: NAMES })
   await openGym(page, 1280)
   await toSets(page)
   const minimize = button(dialog(page), 'Minimize')
   const more = button(dialog(page), 'More options')
-  const finish = button(dialog(page), 'Finish')
   await tabTo(page, minimize)
-  for (const next of [finish, more, heading(page)]) {
-    await page.keyboard.press('Tab')
-    await expect(next).toBeFocused()
-  }
+  await page.keyboard.press('Tab')
+  await expect(more).toBeFocused()
+  await tabTo(page, heading(page))
   await page.keyboard.press('Enter')
   await expect(exercisesSheet(page)).toBeVisible()
   await page.keyboard.press('Escape')
@@ -365,7 +349,7 @@ test('keyboard: Minimize, Finish, the menu, then the heading; Escape returns foc
   await exercisesSheet(page).getByRole('button', { name: /^2\. Barbell Row/ }).focus()
   await page.keyboard.press('Enter')
   await expect(exercisesSheet(page)).toBeHidden()
-  await expect(button(dialog(page), 'Begin exercise')).toBeVisible()
+  await expect(heading(page)).toHaveAccessibleName(/^Exercises, 2 of 3, Barbell Row/)
   await expect(heading(page)).toBeFocused()
 
   // So does going to the overview from the menu: focus lands on its Minimize.
@@ -373,34 +357,18 @@ test('keyboard: Minimize, Finish, the menu, then the heading; Escape returns foc
   await page.keyboard.press('Enter')
   await page.keyboard.press('End')
   await page.keyboard.press('ArrowUp')
+  await page.keyboard.press('ArrowUp')
   await expect(page.getByRole('menuitem', { name: 'Workout overview' })).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(button(dialog(page), 'Start workout')).toBeVisible()
   await expect(minimize).toBeFocused()
 })
 
-test('the progress line has a segment per exercise, filled by its sets, hidden from assistive tech', async ({ page }) => {
-  await seed(page, { count: 2 })
+test('while resting, the elapsed clock counts up from the session start', async ({ page }) => {
+  await seed(page, { rest: true })
   await openGym(page, 390, 844)
   await toSets(page)
-  const line = dialog(page).getByTestId('gym-progress-line')
-  await expect(line).toHaveAttribute('aria-hidden', 'true')
-  await expect(line.locator('[data-testid^="gym-progress-seg-"]')).toHaveCount(2)
-  const scale = (i: number) => () => dialog(page).getByTestId(`gym-progress-fill-${i}`).evaluate(el => new DOMMatrix(getComputedStyle(el).transform).a)
-  const track = (i: number) => dialog(page).getByTestId(`gym-progress-seg-${i}`).evaluate(el => getComputedStyle(el).backgroundColor)
-  // The exercise being worked has the tinted track.
-  expect(await track(0)).not.toBe(await track(1))
-  expect(await scale(0)()).toBeCloseTo(0, 2)
-  await button(dialog(page), 'Complete set').click()
-  await expect.poll(scale(0)).toBeCloseTo(0.5, 2)
-  expect(await scale(1)()).toBeCloseTo(0, 2)
-  await expect(dialog(page).getByTestId('gym-clock')).toContainText('1/4 sets')
-})
-
-test('the elapsed clock counts up from the session start', async ({ page }) => {
-  await seed(page)
-  await openGym(page, 390, 844)
-  await toSets(page)
+  await button(dialog(page), 'Done').click()
   const clock = dialog(page).getByRole('timer')
   await expect(clock).toHaveText(/^\d{2}:\d{2}$/)
   await expect(clock).toHaveAccessibleName(/^Workout time \d{2}:\d{2}$/)
@@ -415,18 +383,13 @@ test('in Spanish at 360 the top row fits and nothing scrolls sideways @mobile', 
   await page.goto('/workouts/active')
   const gym = page.getByRole('dialog', { name: 'Entrenamiento' })
   await button(gym, 'Empezar entrenamiento').click()
-  await button(gym, 'Empezar ejercicio').click()
-  await expect(button(gym, 'Completar serie')).toBeVisible()
-  await expect(gym.getByTestId('gym-exercise-switcher')).toHaveAccessibleName('Ejercicios, 1 de 3, Bench Press, pecho, 0/2 series completadas')
-  await expect(gym.getByTestId('gym-clock')).toContainText('0/6 series')
+  await expect(button(gym, 'Hecho')).toBeVisible()
+  await expect(gym.getByTestId('gym-exercise-switcher')).toHaveAccessibleName('Ejercicios, 1 de 3, Bench Press')
   expect(await noHorizontalScroll(page)).toBe(true)
-  await barFits(page, { minimize: 'Minimizar', more: 'Más opciones', finish: 'Terminar' })
-  // The clock column is the only thing that gives way, and the set count under it is not clipped.
-  const sets = gym.getByTestId('gym-clock').getByText('0/6 series')
-  expect(await sets.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+  await barFits(page, { minimize: 'Minimizar', more: 'Más opciones' })
 
   await button(gym, 'Más opciones').click()
-  await expect(page.getByRole('menuitem')).toHaveText(['Agregar ejercicio', 'Reordenar ejercicios', 'Todos los ejercicios', 'Superserie con…', 'Resumen del entrenamiento', 'Descartar entrenamiento'])
+  await expect(page.getByRole('menuitem')).toHaveText(['Agregar ejercicio', 'Reordenar ejercicios', 'Todos los ejercicios', 'Superserie con…', 'Resumen del entrenamiento', 'Terminar', 'Descartar entrenamiento'])
   expect(await noHorizontalScroll(page)).toBe(true)
   await page.keyboard.press('Escape')
 
@@ -452,7 +415,7 @@ test('Escape minimizes to the session pill, which reopens the same phase', async
   await expect(page).toHaveURL(/\/workouts$/)
   await pill(page).click()
   await expect(dialog(page)).toBeVisible()
-  await expect(button(dialog(page), 'Complete set')).toBeVisible()
+  await expect(button(dialog(page), 'Done')).toBeVisible()
 })
 
 test('Escape in the discard confirmation closes only the confirmation', async ({ page }) => {
@@ -486,20 +449,22 @@ test('notes save on Enter and revert on Escape without closing the dialog', asyn
 })
 
 for (const from of ['/workouts', '/'] as const) {
+  // Today has no pill: its button is the workout.
+  const resume = (page: Page) => (from === '/' ? button(page, 'Resume') : pill(page))
   test(`browser Back from gym mode keeps the session (opened from ${from})`, async ({ page }) => {
     await seed(page)
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto(from)
-    await pill(page).click()
+    await resume(page).click()
     await expect(dialog(page)).toBeVisible()
     await toSets(page)
     await page.goBack()
     await expect(page).toHaveURL(from === '/' ? /\/$/ : /\/workouts$/)
     await expect(dialog(page)).toBeHidden()
     expect((await storedSession(page))?.name).toBe(SESSION)
-    await pill(page).click()
+    await resume(page).click()
     await expect(dialog(page)).toBeVisible()
-    await expect(button(dialog(page), 'Complete set')).toBeVisible()
+    await expect(button(dialog(page), 'Done')).toBeVisible()
   })
 }
 
@@ -508,19 +473,22 @@ test('keyboard only: complete a set from the overview', async ({ page }) => {
   await openGym(page, 1280)
   await tabTo(page, button(dialog(page), 'Start workout'))
   await page.keyboard.press('Enter')
-  await tabTo(page, button(dialog(page), 'Begin exercise'))
+  await tabTo(page, dialog(page).getByTestId('gym-effort'))
   await page.keyboard.press('Enter')
-  const reps = dialog(page).getByLabel('Reps', { exact: true })
-  await tabTo(page, reps)
+  const sheet = page.getByRole('dialog', { name: /Set 1/ })
+  const reps = sheet.getByLabel('Reps', { exact: true })
+  await expect(reps).toBeVisible()
+  if (!(await isFocused(reps))) await tabTo(page, reps)
   await settle(page)
   await page.keyboard.type('8')
-  await tabTo(page, dialog(page).getByLabel('Weight', { exact: true }))
+  await tabTo(page, sheet.getByLabel('Weight', { exact: true }))
   await settle(page)
   await page.keyboard.type('105')
-  await tabTo(page, button(dialog(page), 'Complete set'))
+  await page.keyboard.press('Escape')
+  await expect(sheet).toBeHidden()
+  await tabTo(page, button(dialog(page), 'Done'))
   await page.keyboard.press('Enter')
-  await expect(button(dialog(page), 'Set 1, done')).toBeVisible()
-  await expect(button(dialog(page), 'Set 2')).toHaveAttribute('aria-pressed', 'true')
+  await expect(dialog(page).getByText('Set 2 of 2', { exact: true })).toBeVisible()
   const done = (await storedSession(page)).exercises[0].sets[0]
   expect(done).toMatchObject({ completed: true, actual_reps: 8, actual_weight: 105 })
 })
@@ -545,20 +513,18 @@ test.describe('Supersets', () => {
   const pillOf = (page: Page) => dialog(page).getByTestId('gym-superset-pill')
   const groupsOf = async (page: Page) => (await storedSession(page)).exercises.map((e: { superset_group: number | null }) => e.superset_group)
 
-  test('Complete set moves A1 -> B1 -> A2, announces it, and rests only after B', async ({ page }) => {
+  test('Done moves A1 -> B1 -> A2, announces it, and rests only after B', async ({ page }) => {
     await seed(page, { ...GROUPED, rest: true })
     await openGym(page, 390, 844)
     await toSets(page)
     await expect(pillOf(page)).toHaveText('Superset A · Round 1 of 2')
-    await expect(heading(page)).toContainText('1/3')
 
-    await button(dialog(page), 'Complete set').click()
+    await button(dialog(page), 'Done').click()
     await expect(switcherName(page)).toHaveAccessibleName(/^Exercises, 2 of 3, Barbell Row, Superset A, exercise 2 of 2/)
     await expect(dialog(page).getByTestId('gym-announcement')).toHaveText('Next: Barbell Row, set 1')
     await expect(rest(page)).toHaveCount(0)
 
-    await button(dialog(page), 'Complete set').click()
-    await expect(switcherName(page)).toHaveAccessibleName(/^Exercises, 1 of 3, Bench Press, Superset A, exercise 1 of 2/)
+    await button(dialog(page), 'Done').click()
     await expect(dialog(page).getByTestId('gym-announcement')).toHaveText('Next: Bench Press, set 2')
     await expect(rest(page)).toBeVisible()
     await expect(dialog(page).getByTestId('gym-round-complete')).toBeVisible()
@@ -644,8 +610,7 @@ test.describe('Supersets', () => {
     await page.goto('/workouts/active')
     const gym = page.getByRole('dialog', { name: 'Entrenamiento' })
     await button(gym, 'Empezar entrenamiento').click()
-    await button(gym, 'Empezar ejercicio').click()
-    await expect(button(gym, 'Completar serie')).toBeVisible()
+      await expect(button(gym, 'Hecho')).toBeVisible()
     await expect(gym.getByTestId('gym-superset-pill')).toHaveText('Superserie A · Ronda 1 de 2')
     await expect(gym.getByTestId('gym-exercise-switcher')).toHaveAccessibleName(/Superserie A, ejercicio 1 de 2/)
     expect(await noHorizontalScroll(page)).toBe(true)
@@ -659,7 +624,10 @@ test.describe('reduced motion', () => {
     await seed(page, { rest: true })
     await openGym(page, 1280)
     await toSets(page)
-    await button(dialog(page), 'Complete set').click()
+    await button(dialog(page), 'Done').click()
+    // The overview is where the docked rest banner, and its check, still show in gym mode.
+    await button(dialog(page), 'More options').click()
+    await page.getByRole('menuitem', { name: 'Workout overview' }).click()
     await page.getByRole('button', { name: 'Shorten rest by 15 seconds' }).click()
     const chip = page.getByTestId('rest-done-pulse')
     await expect(chip).toBeVisible()

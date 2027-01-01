@@ -28,10 +28,19 @@ export interface UserSettings {
    * settings payload from an instance older than this field simply omits it.
    */
   display_name?: string
+  /** Sections the person turned off. Their data stays and their pages still open by URL. */
+  hide_weight?: boolean
+  hide_food?: boolean
+  /** When onboarding was finished or skipped; null until then. Absent from servers without it. */
+  onboarded_at?: string | null
+  /** Write only: `onboarded: true` stamps `onboarded_at`. */
+  onboarded?: boolean
 }
 
 export interface Exercise {
   id: number
+  /** The catalog's own stable name for it. Absent from custom exercises and older servers. */
+  slug?: string
   name: string
   muscle_group: string
   secondary_muscles: string[]
@@ -577,6 +586,29 @@ export interface YearReview {
   records: { count: number; top: YearReviewRecord[] }
 }
 
+// One exercise of the Progress screen. Weights are lbs.
+export interface ProgressLift {
+  exercise_id: number
+  name: string
+  tracking_type: string
+  // The set with the highest estimated 1RM in the range. Without one (bodyweight, or more than
+  // 12 reps): the most reps, or the heaviest. `on` is its local day.
+  best: { weight: number; reps: number; on: string }
+  // The best estimated 1RM of each week that has one, oldest first. Empty for a bodyweight exercise.
+  series: { week: string; e1rm: number }[]
+}
+
+export interface TrainingProgress {
+  // Every week of the range, oldest first, the current one last. `start` is its Monday, `volume` lbs.
+  weeks: { start: string; sessions: number; sets: number; volume: number }[]
+  // Workouts in the whole range.
+  sessions: number
+  // Working sets of the current week by primary muscle, most first.
+  muscles: { muscle: string; sets: number }[]
+  // The exercises trained most often in the range, 8 at most.
+  lifts: ProgressLift[]
+}
+
 // Workout CSV import. The server answers a preview for the file as parsed, then an import for
 // the same file with the person's choices.
 export interface ImportNewExercise {
@@ -613,7 +645,7 @@ export interface ImportPreviewExercise {
   count: number
   /** Workouts that contain it. */
   workouts: number
-  /** Set when Lyftr resolved the name itself (how: custom, alias, exact or normalised). */
+  /** Set when Liftjack resolved the name itself (how: custom, alias, exact or normalised). */
   match: { id: number; name: string; how: string } | null
   suggestions: { id: number; name: string }[]
   /** Set only when there is no match. muscle_group is empty when nothing in the name says. */

@@ -145,7 +145,7 @@
       },
       "export": {
         "title": "Exportar",
-        "footnote": "El JSON es la copia exacta de tus datos. El CSV solo incluye entrenos, y Lyftr puede volver a importarlo. Las fotos de ejercicios no se incluyen.",
+        "footnote": "El JSON es la copia exacta de tus datos. El CSV solo incluye entrenos, y Liftjack puede volver a importarlo. Las fotos de ejercicios no se incluyen.",
         "json": {
           "label": "Exportar todo (JSON)",
           "description": "Entrenos, rutinas, peso, comidas y ajustes"
@@ -156,13 +156,13 @@
         },
         "busy": "Preparando tu exportación",
         "failed": "No se pudieron exportar tus datos. Inténtalo de nuevo.",
-        "shareTitle": "Tu exportación de Lyftr",
+        "shareTitle": "Tu exportación de Liftjack",
         "saved": "Guardado {{name}}"
       },
       "import": {
         "section": {
           "title": "Importar",
-          "footnote": "Un CSV con una fila por serie. Los entrenos que ya están en Lyftr se omiten.",
+          "footnote": "Un CSV con una fila por serie. Los entrenos que ya están en Liftjack se omiten.",
           "label": "Importar entrenos (CSV)",
           "description": "Trae tu historial desde un CSV"
         },
@@ -185,14 +185,14 @@
           "sets_one": "{{n}} serie",
           "sets_other": "{{n}} series",
           "sets_many": "{{n}} series",
-          "alreadyImported_one": "{{n}} ya está en Lyftr y se omitirá",
-          "alreadyImported_other": "{{n}} ya están en Lyftr y se omitirán",
-          "alreadyImported_many": "{{n}} ya están en Lyftr y se omitirán",
+          "alreadyImported_one": "{{n}} ya está en Liftjack y se omitirá",
+          "alreadyImported_other": "{{n}} ya están en Liftjack y se omitirán",
+          "alreadyImported_many": "{{n}} ya están en Liftjack y se omitirán",
           "nothingNew": {
             "title": "Nada nuevo en este archivo",
-            "body_one": "Su {{n}} entreno ya está en Lyftr.",
-            "body_other": "Los {{n}} entrenos que contiene ya están en Lyftr.",
-            "body_many": "Los {{n}} entrenos que contiene ya están en Lyftr."
+            "body_one": "Su {{n}} entreno ya está en Liftjack.",
+            "body_other": "Los {{n}} entrenos que contiene ya están en Liftjack.",
+            "body_many": "Los {{n}} entrenos que contiene ya están en Liftjack."
           },
           "stats": {
             "workouts": "Entrenos",
@@ -240,7 +240,7 @@
             "workouts_one": "{{n}} entreno",
             "workouts_other": "{{n}} entrenos",
             "workouts_many": "{{n}} entrenos",
-            "findInLyftr": "Buscar en Lyftr",
+            "findInLyftr": "Buscar en Liftjack",
             "createNew": "Crear nuevo",
             "other": "Otro…",
             "actionFor": "{{action}}: {{name}}"
@@ -259,7 +259,7 @@
           "suggestions": "Sugerencias",
           "another": "Elegir otro ejercicio…",
           "createNew": "Crear como ejercicio nuevo",
-          "match": "Coincidencia de Lyftr: {{name}}",
+          "match": "Coincidencia de Liftjack: {{name}}",
           "prompt": "Elige una opción para {{name}}"
         },
         "newExercise": {
@@ -330,9 +330,9 @@
           "title": "Importación terminada",
           "view": "Ver entrenos",
           "done": "Listo",
-          "heading_one": "{{n}} entreno está en Lyftr",
-          "heading_other": "{{n}} entrenos están en Lyftr",
-          "heading_many": "{{n}} entrenos están en Lyftr",
+          "heading_one": "{{n}} entreno está en Liftjack",
+          "heading_other": "{{n}} entrenos están en Liftjack",
+          "heading_many": "{{n}} entrenos están en Liftjack",
           "stat": {
             "imported_one": "Entreno importado",
             "imported_other": "Entrenos importados",
@@ -372,11 +372,11 @@
     },
     "hosting": {
       "title": "Alojamiento",
-      "cloudStatus": "Tu cuenta está en Lyftr Cloud.",
+      "cloudStatus": "Tu cuenta está en Liftjack Cloud.",
       "toSelfTitle": "¿Cambiar a tu propio servidor?",
-      "toSelfMessage": "Se cerrará tu sesión en Lyftr Cloud. En la pantalla de inicio de sesión, escribe la dirección de tu servidor e inicia sesión allí. Tu cuenta de Lyftr Cloud y sus datos se quedan como están.",
-      "toCloudTitle": "¿Cambiar a Lyftr Cloud?",
-      "toCloudMessage": "Se cerrará tu sesión en {{host}}. Lyftr Cloud es una cuenta aparte; tus datos se quedan en tu servidor.",
+      "toSelfMessage": "Se cerrará tu sesión en Liftjack Cloud. En la pantalla de inicio de sesión, escribe la dirección de tu servidor e inicia sesión allí. Tu cuenta de Liftjack Cloud y sus datos se quedan como están.",
+      "toCloudTitle": "¿Cambiar a Liftjack Cloud?",
+      "toCloudMessage": "Se cerrará tu sesión en {{host}}. Liftjack Cloud es una cuenta aparte; tus datos se quedan en tu servidor.",
       "confirm": "Cambiar",
       "failed": "No se pudo cerrar la sesión. Inténtalo de nuevo."
     },
@@ -419,7 +419,6 @@
       "cached_one": "{{amount}} en caché",
       "cached_many": "{{amount}} en caché",
       "cached_other": "{{amount}} en caché",
-      "cachedUnknown": "— en caché",
       "refreshed_one": "Se actualizó {{amount}} ejercicio",
       "refreshed_many": "Se actualizaron {{amount}} de ejercicios",
       "refreshed_other": "Se actualizaron {{amount}} ejercicios",
@@ -449,7 +448,7 @@
     },
     "privacy": {
       "label": "Política de privacidad",
-      "description": "Qué hace Lyftr con tus datos"
+      "description": "Qué hace Liftjack con tus datos"
     },
     "deleteAccount": {
       "label": "Eliminar cuenta",
@@ -459,7 +458,14 @@
       "confirm": "Eliminar cuenta",
       "failed": "No se pudo eliminar la cuenta"
     },
-    "saveFailed": "No se pudieron guardar los ajustes"
+    "saveFailed": "No se pudieron guardar los ajustes",
+    "sections": {
+      "title": "Secciones",
+      "weight": "Mostrar peso corporal",
+      "food": "Mostrar comida",
+      "footnote": "Al desactivar una, desaparece de las pestañas y de Inicio. Lo que registraste se conserva.",
+      "changeFailed": "No se pudo cambiar lo que se muestra"
+    }
   },
   "filters": {
     "title": "Filtros",
@@ -553,7 +559,7 @@
     "required": "obligatorio",
     "requiredLegend": "Obligatorio",
     "saveFailed": "No se pudo guardar",
-    "todayChip": "HOY",
+    "todayChip": "Hoy",
     "card": {
       "deleteNamed": "¿Eliminar \"{{name}}\"?",
       "cannotUndo": "Esto no se puede deshacer"
@@ -599,7 +605,7 @@
       "rateLimitedWait_one": "Demasiados intentos. Vuelve a intentarlo en {{count}} minuto.",
       "rateLimitedWait_other": "Demasiados intentos. Vuelve a intentarlo en {{count}} minutos.",
       "rateLimitedWait_many": "Demasiados intentos. Vuelve a intentarlo en {{count}} de minutos.",
-      "notApi": "Esa dirección devolvió una página web, no la API de Lyftr. Revisa los ajustes del servidor.",
+      "notApi": "Esa dirección devolvió una página web, no la API de Liftjack. Revisa los ajustes del servidor.",
       "serverError": "Error del servidor. Inténtalo de nuevo en breve.",
       "codes": {
         "VALIDATION_FAILED": "Algunos de los datos que ingresaste no son válidos.",
@@ -648,19 +654,19 @@
         "WORKOUT_NOT_FOUND": "Ese entrenamiento ya no existe.",
         "UNKNOWN_EXERCISES": "Uno o más de esos ejercicios ya no existen.",
         "IMPORT_FILE_MISSING": "Elige un archivo para importar.",
-        "IMPORT_FORMAT_UNKNOWN": "Lyftr no puede leer ese archivo. Usa un CSV de historial de entrenamientos con una fila por serie, como una exportación de Lyftr.",
+        "IMPORT_FORMAT_UNKNOWN": "Liftjack no puede leer ese archivo. Usa un CSV de historial de entrenamientos con una fila por serie, como una exportación de Liftjack.",
         "IMPORT_FILE_TOO_LARGE": "Ese archivo es demasiado grande. Usa uno de menos de 20 MB.",
-        "IMPORT_FILE_TOO_COMPLEX": "Ese archivo tiene más columnas, entrenamientos o ejercicios de los que Lyftr puede importar.",
+        "IMPORT_FILE_TOO_COMPLEX": "Ese archivo tiene más columnas, entrenamientos o ejercicios de los que Liftjack puede importar.",
         "IMPORT_DATE_ORDER_REQUIRED": "Indica si las fechas de ese archivo van con el día primero o el mes primero.",
-        "IMPORT_DATE_ORDER_CONFLICT": "Las fechas de ese archivo mezclan día primero y mes primero, así que Lyftr no puede saber cuál es la correcta.",
+        "IMPORT_DATE_ORDER_CONFLICT": "Las fechas de ese archivo mezclan día primero y mes primero, así que Liftjack no puede saber cuál es la correcta.",
         "IMPORT_FILE_EMPTY": "Ese archivo no contiene entrenamientos.",
         "IMPORT_UNIT_REQUIRED": "Indica si los pesos de ese archivo están en kg o en lb.",
         "IMPORT_OPTIONS_INVALID": "Las opciones de importación no son válidas.",
         "IMPORT_EXERCISES_UNMAPPED": "Algunos ejercicios de ese archivo aún necesitan una elección.",
         "EXERCISE_NAME_TAKEN": "Ya tienes un ejercicio llamado {{name}}.",
         "EXERCISE_NOT_CUSTOM": "Solo se pueden modificar los ejercicios que creaste.",
-        "PHOTO_INVALID": "Ese archivo no es una foto que Lyftr pueda leer. Usa un JPEG, PNG o WebP.",
-        "PHOTO_TOO_LARGE": "Esa foto es demasiado grande. Usa una de menos de 10 MB y 40 megapíxeles.",
+        "PHOTO_INVALID": "Ese archivo no es una foto que Liftjack pueda leer. Usa un JPEG, PNG o WebP.",
+        "PHOTO_TOO_LARGE": "Esa foto es demasiado grande. Usa una más pequeña, de menos de 1,9 MB.",
         "INVALID_TAXONOMY": "{{field}} no es uno de los valores conocidos.",
         "CUSTOM_EXERCISE_LIMIT": "Puedes tener hasta {{limit}} ejercicios personalizados. Archiva uno para hacer sitio.",
         "INVALID_MERGE_TARGET": "Elige un ejercicio distinto para combinar.",
@@ -705,6 +711,7 @@
         "INSTRUCTIONS_TEXT_TOO_LONG": "Las instrucciones deben tener {{max}} caracteres o menos.",
         "INVALID_CLIENT_ID": "El identificador de la solicitud no es válido.",
         "WORKOUT_DELETED": "Ese entrenamiento se eliminó.",
+        "WEIGHT_DAY_TAKEN": "Ya registraste un peso ese día.",
         "ENTRY_DELETED": "Esa entrada se eliminó."
       },
       "fields": {
@@ -790,7 +797,7 @@
       },
       "full": {
         "cleartextBlocked": "Este dispositivo bloqueó la conexión porque la URL usa http:// sin cifrar. Cambia el servidor a https:// — un proxy inverso puede emitir un certificado para un nombre de host de red local sin abrir puertos.",
-        "certificateUntrusted": "Este dispositivo no confía en el certificado del servidor. La mejor solución: dale al servidor un certificado real — un proxy inverso puede emitir uno para un nombre de host de red local sin abrir puertos. O instala tu propia CA en Configuración → Seguridad → Encriptación y credenciales, con lo que todas las apps del dispositivo confiarán en ella, no solo Lyftr.",
+        "certificateUntrusted": "Este dispositivo no confía en el certificado del servidor. La mejor solución: dale al servidor un certificado real — un proxy inverso puede emitir uno para un nombre de host de red local sin abrir puertos. O instala tu propia CA en Configuración → Seguridad → Encriptación y credenciales, con lo que todas las apps del dispositivo confiarán en ella, no solo Liftjack.",
         "hostnameMismatch": "El certificado del servidor no cubre esta dirección. Vuelve a emitirlo con este nombre de host o esta IP en el Nombre alternativo del sujeto (SAN) del certificado.",
         "timeout": "El servidor no respondió a tiempo. Revisa que esté en marcha y accesible desde este dispositivo.",
         "unreachable": "No se pudo conectar con el servidor. Revisa la URL y que el backend esté en marcha.",
@@ -815,7 +822,7 @@
     "insecureWarning": "Sin cifrar — cualquiera en esta red puede leer tu inicio de sesión y mantener la sesión abierta como si fuera tú. Usa https:// si puedes.",
     "mixedContentWarning": "Este navegador lo bloqueará — una página HTTPS no puede llamar a un servidor http://. Usa https:// también para el servidor, o déjalo en blanco para usar el backend de este sitio.",
     "test": {
-      "notLyftr": "Respondió, pero no parece un servidor de Lyftr.",
+      "notLyftr": "Respondió, pero no parece un servidor de Liftjack.",
       "unreachable": "No se pudo conectar con el servidor."
     },
     "settingsTitle": "Ajustes del servidor",
@@ -830,12 +837,12 @@
     "defaultShort": "predeterminado",
     "choice": {
       "label": "Dónde se aloja tu cuenta",
-      "cloud": "Lyftr Cloud",
+      "cloud": "Liftjack Cloud",
       "selfHosted": "Autoalojado",
       "cloudCaption": "Alojado por nosotros. Nada que configurar.",
-      "selfHostedCaption": "Escribe la dirección del servidor de Lyftr que administras.",
+      "selfHostedCaption": "Escribe la dirección del servidor de Liftjack que administras.",
       "connect": "Conectar",
-      "urlRequired": "Escribe la dirección de tu servidor o elige Lyftr Cloud."
+      "urlRequired": "Escribe la dirección de tu servidor o elige Liftjack Cloud."
     },
     "status": {
       "invalidUrlExample": "Incluye http:// o https:// — p. ej. http://192.168.1.10:3000",
@@ -879,7 +886,7 @@
     "closed": {
       "notice": "Este servidor no acepta cuentas nuevas."
     },
-    "tagline": "ENTRENA · REGISTRA · PROGRESA",
+    "tagline": "Entrena, registra, progresa",
     "hero": {
       "headline": "Registra. Levanta.",
       "headlineAccent": "Progresa.",
@@ -908,7 +915,7 @@
       "subtitle": "Empieza hoy a registrar tu entrenamiento.",
       "subtitleNative": "Empieza tu registro de entrenamiento.",
       "closedHeading": "Registro cerrado",
-      "closedBody": "El propietario de esta instancia de Lyftr desactivó los registros nuevos. Si deberías tener una cuenta aquí, pídele que te cree una.",
+      "closedBody": "El propietario de esta instancia de Liftjack desactivó los registros nuevos. Si deberías tener una cuenta aquí, pídele que te cree una.",
       "backToSignIn": "Volver a iniciar sesión",
       "submit": "Crear cuenta",
       "submitting": "Creando cuenta…",
@@ -917,7 +924,7 @@
       "haveAccountShort": "¿Ya tienes cuenta?",
       "termsLink": "Términos",
       "privacyLink": "Política de privacidad",
-      "consent": "Acepto los {{terms}} y la {{privacy}}, y que Lyftr almacene los datos de entrenamiento, comida y peso corporal que registro.",
+      "consent": "Acepto los {{terms}} y la {{privacy}}, y que Liftjack almacene los datos de entrenamiento, comida y peso corporal que registro.",
       "signInLink": "Inicia sesión"
     }
   },
@@ -929,7 +936,7 @@
       "statsFailed": "No se pudieron cargar tus estadísticas de peso."
     },
     "bodyweightShort": "P. corp.",
-    "duplicateWarning": "Ya registraste tu peso el {{date}} ({{weight}} {{unit}}). ¿Registrar de nuevo de todos modos?",
+    "duplicateWarning": "Ya registraste tu peso el {{date}} ({{weight}} {{unit}}). ¿Quieres reemplazarlo?",
     "title": "Peso",
     "subtitle": "Registra la evolución de tu peso corporal",
     "loadFailed": "No se pudo cargar tu peso",
@@ -1017,7 +1024,7 @@
       "deleteNamed": "Eliminar {{weight}} {{unit}}, {{date}}"
     },
     "notePlaceholder": "p. ej., por la mañana, después de entrenar",
-    "logAnyway": "Registrar igual"
+    "replace": "Reemplazar"
   },
   "programs": {
     "day": {
@@ -1313,7 +1320,7 @@
       "hint": "Apunta la cámara al código de barras — se escaneará automáticamente",
       "deniedTitle": "Acceso a la cámara denegado",
       "neededTitle": "Se necesita permiso de cámara",
-      "deniedBody": "Activa el acceso a la cámara para Lyftr en los ajustes de tu dispositivo para escanear códigos de barras.",
+      "deniedBody": "Activa el acceso a la cámara para Liftjack en los ajustes de tu dispositivo para escanear códigos de barras.",
       "neededBody": "Permite el acceso a la cámara para escanear el código de barras de un alimento.",
       "allow": "Permitir cámara",
       "point": "Apunta a un código de barras"
@@ -1321,10 +1328,27 @@
     "lookup": {
       "looking": "Buscando este producto…",
       "slow": "Seguimos buscando. Esto puede tardar unos segundos."
+    },
+    "copyDay": {
+      "open": "Copiar de otro día",
+      "title": "Copiar un día",
+      "into": "A {{day}}. Lo que ya está ahí no cambia.",
+      "from": "Copiar de",
+      "empty": "No hay comida registrada en este día.",
+      "sameDay": "Elige otro día para copiar.",
+      "loadFailed": "No se pudo cargar este día",
+      "action_one": "Copiar {{count}} elemento",
+      "action_other": "Copiar {{count}} elementos",
+      "action_many": "Copiar {{count}} de elementos",
+      "copying": "Copiando…",
+      "failed": "No se pudo copiar este día.",
+      "done_one": "{{count}} elemento copiado",
+      "done_other": "{{count}} elementos copiados",
+      "done_many": "{{count}} de elementos copiados"
     }
   },
   "workouts": {
-    "keepAwakeUnavailable": "La pantalla puede apagarse durante tu entrenamiento. Abre Lyftr por HTTPS para mantenerla encendida.",
+    "keepAwakeUnavailable": "La pantalla puede apagarse durante tu entrenamiento. Abre Liftjack por HTTPS para mantenerla encendida.",
     "defaultName": "Entrenamiento — {{date}}",
     "stats": {
       "total": "Total",
@@ -1630,6 +1654,18 @@
       "rpeValue": "RPE {{value}}",
       "rpeHint": "Qué tan dura se sintió, 10 = máximo",
       "rpeClear": "Quitar"
+    },
+    "lastTime": {
+      "value": "La última vez {{set}}",
+      "repeat": "Registrar lo mismo",
+      "repeatLabel": "{{value}}. Registrar lo mismo, {{set}}, {{name}}"
+    },
+    "firstWorkout": {
+      "set": "Escribe el peso y las repeticiones que hiciste y toca la marca al final de la fila.",
+      "setGym": "Escribe el peso y las repeticiones que hiciste y toca Completar serie.",
+      "rest": "El descanso empieza solo después de cada serie. Sáltalo o agrega tiempo cuando quieras.",
+      "finish": "Esa fue la última serie. Toca Terminar para guardar tu entrenamiento.",
+      "dismiss": "Ocultar este consejo"
     }
   },
   "gym": {
@@ -1731,6 +1767,24 @@
       "overBy": "+{{time}}",
       "started": "Cronómetro iniciado",
       "stopped": "Cronómetro detenido en {{time}}"
+    },
+    "lift": {
+      "set": "Serie {{number}} de {{total}}",
+      "warmup": "Calentamiento {{number}}",
+      "done": "Hecho",
+      "undo": "Marcar como no hecha",
+      "edit": "Cambiar {{set}}: {{value}}",
+      "more": "Series y notas",
+      "howTo": "Cómo hacer {{name}}",
+      "back": "Volver al entrenamiento",
+      "next": "Siguiente",
+      "nextExercise": "Ahora, {{name}}",
+      "rest": "Descanso",
+      "paused": "Descanso en pausa",
+      "over": "Fin del descanso",
+      "skip": "Saltar",
+      "go": "Siguiente serie",
+      "clock": "Quedan {{time}}"
     }
   },
   "exercises": {
@@ -1986,8 +2040,8 @@
         "uploadFailed": "No se pudo subir la foto.",
         "removeFailed": "No se pudo quitar la foto.",
         "pickFailed": "No se pudo leer esa imagen. Prueba con otra.",
-        "deniedLibrary": "Lyftr no puede abrir tus fotos. Permite el acceso en los ajustes del dispositivo e inténtalo de nuevo.",
-        "deniedCamera": "Lyftr no puede usar la cámara. Permite el acceso en los ajustes del dispositivo e inténtalo de nuevo.",
+        "deniedLibrary": "Liftjack no puede abrir tus fotos. Permite el acceso en los ajustes del dispositivo e inténtalo de nuevo.",
+        "deniedCamera": "Liftjack no puede usar la cámara. Permite el acceso en los ajustes del dispositivo e inténtalo de nuevo.",
         "savedNoPhoto": "El ejercicio se guardó, pero su foto no se subió.",
         "tryAgain": "Reintentar",
         "skip": "Omitir por ahora",
@@ -2083,7 +2137,7 @@
       },
       "addInstructions": "Añadir instrucciones",
       "unsupportedTitle": "Este servidor no puede guardar tus propios ejercicios",
-      "unsupportedBody": "Actualiza tu servidor de Lyftr para crear ejercicios personalizados."
+      "unsupportedBody": "Actualiza tu servidor de Liftjack para crear ejercicios personalizados."
     },
     "tracking": {
       "label": "Seguimiento",
@@ -2238,7 +2292,6 @@
     },
     "quickWeighIn": {
       "title": "Registrar peso",
-      "duplicateToday": "Ya registraste tu peso hoy ({{weight}} {{unit}}). ¿Registrar de nuevo de todos modos?",
       "weight": "Peso",
       "changeDateOrNote": "+ Cambiar la fecha o agregar una nota",
       "date": "Fecha",
@@ -2258,12 +2311,13 @@
       "weight": {
         "title": "Registra tu peso de hoy",
         "hint": "Un número, diez segundos"
-      }
+      },
+      "subtitleTwo": "Dos formas rápidas de empezar."
     }
   },
   "yearReview": {
     "title": "Resumen del año",
-    "bannerTitle": "Tu {{year}} en Lyftr está listo",
+    "bannerTitle": "Tu {{year}} en Liftjack está listo",
     "bannerBody": "Ver tu año",
     "dismiss": "Ocultar",
     "close": "Cerrar",
@@ -2350,7 +2404,7 @@
     },
     "summary": {
       "label": "El {{year}} de {{name}}",
-      "title": "Año en Lyftr",
+      "title": "Año en Liftjack",
       "lifted": "{{value}} levantados",
       "training": "{{value}} entrenando",
       "favourite": "Levantamiento favorito",
@@ -2364,7 +2418,7 @@
       "reps_many": "{{value}} de repeticiones",
       "reps_other": "{{value}} repeticiones"
     },
-    "footer": "Registrado con Lyftr · github.com/Cawlumm/lyftr",
+    "footer": "Registrado con Liftjack · github.com/esafirm/liftjack",
     "little": {
       "title": "Tu resumen del año casi está listo",
       "progressLabel": "{{logged}} de {{needed}} entrenamientos",
@@ -2403,11 +2457,13 @@
     "signOut": "Cerrar sesión",
     "session": {
       "rest": "Descanso"
-    }
+    },
+    "today": "Hoy",
+    "progress": "Progreso"
   },
   "app": {
-    "documentTitle": "Lyftr — Registro de entrenamiento y nutrición",
-    "pageTitle": "{{page}} · Lyftr"
+    "documentTitle": "Liftjack — Registro de entrenamiento y nutrición",
+    "pageTitle": "{{page}} · Liftjack"
   },
   "outbox": {
     "queuedTitle": "Guardado en este teléfono",
@@ -2447,5 +2503,128 @@
     "editAndRetry": "Editar y reintentar",
     "weighInName": "{{weight}} {{unit}} el {{date}}",
     "deleteFailed": "No se pudo eliminar. Inténtalo de nuevo."
+  },
+  "onboarding": {
+    "step": "Paso {{step}} de {{total}}",
+    "next": "Siguiente",
+    "skip": "Omitir",
+    "skipAll": "Omitir la configuración",
+    "units": "Mostrar los pesos en",
+    "goal": {
+      "title": "¿Cuál es tu objetivo principal?",
+      "hint": "Define las repeticiones y el descanso de tu primer programa.",
+      "options": {
+        "strength": "Más fuerza",
+        "muscle": "Más músculo",
+        "general": "Forma física"
+      }
+    },
+    "experience": {
+      "title": "¿Cuánto tiempo llevas entrenando con pesas?",
+      "hint": "Si estás empezando, tendrás menos series y ejercicios más sencillos.",
+      "options": {
+        "new": "Empiezo",
+        "some": "Un tiempo",
+        "experienced": "Años"
+      }
+    },
+    "days": {
+      "title": "¿Cuántos días por semana?",
+      "hint": "Elige los que puedas mantener casi todas las semanas."
+    },
+    "equipment": {
+      "title": "¿Con qué puedes entrenar?",
+      "hint": "Todos los ejercicios de tu programa se adaptarán a eso.",
+      "options": {
+        "gym": "Gimnasio",
+        "dumbbells": "Mancuernas",
+        "body": "Solo cuerpo"
+      }
+    },
+    "plan": {
+      "title": "Tu programa inicial",
+      "hint": "Después puedes cambiar lo que quieras.",
+      "use": "Usar este programa",
+      "using": "Creando…",
+      "empty": "Empezar sin programa",
+      "loading": "Preparando tu programa",
+      "loadFailed": "No se pudieron cargar los ejercicios",
+      "unavailable": "Este servidor aún no tiene estos ejercicios.",
+      "createFailed": "No se pudo crear tu programa",
+      "restLine": "Descanso {{seconds}} s",
+      "target": {
+        "reps": "{{sets}} × {{reps}}",
+        "hold": "{{sets}} × {{seconds}} s"
+      }
+    },
+    "name": {
+      "full": "Cuerpo completo",
+      "upperLower": "Torso / pierna",
+      "upperLowerFull": "Torso / pierna + cuerpo completo"
+    },
+    "day": {
+      "full": "Cuerpo completo",
+      "upper": "Torso",
+      "lower": "Pierna",
+      "lettered": "{{name}} {{letter}}"
+    },
+    "note": {
+      "hold": "Mantén la posición {{seconds}} segundos.",
+      "perSide": "Las repeticiones son por lado.",
+      "eachLeg": "Las repeticiones son por pierna.",
+      "eachArm": "Las repeticiones son por brazo.",
+      "tableRow": "Usa una barra baja o el borde de una mesa firme."
+    },
+    "ready": {
+      "title": "Tu programa está listo",
+      "hint": "Empieza con un peso fácil. La próxima vez puedes subirlo.",
+      "start": "Empezar el primer entrenamiento",
+      "later": "Ahora no"
+    }
+  },
+  "today": {
+    "plan_one": "{{count}} ejercicio, unos {{minutes}} minutos",
+    "plan_other": "{{count}} ejercicios, unos {{minutes}} minutos",
+    "running": "{{done}} de {{total}} series hechas",
+    "start": "Empezar",
+    "resume": "Continuar",
+    "freeTitle": "Sin plan para hoy",
+    "freeBody": "Sigue un programa o elige tus propios ejercicios.",
+    "choosePlan": "Elegir un programa",
+    "other": "Elegir otro entrenamiento",
+    "history": "Entrenamientos anteriores",
+    "programs": "Programas",
+    "exercises": "Ejercicios",
+    "settings": "Ajustes",
+    "plan_many": "{{count}} ejercicios, unos {{minutes}} minutos",
+    "restTitle": "Nada planeado para hoy",
+    "restBody": "Descansa o elige un entrenamiento.",
+    "choose": "Elegir un entrenamiento"
+  },
+  "progress": {
+    "loadFailed": "No se pudo cargar tu progreso",
+    "chooseLift": "{{name}}, elegir otro ejercicio",
+    "up": "{{amount}} {{unit}} más desde {{month}}",
+    "down": "{{amount}} {{unit}} menos desde {{month}}",
+    "same": "Igual que en {{month}}",
+    "estMax": "Máximo estimado",
+    "bestSet": "Mejor serie",
+    "empty": "Aquí verás tus levantamientos",
+    "emptyBody": "Termina un entrenamiento y tu fuerza se registra desde ahí.",
+    "muscles": "Músculos",
+    "musclesRange": "Series de esta semana",
+    "musclesNone": "Aún no hay series esta semana",
+    "workouts": "Entrenamientos",
+    "workoutsRange": "Por semana, últimas {{count}} semanas",
+    "weekLabel": "Semana del {{date}}: {{count}}",
+    "weight": "Peso corporal",
+    "weightAll": "Todos los pesajes",
+    "logWeight": "Registrar peso"
+  },
+  "clip": {
+    "play": "Reproducir vídeo",
+    "pause": "Pausar vídeo",
+    "label": "Vídeo de {{name}}",
+    "credit": "Vídeo: {{author}}, wger, CC BY-SA 4.0. Recortado, en blanco y negro."
   }
 }

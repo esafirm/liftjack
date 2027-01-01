@@ -23,7 +23,7 @@ function Tiles({ summary, unit }: { summary: ExerciseSummary; unit: string }) {
     : { label: t('exercises.history.tiles.estMax'), value: summary.est_1rm ? weightText(summary.est_1rm, unit) : '—' }
   return (
     <View className="flex-row gap-2.5">
-      <HistoryStatTile icon={Trophy} tone="gold" label={t('exercises.history.tiles.bestSet')} value={bestSet} />
+      <HistoryStatTile icon={Trophy} label={t('exercises.history.tiles.bestSet')} value={bestSet} />
       <HistoryStatTile icon={Gauge} tone="brand" label={second.label} value={second.value} />
       <HistoryStatTile icon={Calendar} label={t('exercises.history.tiles.workouts')} value={formatNumber(summary.workouts, { decimals: 0 })} />
     </View>

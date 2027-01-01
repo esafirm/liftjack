@@ -170,6 +170,22 @@ describe('useFoodAmount', () => {
   })
 
   // Re-opening an entry has to show what was logged, not one serving of it.
+  it('keeps an entry\'s exact servings until its amount is changed', async () => {
+    const { result } = await renderHook(() => useFoodAmount(OIL))
+    await act(async () => result.current.openOnEntry(OIL, 1 / 3))
+    expect(result.current.text).toBe('33.3')
+    expect(result.current).toMatchObject({ servings: 1 / 3, unchanged: true })
+
+    await act(async () => result.current.setText('50'))
+    expect(result.current).toMatchObject({ servings: 0.5, unchanged: false })
+    // Typed back to what it was, it is what it was.
+    await act(async () => result.current.setText('33.3'))
+    expect(result.current.servings).toBe(1 / 3)
+
+    await act(async () => result.current.openOn(OIL))
+    expect(result.current).toMatchObject({ servings: 1, unchanged: false })
+  })
+
   it('opens an existing entry on the amount it recorded', async () => {
     const { result } = await renderHook(() => useFoodAmount(OIL))
     await act(async () => result.current.openOnEntry(OIL, 0.15))

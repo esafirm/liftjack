@@ -36,7 +36,7 @@ const DIP_AT = [0, 0, DIP, DIP, 0, 0]
 const FLEX_AT = [1, 1, 0.55, 0.55, 1, 1]
 
 // One lit rep-dot in the chase — owns its own clock so the five stagger cleanly.
-function RepDot({ index, mutedColor }: { index: number; mutedColor: string }) {
+function RepDot({ index, mutedColor, litColor }: { index: number; mutedColor: string; litColor: string }) {
   const on = useSharedValue(0)
   const { reduced } = useMotion()
   useEffect(() => {
@@ -52,7 +52,7 @@ function RepDot({ index, mutedColor }: { index: number; mutedColor: string }) {
   }, [index, on, reduced])
 
   const style = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(on.value, [0, 1], [mutedColor, '#00b8d9']),
+    backgroundColor: interpolateColor(on.value, [0, 1], [mutedColor, litColor]),
     shadowOpacity: on.value * 0.5,
     transform: [{ scale: 0.9 + on.value * 0.15 }],
   }))
@@ -60,7 +60,7 @@ function RepDot({ index, mutedColor }: { index: number; mutedColor: string }) {
   return (
     <Animated.View
       style={[
-        { width: 10, height: 10, borderRadius: 5, shadowColor: '#00b8d9', shadowRadius: 6, shadowOffset: { width: 0, height: 0 } },
+        { width: 10, height: 10, borderRadius: 5, shadowColor: litColor, shadowRadius: 6, shadowOffset: { width: 0, height: 0 } },
         style,
       ]}
     />
@@ -120,7 +120,7 @@ export function Loading({ sublabel }: { sublabel?: string }) {
           {/* Bar (flexes) */}
           <Animated.View style={barFlex}>
             <LinearGradient
-              colors={['#38d8fb', '#00b8d9', '#007a96']}
+              colors={[colors.txPrimary, colors.txPrimary, colors.txMuted]}
               locations={[0, 0.6, 1]}
               style={{ position: 'absolute', left: -96, top: -4, width: 192, height: 6, borderRadius: 3 }}
             />
@@ -143,14 +143,14 @@ export function Loading({ sublabel }: { sublabel?: string }) {
       {/* Rep dots */}
       <View className="flex-row" style={{ gap: 10 }}>
         {Array.from({ length: DOTS }, (_, i) => (
-          <RepDot key={i} index={i} mutedColor={colors.muted} />
+          <RepDot key={i} index={i} mutedColor={colors.muted} litColor={colors.txPrimary} />
         ))}
       </View>
 
       {/* Wordmark */}
       <View className="items-center">
-        <AppText variant="heading" className="tracking-tight">lyftr</AppText>
-        <AppText variant="label" color="muted" className="mt-2 uppercase" style={{ letterSpacing: 3 }}>
+        <AppText variant="heading" className="tracking-tight">Liftjack</AppText>
+        <AppText variant="label" color="muted" className="mt-2">
           {sublabel ?? translate('common.loading')}
         </AppText>
       </View>

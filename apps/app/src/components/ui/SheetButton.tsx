@@ -1,10 +1,11 @@
 import { Pressable } from 'react-native'
 import * as Haptics from 'expo-haptics'
 import type { LucideIcon } from './icons'
+import { semanticInk } from '../../theme/theme'
 import { useTheme } from '../../theme/useTheme'
 import { AppText } from './Typography'
 
-type Variant = 'muted' | 'neutral' | 'brandOutline' | 'primary' | 'destructive'
+type Variant = 'muted' | 'neutral' | 'brandOutline' | 'primary' | 'destructive' | 'destructiveQuiet'
 
 interface Props {
   label: string
@@ -24,7 +25,8 @@ interface Props {
 //  • brandOutline — brand-tinted fill + border + accent label/icon (matches the
 //                   detail screen's Edit pill)
 //  • primary      — solid brand, white (the positive commit)
-//  • destructive  — solid red, white (delete)
+//  • destructive  — solid red, white (delete, when that is what the sheet is for)
+//  • destructiveQuiet — red words only (delete as one of a sheet's options)
 //
 // Polish that makes them feel native: a light haptic + a subtle press-scale on tap,
 // and a soft coloured shadow lifting the solid variants off the sheet.
@@ -34,30 +36,32 @@ const FILL: Record<Variant, string> = {
   brandOutline: 'bg-brand-500/10 border border-brand-500/20 active:opacity-70',
   primary: 'bg-primary active:opacity-90',
   destructive: 'bg-error-600 active:opacity-90',
+  destructiveQuiet: 'bg-transparent active:opacity-70',
 }
 
 export function SheetButton({
   label, onPress, variant = 'muted', icon: Icon, align = 'center', disabled = false,
 }: Props) {
-  const { colors, brand, accent } = useTheme()
+  const { colors, accent, isDark } = useTheme()
+  const danger = semanticInk[isDark ? 'dark' : 'light'].error
   const labelColor =
     variant === 'muted' ? colors.txSecondary
     : variant === 'neutral' ? colors.txPrimary
     : variant === 'brandOutline' ? accent
-    : '#ffffff'
+    : variant === 'destructive' ? '#ffffff' : variant === 'destructiveQuiet' ? danger : colors.txInverse
   // Brand/neutral actions carry the accent glyph; filled variants carry white;
   // muted's icon (rare) matches its secondary label.
   const iconColor =
     variant === 'brandOutline' || variant === 'neutral' ? accent
     : variant === 'muted' ? colors.txSecondary
-    : '#ffffff'
+    : variant === 'destructive' ? '#ffffff' : variant === 'destructiveQuiet' ? danger : colors.txInverse
 
   // Solid variants lift off the sheet with a soft shadow tinted to their own colour;
   // outlined/muted stay flat (a shadow under a translucent fill reads as grime).
   const filled = variant === 'primary' || variant === 'destructive'
   const shadow = filled
     ? {
-        shadowColor: variant === 'destructive' ? brand.error : brand.primary,
+        shadowColor: '#000000',
         shadowOpacity: 0.3,
         shadowRadius: 12,
         shadowOffset: { width: 0, height: 5 },

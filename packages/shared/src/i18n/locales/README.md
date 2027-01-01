@@ -46,5 +46,5 @@ Use the same word for the same thing everywhere, so the app reads as one voice:
 | Body weight | peso corporal |
 | Volume | volumen |
 
-Never translated: the unit symbols `kg`, `lb`, `lbs`, `g`, `kcal`; the brands Lyftr, SQLite
+Never translated: the unit symbols `kg`, `lb`, `lbs`, `g`, `kcal`; the brands Liftjack, SQLite
 and Open Food Facts; exercise and food names; anything a user typed.

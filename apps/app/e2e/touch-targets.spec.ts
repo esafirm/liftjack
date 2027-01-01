@@ -24,7 +24,7 @@ const EXEMPT: RegExp[] = [
   /^\d+ exercises? \d+x37$/,
   // A platform switch: react-native-web draws the <input> at 2:1 of its 20px height, and there
   // is no way to enlarge its hit box short of enlarging the control itself.
-  /^(Dark mode|Rest timer) 40x20$/,
+  /^(Dark mode|Rest timer|Show body weight|Show food) 40x20$/,
 ]
 
 // Overlaps that were there before the padding. The day-name input is wider than its column and
@@ -92,7 +92,7 @@ const scan = (page: Page) => page.evaluate(({ sel, min, heatmap }) => {
 
 async function check(page: Page, path: string) {
   // Tall, so the whole page is on screen and every control can be hit-tested.
-  await page.setViewportSize({ width: 390, height: 2400 })
+  await page.setViewportSize({ width: 390, height: 3000 })
   await page.goto(path)
   await expect(page.getByRole('heading').locator('visible=true').first()).toBeVisible()
   await page.waitForLoadState('networkidle')

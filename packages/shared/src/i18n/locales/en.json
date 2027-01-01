@@ -145,7 +145,7 @@
       },
       "export": {
         "title": "Export",
-        "footnote": "JSON is the exact copy of your data. CSV is workouts only, and Lyftr can import it again. Exercise photos are not included.",
+        "footnote": "JSON is the exact copy of your data. CSV is workouts only, and Liftjack can import it again. Exercise photos are not included.",
         "json": {
           "label": "Export everything (JSON)",
           "description": "Workouts, programs, weight, food and settings"
@@ -156,13 +156,13 @@
         },
         "busy": "Preparing your export",
         "failed": "Couldn't export your data. Try again.",
-        "shareTitle": "Your Lyftr export",
+        "shareTitle": "Your Liftjack export",
         "saved": "Saved {{name}}"
       },
       "import": {
         "section": {
           "title": "Import",
-          "footnote": "A CSV with one row per set. Workouts already in Lyftr are skipped.",
+          "footnote": "A CSV with one row per set. Workouts already in Liftjack are skipped.",
           "label": "Import workouts (CSV)",
           "description": "Bring in your history from a CSV"
         },
@@ -183,12 +183,12 @@
           "workouts_other": "{{n}} workouts",
           "sets_one": "{{n}} set",
           "sets_other": "{{n}} sets",
-          "alreadyImported_one": "{{n}} is already in Lyftr and will be skipped",
-          "alreadyImported_other": "{{n}} are already in Lyftr and will be skipped",
+          "alreadyImported_one": "{{n}} is already in Liftjack and will be skipped",
+          "alreadyImported_other": "{{n}} are already in Liftjack and will be skipped",
           "nothingNew": {
             "title": "Nothing new in this file",
-            "body_one": "Its {{n}} workout is already in Lyftr.",
-            "body_other": "All {{n}} workouts in it are already in Lyftr."
+            "body_one": "Its {{n}} workout is already in Liftjack.",
+            "body_other": "All {{n}} workouts in it are already in Liftjack."
           },
           "stats": {
             "workouts": "Workouts",
@@ -231,7 +231,7 @@
             "sets_other": "{{n}} sets",
             "workouts_one": "{{n}} workout",
             "workouts_other": "{{n}} workouts",
-            "findInLyftr": "Find in Lyftr",
+            "findInLyftr": "Find in Liftjack",
             "createNew": "Create new",
             "other": "Other…",
             "actionFor": "{{action}}: {{name}}"
@@ -249,7 +249,7 @@
           "suggestions": "Suggestions",
           "another": "Choose another exercise…",
           "createNew": "Create as a new exercise",
-          "match": "Matched by Lyftr: {{name}}",
+          "match": "Matched by Liftjack: {{name}}",
           "prompt": "Choose an option for {{name}}"
         },
         "newExercise": {
@@ -310,8 +310,8 @@
           "title": "Import finished",
           "view": "View workouts",
           "done": "Done",
-          "heading_one": "{{n}} workout is in Lyftr",
-          "heading_other": "{{n}} workouts are in Lyftr",
+          "heading_one": "{{n}} workout is in Liftjack",
+          "heading_other": "{{n}} workouts are in Liftjack",
           "stat": {
             "imported_one": "Workout imported",
             "imported_other": "Workouts imported",
@@ -346,11 +346,11 @@
     },
     "hosting": {
       "title": "Hosting",
-      "cloudStatus": "Your account is on Lyftr Cloud.",
+      "cloudStatus": "Your account is on Liftjack Cloud.",
       "toSelfTitle": "Switch to your own server?",
-      "toSelfMessage": "You'll be signed out of Lyftr Cloud. On the sign-in screen, enter your server's address and sign in there. Your Lyftr Cloud account and its data stay as they are.",
-      "toCloudTitle": "Switch to Lyftr Cloud?",
-      "toCloudMessage": "You'll be signed out of {{host}}. Lyftr Cloud is a separate account; your data stays on your server.",
+      "toSelfMessage": "You'll be signed out of Liftjack Cloud. On the sign-in screen, enter your server's address and sign in there. Your Liftjack Cloud account and its data stay as they are.",
+      "toCloudTitle": "Switch to Liftjack Cloud?",
+      "toCloudMessage": "You'll be signed out of {{host}}. Liftjack Cloud is a separate account; your data stays on your server.",
       "confirm": "Switch",
       "failed": "Couldn't sign out. Try again."
     },
@@ -392,7 +392,6 @@
       },
       "cached_one": "{{amount}} cached",
       "cached_other": "{{amount}} cached",
-      "cachedUnknown": "— cached",
       "refreshed_one": "Refreshed {{amount}} exercise",
       "refreshed_other": "Refreshed {{amount}} exercises",
       "refresh": "Refresh cached",
@@ -421,7 +420,7 @@
     },
     "privacy": {
       "label": "Privacy policy",
-      "description": "What Lyftr does with your data"
+      "description": "What Liftjack does with your data"
     },
     "deleteAccount": {
       "label": "Delete account",
@@ -431,7 +430,14 @@
       "confirm": "Delete account",
       "failed": "Could not delete account"
     },
-    "saveFailed": "Failed to save settings"
+    "saveFailed": "Failed to save settings",
+    "sections": {
+      "title": "Sections",
+      "weight": "Show body weight",
+      "food": "Show food",
+      "footnote": "Turning one off takes it out of the tabs and Home. What you logged is kept.",
+      "changeFailed": "Couldn't change what is shown"
+    }
   },
   "filters": {
     "title": "Filters",
@@ -521,7 +527,7 @@
     "required": "required",
     "requiredLegend": "Required",
     "saveFailed": "Failed to save",
-    "todayChip": "TODAY",
+    "todayChip": "Today",
     "card": {
       "deleteNamed": "Delete \"{{name}}\"?",
       "cannotUndo": "This cannot be undone"
@@ -566,7 +572,7 @@
       "restarting": "The server is restarting or unreachable. Try again in a moment.",
       "rateLimitedWait_one": "Too many attempts. Try again in {{count}} minute.",
       "rateLimitedWait_other": "Too many attempts. Try again in {{count}} minutes.",
-      "notApi": "That address returned a web page, not the Lyftr API. Check Server settings.",
+      "notApi": "That address returned a web page, not the Liftjack API. Check Server settings.",
       "serverError": "Server error. Please try again shortly.",
       "codes": {
         "VALIDATION_FAILED": "Some of the details you entered aren't valid.",
@@ -615,19 +621,19 @@
         "WORKOUT_NOT_FOUND": "That workout no longer exists.",
         "UNKNOWN_EXERCISES": "One or more of those exercises no longer exist.",
         "IMPORT_FILE_MISSING": "Choose a file to import.",
-        "IMPORT_FORMAT_UNKNOWN": "Lyftr can't read that file. Use a workout history CSV with one row per set, such as a Lyftr export.",
+        "IMPORT_FORMAT_UNKNOWN": "Liftjack can't read that file. Use a workout history CSV with one row per set, such as a Liftjack export.",
         "IMPORT_FILE_TOO_LARGE": "That file is too large. Use one under 20 MB.",
-        "IMPORT_FILE_TOO_COMPLEX": "That file has more columns, workouts or exercises than Lyftr can import.",
+        "IMPORT_FILE_TOO_COMPLEX": "That file has more columns, workouts or exercises than Liftjack can import.",
         "IMPORT_DATE_ORDER_REQUIRED": "Say whether the dates in that file are day first or month first.",
-        "IMPORT_DATE_ORDER_CONFLICT": "The dates in that file mix day-first and month-first, so Lyftr can't tell which is right.",
+        "IMPORT_DATE_ORDER_CONFLICT": "The dates in that file mix day-first and month-first, so Liftjack can't tell which is right.",
         "IMPORT_FILE_EMPTY": "That file has no workouts in it.",
         "IMPORT_UNIT_REQUIRED": "Say whether the weights in that file are in kg or lb.",
         "IMPORT_OPTIONS_INVALID": "The import choices weren't valid.",
         "IMPORT_EXERCISES_UNMAPPED": "Some exercises in that file still need a choice.",
         "EXERCISE_NAME_TAKEN": "You already have an exercise called {{name}}.",
         "EXERCISE_NOT_CUSTOM": "Only exercises you created can be changed.",
-        "PHOTO_INVALID": "That file isn't a photo Lyftr can read. Use a JPEG, PNG or WebP.",
-        "PHOTO_TOO_LARGE": "That photo is too large. Use one under 10 MB and 40 megapixels.",
+        "PHOTO_INVALID": "That file isn't a photo Liftjack can read. Use a JPEG, PNG or WebP.",
+        "PHOTO_TOO_LARGE": "That photo is too large. Use a smaller one, under 1.9 MB.",
         "INVALID_TAXONOMY": "{{field}} isn't one of the known values.",
         "CUSTOM_EXERCISE_LIMIT": "You can have up to {{limit}} custom exercises. Archive one to make room.",
         "INVALID_MERGE_TARGET": "Choose a different exercise to merge into.",
@@ -672,6 +678,7 @@
         "INSTRUCTIONS_TEXT_TOO_LONG": "Instructions must be {{max}} characters or fewer.",
         "INVALID_CLIENT_ID": "That request id isn't valid.",
         "WORKOUT_DELETED": "That workout was deleted.",
+        "WEIGHT_DAY_TAKEN": "You already logged a weight for that day.",
         "ENTRY_DELETED": "That entry was deleted."
       },
       "fields": {
@@ -757,7 +764,7 @@
       },
       "full": {
         "cleartextBlocked": "This device blocked the connection because the URL uses plain http://. Switch the server to https:// — a reverse proxy can issue a certificate for a LAN-only hostname with no ports open.",
-        "certificateUntrusted": "The server's certificate isn't trusted by this device. Best fix: give the server a real certificate — a reverse proxy can issue one for a LAN-only hostname with no ports open. Or install your own CA under Settings → Security → Encryption & credentials, which trusts it for every app on the device, not just Lyftr.",
+        "certificateUntrusted": "The server's certificate isn't trusted by this device. Best fix: give the server a real certificate — a reverse proxy can issue one for a LAN-only hostname with no ports open. Or install your own CA under Settings → Security → Encryption & credentials, which trusts it for every app on the device, not just Liftjack.",
         "hostnameMismatch": "The server's certificate doesn't cover this address. Reissue it with this hostname or IP listed in the certificate's Subject Alternative Name (SAN).",
         "timeout": "The server didn't respond in time. Check that it's running and reachable from this device.",
         "unreachable": "Couldn't connect to the server. Check the URL and that the backend is running.",
@@ -782,7 +789,7 @@
     "insecureWarning": "Not encrypted — anyone on this network can read your login and stay signed in as you. Use https:// if you can.",
     "mixedContentWarning": "This browser will block it — an HTTPS page can't call an http:// server. Use https:// for the server too, or leave this blank to use this site's own backend.",
     "test": {
-      "notLyftr": "That responded, but it doesn't look like a Lyftr server.",
+      "notLyftr": "That responded, but it doesn't look like a Liftjack server.",
       "unreachable": "Couldn't reach the server."
     },
     "settingsTitle": "Server settings",
@@ -797,12 +804,12 @@
     "defaultShort": "default",
     "choice": {
       "label": "Where your account is hosted",
-      "cloud": "Lyftr Cloud",
+      "cloud": "Liftjack Cloud",
       "selfHosted": "Self-hosted",
       "cloudCaption": "Hosted for you. Nothing to set up.",
-      "selfHostedCaption": "Enter the address of the Lyftr server you run.",
+      "selfHostedCaption": "Enter the address of the Liftjack server you run.",
       "connect": "Connect",
-      "urlRequired": "Enter your server's address, or choose Lyftr Cloud."
+      "urlRequired": "Enter your server's address, or choose Liftjack Cloud."
     },
     "status": {
       "invalidUrlExample": "Include http:// or https:// — e.g. http://192.168.1.10:3000",
@@ -844,7 +851,7 @@
     "closed": {
       "notice": "This server is not accepting new accounts."
     },
-    "tagline": "TRAIN · TRACK · PROGRESS",
+    "tagline": "Train, track, progress",
     "hero": {
       "headline": "Log. Lift.",
       "headlineAccent": "Progress.",
@@ -873,7 +880,7 @@
       "subtitle": "Start tracking your fitness today.",
       "subtitleNative": "Start your training log.",
       "closedHeading": "Registration closed",
-      "closedBody": "The owner of this Lyftr instance has turned off new signups. If you should have an account here, ask them to create one for you.",
+      "closedBody": "The owner of this Liftjack instance has turned off new signups. If you should have an account here, ask them to create one for you.",
       "backToSignIn": "Back to sign in",
       "submit": "Create account",
       "submitting": "Creating account…",
@@ -882,7 +889,7 @@
       "haveAccountShort": "Have an account?",
       "termsLink": "Terms",
       "privacyLink": "Privacy policy",
-      "consent": "I agree to the {{terms}} and {{privacy}}, and to Lyftr storing the workout, food and body-weight data I log.",
+      "consent": "I agree to the {{terms}} and {{privacy}}, and to Liftjack storing the workout, food and body-weight data I log.",
       "signInLink": "Sign in"
     }
   },
@@ -894,7 +901,7 @@
       "statsFailed": "Couldn't load your weight stats."
     },
     "bodyweightShort": "BW",
-    "duplicateWarning": "Already logged on {{date}} ({{weight}} {{unit}}). Log again anyway?",
+    "duplicateWarning": "Already logged on {{date}} ({{weight}} {{unit}}). Replace it?",
     "title": "Weight",
     "subtitle": "Track your body weight over time",
     "loadFailed": "Couldn't load your weight",
@@ -982,7 +989,7 @@
       "deleteNamed": "Delete {{weight}} {{unit}}, {{date}}"
     },
     "notePlaceholder": "e.g., morning, post-workout",
-    "logAnyway": "Log anyway"
+    "replace": "Replace"
   },
   "programs": {
     "day": {
@@ -1274,7 +1281,7 @@
       "hint": "Point camera at barcode — it will scan automatically",
       "deniedTitle": "Camera access denied",
       "neededTitle": "Camera permission needed",
-      "deniedBody": "Enable camera access for Lyftr in your device settings to scan barcodes.",
+      "deniedBody": "Enable camera access for Liftjack in your device settings to scan barcodes.",
       "neededBody": "Allow camera access to scan a food barcode.",
       "allow": "Allow camera",
       "point": "Point at a barcode"
@@ -1282,10 +1289,25 @@
     "lookup": {
       "looking": "Looking up this product…",
       "slow": "Still looking. This can take a few seconds."
+    },
+    "copyDay": {
+      "open": "Copy from another day",
+      "title": "Copy a day",
+      "into": "Into {{day}}. Nothing already there changes.",
+      "from": "Copy from",
+      "empty": "No food logged on this day.",
+      "sameDay": "Pick a different day to copy from.",
+      "loadFailed": "Couldn't load this day",
+      "action_one": "Copy {{count}} item",
+      "action_other": "Copy {{count}} items",
+      "copying": "Copying…",
+      "failed": "Couldn't copy this day.",
+      "done_one": "{{count}} item copied",
+      "done_other": "{{count}} items copied"
     }
   },
   "workouts": {
-    "keepAwakeUnavailable": "The screen may turn off during your workout. Open Lyftr over HTTPS to keep it awake.",
+    "keepAwakeUnavailable": "The screen may turn off during your workout. Open Liftjack over HTTPS to keep it awake.",
     "defaultName": "Workout — {{date}}",
     "stats": {
       "total": "Total",
@@ -1584,6 +1606,18 @@
       "rpeValue": "RPE {{value}}",
       "rpeHint": "How hard it felt, 10 = max",
       "rpeClear": "Clear"
+    },
+    "lastTime": {
+      "value": "Last time {{set}}",
+      "repeat": "Log the same",
+      "repeatLabel": "{{value}}. Log the same, {{set}}, {{name}}"
+    },
+    "firstWorkout": {
+      "set": "Enter the weight and reps you did, then tap the check at the end of the row.",
+      "setGym": "Enter the weight and reps you did, then tap Complete set.",
+      "rest": "Your rest timer starts by itself after each set. Skip it or add time whenever you like.",
+      "finish": "That was the last set. Tap Finish to save your workout.",
+      "dismiss": "Hide this hint"
     }
   },
   "gym": {
@@ -1684,6 +1718,24 @@
       "overBy": "+{{time}}",
       "started": "Timer started",
       "stopped": "Timer stopped at {{time}}"
+    },
+    "lift": {
+      "set": "Set {{number}} of {{total}}",
+      "warmup": "Warm-up {{number}}",
+      "done": "Done",
+      "undo": "Mark as not done",
+      "edit": "Change {{set}}: {{value}}",
+      "more": "Sets and notes",
+      "howTo": "How to do {{name}}",
+      "back": "Back to the workout",
+      "next": "Next",
+      "nextExercise": "Next, {{name}}",
+      "rest": "Rest",
+      "paused": "Rest paused",
+      "over": "Rest over",
+      "skip": "Skip",
+      "go": "Next set",
+      "clock": "{{time}} left"
     }
   },
   "exercises": {
@@ -1929,8 +1981,8 @@
         "uploadFailed": "Couldn't upload the photo.",
         "removeFailed": "Couldn't remove the photo.",
         "pickFailed": "Couldn't read that picture. Try another one.",
-        "deniedLibrary": "Lyftr can't open your photos. Allow access in your device settings, then try again.",
-        "deniedCamera": "Lyftr can't use the camera. Allow access in your device settings, then try again.",
+        "deniedLibrary": "Liftjack can't open your photos. Allow access in your device settings, then try again.",
+        "deniedCamera": "Liftjack can't use the camera. Allow access in your device settings, then try again.",
         "savedNoPhoto": "The exercise was saved, but its photo didn't upload.",
         "tryAgain": "Try again",
         "skip": "Skip for now",
@@ -2023,7 +2075,7 @@
       },
       "addInstructions": "Add instructions",
       "unsupportedTitle": "This server can't save your own exercises",
-      "unsupportedBody": "Update your Lyftr server to create custom exercises."
+      "unsupportedBody": "Update your Liftjack server to create custom exercises."
     },
     "tracking": {
       "label": "Tracking",
@@ -2172,7 +2224,6 @@
     },
     "quickWeighIn": {
       "title": "Log weight",
-      "duplicateToday": "Already logged today ({{weight}} {{unit}}). Log again anyway?",
       "weight": "Weight",
       "changeDateOrNote": "+ Change date or add a note",
       "date": "Date",
@@ -2192,12 +2243,13 @@
       "weight": {
         "title": "Log today's weight",
         "hint": "One number, ten seconds"
-      }
+      },
+      "subtitleTwo": "Two quick ways to begin."
     }
   },
   "yearReview": {
     "title": "Year in review",
-    "bannerTitle": "Your {{year}} in Lyftr is ready",
+    "bannerTitle": "Your {{year}} in Liftjack is ready",
     "bannerBody": "See your year",
     "dismiss": "Hide",
     "close": "Close",
@@ -2275,7 +2327,7 @@
     },
     "summary": {
       "label": "{{name}}'s {{year}}",
-      "title": "Year in Lyftr",
+      "title": "Year in Liftjack",
       "lifted": "{{value}} lifted",
       "training": "{{value}} training",
       "favourite": "Favourite lift",
@@ -2286,7 +2338,7 @@
       "reps_one": "{{value}} rep",
       "reps_other": "{{value}} reps"
     },
-    "footer": "Tracked with Lyftr · github.com/Cawlumm/lyftr",
+    "footer": "Tracked with Liftjack · github.com/esafirm/liftjack",
     "little": {
       "title": "Your year in review is almost ready",
       "progressLabel": "{{logged}} of {{needed}} workouts",
@@ -2323,11 +2375,13 @@
     "signOut": "Sign out",
     "session": {
       "rest": "Rest"
-    }
+    },
+    "today": "Today",
+    "progress": "Progress"
   },
   "app": {
-    "documentTitle": "Lyftr — Workout & Nutrition Tracker",
-    "pageTitle": "{{page}} · Lyftr"
+    "documentTitle": "Liftjack — Workout & Nutrition Tracker",
+    "pageTitle": "{{page}} · Liftjack"
   },
   "outbox": {
     "queuedTitle": "Saved on this phone",
@@ -2365,5 +2419,127 @@
     "editAndRetry": "Edit and retry",
     "weighInName": "{{weight}} {{unit}} on {{date}}",
     "deleteFailed": "Couldn't delete this. Try again."
+  },
+  "onboarding": {
+    "step": "Step {{step}} of {{total}}",
+    "next": "Next",
+    "skip": "Skip",
+    "skipAll": "Skip setup",
+    "units": "Show weights in",
+    "goal": {
+      "title": "What's your main goal?",
+      "hint": "It sets the reps and the rest of your first program.",
+      "options": {
+        "strength": "Get stronger",
+        "muscle": "Build muscle",
+        "general": "General fitness"
+      }
+    },
+    "experience": {
+      "title": "How long have you been lifting?",
+      "hint": "Newer lifters get fewer sets and simpler lifts.",
+      "options": {
+        "new": "I'm new",
+        "some": "A while",
+        "experienced": "Years"
+      }
+    },
+    "days": {
+      "title": "How many days a week?",
+      "hint": "Pick what you can keep up most weeks."
+    },
+    "equipment": {
+      "title": "What can you train with?",
+      "hint": "Every exercise in your program will fit it.",
+      "options": {
+        "gym": "Full gym",
+        "dumbbells": "Dumbbells",
+        "body": "Body only"
+      }
+    },
+    "plan": {
+      "title": "Your starter program",
+      "hint": "You can change anything in it later.",
+      "use": "Use this program",
+      "using": "Creating…",
+      "empty": "Start empty",
+      "loading": "Putting your program together",
+      "loadFailed": "Couldn't load the exercises",
+      "unavailable": "This server doesn't have these exercises yet.",
+      "createFailed": "Couldn't create your program",
+      "restLine": "Rest {{seconds}} s",
+      "target": {
+        "reps": "{{sets}} × {{reps}}",
+        "hold": "{{sets}} × {{seconds}} s"
+      }
+    },
+    "name": {
+      "full": "Full body",
+      "upperLower": "Upper / lower",
+      "upperLowerFull": "Upper / lower + full body"
+    },
+    "day": {
+      "full": "Full body",
+      "upper": "Upper body",
+      "lower": "Lower body",
+      "lettered": "{{name}} {{letter}}"
+    },
+    "note": {
+      "hold": "Hold for {{seconds}} seconds.",
+      "perSide": "Reps are per side.",
+      "eachLeg": "Reps are for each leg.",
+      "eachArm": "Reps are for each arm.",
+      "tableRow": "Use a low bar or the edge of a sturdy table."
+    },
+    "ready": {
+      "title": "Your program is ready",
+      "hint": "Start with an easy weight. You can add more next time.",
+      "start": "Start first workout",
+      "later": "Not now"
+    }
+  },
+  "today": {
+    "plan_one": "{{count}} exercise, about {{minutes}} minutes",
+    "plan_other": "{{count}} exercises, about {{minutes}} minutes",
+    "running": "{{done}} of {{total}} sets done",
+    "start": "Start",
+    "resume": "Resume",
+    "freeTitle": "No plan today",
+    "freeBody": "Follow a program, or pick your own exercises.",
+    "choosePlan": "Choose a program",
+    "other": "Choose another workout",
+    "history": "Past workouts",
+    "programs": "Programs",
+    "exercises": "Exercises",
+    "settings": "Settings",
+    "restTitle": "Nothing planned today",
+    "restBody": "Rest, or pick a workout of your own.",
+    "choose": "Choose a workout"
+  },
+  "progress": {
+    "loadFailed": "Couldn't load your progress",
+    "chooseLift": "{{name}}, choose another exercise",
+    "up": "Up {{amount}} {{unit}} since {{month}}",
+    "down": "Down {{amount}} {{unit}} since {{month}}",
+    "same": "Same as in {{month}}",
+    "estMax": "Estimated max",
+    "bestSet": "Best set",
+    "empty": "Your lifts show up here",
+    "emptyBody": "Finish a workout and your strength is tracked from there.",
+    "muscles": "Muscles",
+    "musclesRange": "Sets this week",
+    "musclesNone": "No sets logged this week yet",
+    "workouts": "Workouts",
+    "workoutsRange": "Per week, last {{count}} weeks",
+    "weekLabel": "Week of {{date}}: {{count}}",
+    "weight": "Body weight",
+    "weightAll": "All weigh-ins",
+    "logWeight": "Log weight"
+  },
+  "clip": {
+    "play": "Play video",
+    "pause": "Pause video",
+    "label": "Video of {{name}}",
+    "credit": "Video: {{author}}, wger, CC BY-SA 4.0. Cropped, black and white."
   }
 }

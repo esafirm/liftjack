@@ -80,7 +80,7 @@ test.describe('Weight', () => {
   })
 
   test('log weight via form adds entry to history', { tag: '@mobile' }, async ({ page }) => {
-    const testDate = new Date(Date.now() - 14 * 86400000).toISOString().split('T')[0]
+    const testDate = new Date(Date.now() - 200 * 86400000).toISOString().split('T')[0]
 
     await page.getByText('Add date & note', { exact: true }).locator('visible=true').click()
     // A real <input type="date"> on web (DateInput.web), not a picker sheet.

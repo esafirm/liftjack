@@ -75,7 +75,7 @@ export function MacroHistoryChart({ data, width, height = 200 }: {
   data: MacroHistoryPoint[]; width: number; height?: number
 }) {
   const { t } = useTranslation()
-  const { colors } = useTheme()
+  const { colors, mode } = useTheme()
   const [sel, setSel] = useState<number | null>(null)
   if (!data.length || width <= 0) return null
 
@@ -99,9 +99,9 @@ export function MacroHistoryChart({ data, width, height = 200 }: {
   const cumFat = F
   const cumCarbs = F.map((f, i) => f + C[i])
   const layers = [
-    { key: 'fat', color: MACRO_COLORS.fat, lo: F.map(() => 0), hi: cumFat },
-    { key: 'carbs', color: MACRO_COLORS.carbs, lo: cumFat, hi: cumCarbs },
-    { key: 'protein', color: MACRO_COLORS.protein, lo: cumCarbs, hi: totals },
+    { key: 'fat', color: MACRO_COLORS[mode].fat, lo: F.map(() => 0), hi: cumFat },
+    { key: 'carbs', color: MACRO_COLORS[mode].carbs, lo: cumFat, hi: cumCarbs },
+    { key: 'protein', color: MACRO_COLORS[mode].protein, lo: cumCarbs, hi: totals },
   ]
 
   const areaPath = (lo: number[], hi: number[]) => {
@@ -178,9 +178,9 @@ export function MacroHistoryChart({ data, width, height = 200 }: {
           <AppText variant="caption" color="muted">{formatDay(selPt.date, 'monthDay')}</AppText>
           <View className="mt-0.5 gap-0.5">
             {[
-              { label: t('food.macro.protein'), value: selPt.protein, color: MACRO_COLORS.protein },
-              { label: t('food.macro.carbs'), value: selPt.carbs, color: MACRO_COLORS.carbs },
-              { label: t('food.macro.fat'), value: selPt.fat, color: MACRO_COLORS.fat },
+              { label: t('food.macro.protein'), value: selPt.protein, color: MACRO_COLORS[mode].protein },
+              { label: t('food.macro.carbs'), value: selPt.carbs, color: MACRO_COLORS[mode].carbs },
+              { label: t('food.macro.fat'), value: selPt.fat, color: MACRO_COLORS[mode].fat },
             ].map((m) => (
               <View key={m.label} className="flex-row items-center justify-between">
                 <View className="flex-row items-center gap-1.5">

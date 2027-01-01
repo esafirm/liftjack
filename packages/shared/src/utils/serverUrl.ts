@@ -29,7 +29,7 @@ const LOOPBACK = /^(localhost|127(?:\.\d{1,3}){3}|\[?::1\]?)$/i
 // the wire on login, so anyone sharing the network can capture a credential that stays
 // valid until it expires — the backend has no revocation list.
 //
-// Android blocks cleartext by default; Lyftr opts back in so a LAN install works at all
+// Android blocks cleartext by default; Liftjack opts back in so a LAN install works at all
 // (#79), which is why the app has to surface this itself — the platform no longer does.
 //
 // Pass the *saved* server URL, not an input buffer: a half-typed "http" would otherwise

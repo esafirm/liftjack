@@ -9,7 +9,7 @@ import { IconTileGroup } from '../ui/IconTileGroup'
 import { CollapsibleChips } from '../ui/CollapsibleChips'
 import { interactive, TOUCH_MIN } from '../ui/interaction'
 import { Swatch } from '../ui/Swatch'
-import { BODY_COLORS, BODY_MAIN_COLOR, BODY_SECONDARY_COLOR, bodyFill } from './bodyFigure'
+import { bodyColors, bodyFill, quietHead } from './bodyFigure'
 import { useTheme } from '../../theme/useTheme'
 import { bodySlugToMuscle, muscleChipLabel, muscleToBodySlugs } from '../../utils/exerciseUtils'
 
@@ -45,7 +45,8 @@ type Props = {
   }
 )
 
-// Regions that are not a muscle group (they would only swallow taps near the real ones).
+// Regions that are not a muscle group. Not the library's disabledParts: it paints those almost white,
+// which reads as a muscle picked.
 const INERT: Slug[] = ['head', 'hair', 'hands', 'feet', 'knees', 'ankles']
 const SIDES = ['front', 'back'] as const
 const FIGURE_W = 200
@@ -59,6 +60,7 @@ function Figures({ main, others, onPick, width, dim }: { main: string | null; ot
   const mainSlugs = main ? muscleToBodySlugs(main) : []
   const otherSlugs = others.flatMap((m) => muscleToBodySlugs(m)).filter((s) => !mainSlugs.includes(s))
   const data = [
+    quietHead(isDark),
     ...mainSlugs.map((slug) => ({ slug: slug as Slug, intensity: 2 })),
     ...otherSlugs.map((slug) => ({ slug: slug as Slug, intensity: 1 })),
   ]
@@ -78,8 +80,7 @@ function Figures({ main, others, onPick, width, dim }: { main: string | null; ot
         <View key={side} className="items-center gap-1">
           <View style={dim ? { opacity: 0.35 } : undefined}>
             <Body
-              data={data} side={side} scale={scale} colors={BODY_COLORS} defaultFill={bodyFill(isDark)} border="none"
-              disabledParts={INERT}
+              data={data} side={side} scale={scale} colors={bodyColors(isDark)} defaultFill={bodyFill(isDark)} border="none"
               onBodyPartPress={(part) => { if (part.slug) pick(part.slug) }}
             />
           </View>
@@ -110,7 +111,7 @@ function webRegionClick(pick: (slug: string) => void): object {
 export function BodyMapPicker(props: Props) {
   const { groups } = props
   const { t } = useTranslation()
-  const { accent, colors } = useTheme()
+  const { accent, colors, isDark } = useTheme()
   const [view, setView] = useState<'map' | 'list'>('map')
   const [width, setWidth] = useState(280)
   const [note, setNote] = useState('')
@@ -155,13 +156,13 @@ export function BodyMapPicker(props: Props) {
 
   const listGroups = groups.map((g) => (
     <View key={g.key} className="gap-1.5">
-      <AppText variant="label" color="muted" className="uppercase" headingLevel={3}>{g.label}</AppText>
+      <AppText variant="label" color="muted" headingLevel={3}>{g.label}</AppText>
       {props.mode === 'multi' ? (
         <IconTileGroup
           multiple
           max={props.max}
           label={g.label}
-          options={g.muscles.map((o) => (o.value === main ? { ...o, label: t('bodyMap.mainOption', { muscle: o.label }), locked: { swatch: BODY_MAIN_COLOR } } : o))}
+          options={g.muscles.map((o) => (o.value === main ? { ...o, label: t('bodyMap.mainOption', { muscle: o.label }), locked: { swatch: bodyColors(isDark)[1] } } : o))}
           value={props.value}
           onChange={(v) => { setNote(''); props.onChange(v) }}
         />
@@ -177,7 +178,7 @@ export function BodyMapPicker(props: Props) {
     <View className="gap-2">
       {main ? (
         <View className="flex-row items-center gap-2">
-          <Swatch color={BODY_MAIN_COLOR} />
+          <Swatch color={bodyColors(isDark)[1]} />
           <AppText variant="caption" color="muted">{t('bodyMap.mainIs', { muscle: muscleChipLabel(main) })}</AppText>
         </View>
       ) : null}
@@ -195,7 +196,7 @@ export function BodyMapPicker(props: Props) {
                 style={{ minHeight: TOUCH_MIN }}
                 className={`flex-row items-center gap-1.5 rounded-full border border-surface-border bg-surface-muted pl-3 pr-2.5 active:opacity-70 ${interactive('hover:bg-surface-border')}`}
               >
-                <Swatch color={BODY_SECONDARY_COLOR} />
+                <Swatch color={bodyColors(isDark)[0]} />
                 <AppText variant="bodySemibold" className="text-[13px]">{muscleChipLabel(m)}</AppText>
                 <X size={14} color={colors.txMuted} strokeWidth={2.5} />
               </Pressable>

@@ -62,7 +62,7 @@ export function choicesChanged(preview: ImportPreview, choices: ReviewChoices): 
   return false
 }
 
-// How many exercise names are settled by Lyftr's own match, will be created, or wait for the
+// How many exercise names are settled by Liftjack's own match, will be created, or wait for the
 // person. The summary bar and the grouped list both read this, so they cannot disagree.
 export function reviewCounts(choices: ReviewChoices): { matched: number; created: number; needs: number } {
   const out = { matched: 0, created: 0, needs: 0 }
@@ -112,7 +112,7 @@ export interface ResultSummary {
   first_date: string
   last_date: string
   months: ImportMonth[]
-  /** The file's most-logged exercises by the Lyftr exercise each resolved to; `id` only where one exists. */
+  /** The file's most-logged exercises by the Liftjack exercise each resolved to; `id` only where one exists. */
   top: { id?: number; name: string; sets: number }[]
 }
 

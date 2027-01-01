@@ -158,6 +158,20 @@ describe('SetFields', () => {
     expect(screen.getByLabelText('D').props.value).toBe('3.23')
   })
 
+  it.each(['row', 'tiles'] as const)('SetFields: a distance stops at what the server takes (%s)', async (variant) => {
+    const stored: number[] = []
+    const Harness = () => {
+      const [v, setV] = useState<SetFieldValues>({})
+      return <SetFields type="distance_time" variant={variant} unit="kg" value={v} onChange={(f, n) => { stored.push(n); setV((p) => ({ ...p, [f]: n })) }} labels={{ ...LABELS, distance: 'Distance' }} />
+    }
+    await render(<Harness />)
+    for (const typed of ['1', '1000', '10000', '1000,5']) await fireEvent.changeText(screen.getByLabelText('Distance'), typed)
+    expect(screen.getByLabelText('Distance').props.value).toBe('1000')
+    expect(stored).toEqual([1000, 1000000])
+    await fireEvent.changeText(screen.getByLabelText('Distance'), '99,5')
+    expect(stored[2]).toBe(99500)
+  })
+
   it('SetFields: typing 3.145 is not rewritten while the store echoes it back', async () => {
     const Harness = () => {
       const [v, setV] = useState<SetFieldValues>({})

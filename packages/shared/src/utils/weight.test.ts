@@ -62,6 +62,7 @@ describe('displayWeight precision (#39)', () => {
 describe('maxWeight', () => {
   it('applies the 2000 lb bound unit-correctly in kg', () => {
     expect(maxWeight('lbs')).toBe(2000)
-    expect(maxWeight('kg')).toBe(907.2)
+    expect(maxWeight('kg')).toBe(907.1)
+    expect(weightError(maxWeight('kg'), 'kg')).toBeNull()
   })
 })

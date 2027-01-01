@@ -29,7 +29,7 @@ function Header({ year }: { year: number }) {
     <View className="flex-row items-center justify-between">
       <View className="flex-row items-center gap-2">
         <View className="h-7 w-7 items-center justify-center rounded-lg bg-primary">
-          <Icon icon={Dumbbell} size={16} color="#ffffff" strokeWidth={2.5} />
+          <Icon icon={Dumbbell} size={16} color={colors.txInverse} strokeWidth={2.5} />
         </View>
         <AppText variant="heading" headingLevel={1}>{t('yearReview.title')}</AppText>
         <AppText variant="numeric" color="muted" className="text-lg">{String(year)}</AppText>
@@ -112,6 +112,7 @@ function Skeletons() {
 }
 
 export function YearReviewScreen({ year }: { year: number }) {
+  const { colors } = useTheme()
   const { t } = useTranslation()
   const { review, error, loading, retry } = useYearReview(year)
   const fetchSettings = useSettingsStore((s) => s.fetch)
@@ -251,10 +252,10 @@ export function YearReviewScreen({ year }: { year: number }) {
           onPress={() => setSharing(true)}
           accessibilityRole="button"
           role={WEB_BUTTON}
-          className={`h-[52px] flex-1 flex-row items-center justify-center gap-2 rounded-2xl bg-brand-700 active:bg-brand-800 ${interactive('hover:bg-brand-800')}`}
+          className={`h-[52px] flex-1 flex-row items-center justify-center gap-2 rounded-2xl bg-primary active:bg-primary-pressed ${interactive('hover:bg-primary-hover')}`}
         >
-          <Icon icon={Share} size={20} color="#ffffff" />
-          <AppText variant="bodySemibold" color="white" className="text-base">{t('yearReview.share')}</AppText>
+          <Icon icon={Share} size={20} color={colors.txInverse} />
+          <AppText variant="bodySemibold" color="inverse" className="text-base">{t('yearReview.share')}</AppText>
         </Pressable>
         <NavButton icon={ChevronRight} label={t('yearReview.next')} onPress={() => goTo(index + 1)} disabled={index === total - 1} />
       </View>

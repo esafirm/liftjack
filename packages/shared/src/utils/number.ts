@@ -162,6 +162,11 @@ export function sanitizeNumericInput(raw: string, mode: 'numeric' | 'decimal'): 
   return out
 }
 
+// Whether a field capped at `max` takes the typed `next`, as a maxLength would. Lowering always
+// passes, so a value stored over the cap can still be edited down.
+export const withinCap = (next: string, max: number, prev: string): boolean =>
+  !(Number(next) > max && Number(next) > Number(prev))
+
 // A number for a person to read, in the app language's notation: 12.5 in English, 12,5 in
 // Spanish. The display half of the rule above. Anything a machine reads (SVG path data, keys,
 // query params) stays canonical and never comes through here. It follows the app language, as

@@ -225,7 +225,7 @@ export default function Workouts() {
     return (
       <Screen>
         <View className="flex-1 gap-5 py-4">
-          <PageHeader title={t('workouts.list.title')} subtitle={t('workouts.list.subtitle')} />
+          <PageHeader title={t('workouts.list.title')} />
           <PendingWorkouts />
           <ErrorState size="page" title={t('workouts.list.loadFailed')} message={listError} onRetry={retryList} retrying={loading} />
         </View>
@@ -334,7 +334,6 @@ export default function Workouts() {
           <View className="gap-5 py-4">
             <PageHeader
               title={t('workouts.list.title')}
-              subtitle={t('workouts.list.subtitle')}
               action={
                 <IconButton
                   icon={Plus}

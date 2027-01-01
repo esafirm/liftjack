@@ -104,3 +104,7 @@ apps/app/.maestro/
 
 # Google Play service account keys: upload them to EAS, never commit (see play-submit.yml)
 *service-account*.json
+
+# Cloudflare
+.wrangler/
+.dev.vars

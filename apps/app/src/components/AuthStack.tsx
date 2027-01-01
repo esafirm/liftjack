@@ -8,8 +8,8 @@ import { BarbellMark } from './Logo'
 import { useTheme } from '../theme/useTheme'
 import { KeyboardAvoid } from './ui/KeyboardAvoid'
 
-// Bold-branded auth layout in our dark palette: a cyan→violet gradient hero (brand
-// gradient) with the barbell mark + wordmark + tagline, and a dark sheet that
+// Auth layout: a black hero
+// with the barbell mark, wordmark and tagline, and a sheet that
 // overlaps it with a rounded top. Form content is passed as children. The phone layout,
 // on native and on narrow web; AuthScaffold picks it.
 export function AuthStack({
@@ -94,7 +94,7 @@ export function AuthStack({
             }}
           >
             <LinearGradient
-              colors={['#00b8d9', '#8b5cf6']}
+              colors={['#000000', '#000000']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={{ flex: 1 }}
@@ -128,14 +128,13 @@ export function AuthStack({
                   <BarbellMark size={34} bar="#ffffff" />
                 </View>
                 <View>
-                  <Text style={{ fontFamily: 'Outfit_800ExtraBold', fontSize: 30, letterSpacing: -0.6, color: '#fff' }}>
-                    lyftr
+                  <Text style={{ fontFamily: 'Archivo_600SemiBold', fontSize: 30, letterSpacing: -0.6, color: '#fff' }}>
+                    Liftjack
                   </Text>
                   <Text
                     style={{
-                      fontFamily: 'PlusJakartaSans_800ExtraBold',
-                      fontSize: 10.5,
-                      letterSpacing: 3.2,
+                      fontFamily: 'Archivo_600SemiBold',
+                      fontSize: 13,
                       color: 'rgba(255,255,255,0.82)',
                       marginTop: 6,
                     }}
@@ -149,7 +148,7 @@ export function AuthStack({
                 role="heading"
                 aria-level={1}
                 style={{
-                  fontFamily: 'Outfit_800ExtraBold',
+                  fontFamily: 'Archivo_600SemiBold',
                   fontSize: 37,
                   letterSpacing: -0.8,
                   color: '#fff',
@@ -161,7 +160,7 @@ export function AuthStack({
               </Text>
               <Text
                 style={{
-                  fontFamily: 'PlusJakartaSans_600SemiBold',
+                  fontFamily: 'Archivo_600SemiBold',
                   fontSize: 15,
                   color: 'rgba(255,255,255,0.85)',
                   marginTop: 8,

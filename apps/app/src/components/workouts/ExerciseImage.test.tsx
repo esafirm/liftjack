@@ -3,7 +3,7 @@ import mockAsyncStorage from '@react-native-async-storage/async-storage/jest/asy
 import { ExerciseImage, forgetBrokenThumbs } from './ExerciseImage'
 import { IMAGE_RETRY_DELAY_MS, IMAGE_RETRY_JITTER_MS } from '../../hooks/useImageRetry'
 import { client, useServerStore } from '../../lib/lyftr'
-import { clearExercisePhotoCache } from '../../hooks/useExercisePhoto'
+import * as exercisePhoto from '../../hooks/useExercisePhoto'
 
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), navigate: jest.fn(), replace: jest.fn() },
@@ -126,7 +126,7 @@ describe('ExerciseImage', () => {
   })
 
   describe('a custom exercise photo', () => {
-    beforeEach(() => { clearExercisePhotoCache(); jest.useRealTimers() })
+    beforeEach(() => { exercisePhoto.clearExercisePhotoCache(); jest.useRealTimers() })
 
     it('requests nothing without a photo id and keeps the glyph', async () => {
       const photo = jest.spyOn(client.exerciseAPI, 'photo')
@@ -140,6 +140,43 @@ describe('ExerciseImage', () => {
       await render(<ExerciseImage photo={{ exerciseId: 3, photoId: 'p1' }} />)
       await act(async () => { await Promise.resolve() })
       expect(images()).toHaveLength(0)
+    })
+  })
+
+  describe('the muscles worked', () => {
+    const bench = { muscle_group: 'chest', secondary_muscles: ['triceps'] }
+    const map = () => screen.queryByTestId('muscle-thumb-front', { includeHiddenElements: true })
+
+    it('stand in for a picture that is not there', async () => {
+      await render(<ExerciseImage muscles={bench} />)
+      expect(map()).toBeTruthy()
+      expect(images()).toHaveLength(0)
+    })
+
+    it('give way to the picture, and come back when it fails', async () => {
+      await render(<ExerciseImage url={A} muscles={bench} />)
+      expect(map()).toBeNull()
+      await fail()
+      expect(map()).toBeTruthy()
+    })
+
+    it("give way to the user's own photo once it is there", async () => {
+      exercisePhoto.clearExercisePhotoCache()
+      jest.useRealTimers()
+      jest.spyOn(client.exerciseAPI, 'photo').mockRejectedValue(new Error('404'))
+      await render(<ExerciseImage photo={{ exerciseId: 3, photoId: 'p1' }} muscles={bench} />)
+      expect(map()).toBeTruthy()
+      await screen.unmount()
+
+      jest.spyOn(exercisePhoto, 'useExercisePhoto').mockReturnValue({ uri: 'file:///p1.webp' } as ReturnType<typeof exercisePhoto.useExercisePhoto>)
+      await render(<ExerciseImage url={A} photo={{ exerciseId: 3, photoId: 'p1' }} muscles={bench} />)
+      expect(map()).toBeNull()
+      expect(images()[0].props.source).toEqual({ uri: 'file:///p1.webp' })
+    })
+
+    it('leave the glyph for a muscle the body has no part for', async () => {
+      await render(<ExerciseImage muscles={{ muscle_group: '' }} />)
+      expect(map()).toBeNull()
     })
   })
 })

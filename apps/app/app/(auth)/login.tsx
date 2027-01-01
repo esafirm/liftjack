@@ -88,11 +88,11 @@ export default function Login() {
       <Footer>
         {isOpen || urlStep ? (
           <View style={{ flexDirection: 'row', gap: 5 }}>
-            <Text style={{ color: colors.txSecondary, fontFamily: 'PlusJakartaSans_600SemiBold', fontSize: 14 }}>{t('auth.login.newHere')}</Text>
+            <Text style={{ color: colors.txSecondary, fontFamily: 'Archivo_600SemiBold', fontSize: 14 }}>{t('auth.login.newHere')}</Text>
             <AuthLink href="/register">{t('auth.login.createAccountLink')}</AuthLink>
           </View>
         ) : (
-          <Text style={{ color: colors.txSecondary, fontFamily: 'PlusJakartaSans_600SemiBold', fontSize: 14 }}>
+          <Text style={{ color: colors.txSecondary, fontFamily: 'Archivo_600SemiBold', fontSize: 14 }}>
             {t('auth.closed.notice')}
           </Text>
         )}
@@ -102,7 +102,7 @@ export default function Login() {
           // 13 clears the box AuthLink pads out below the line above, so the two targets don't overlap.
           style={{ marginTop: 13, minWidth: TOUCH_MIN, minHeight: TOUCH_MIN, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' }}
         >
-          <Text style={{ color: colors.txSecondary, fontFamily: 'PlusJakartaSans_600SemiBold', fontSize: 13, textDecorationLine: 'underline' }}>
+          <Text style={{ color: colors.txSecondary, fontFamily: 'Archivo_600SemiBold', fontSize: 13, textDecorationLine: 'underline' }}>
             {t('auth.login.privacyLink')}
           </Text>
         </Pressable>

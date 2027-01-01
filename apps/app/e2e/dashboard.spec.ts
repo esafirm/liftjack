@@ -5,11 +5,11 @@ import { API_BASE } from './config'
 import { blackhole } from './faults'
 import { WIDTH_GROUPS, sweepWidths } from './widths'
 
-// The dashboard's wide layout (C21): at lg and up on web it is three stat tiles, last workout
-// beside nutrition, muscle balance beside volume and weight, then the heatmap at full width.
-// Below lg it is the phone's single column, unchanged. The account is seeded with one of
-// everything so every card has content and every link exists.
+// Today and Progress. Today holds one thing to do and a few links: on a phone the figure over the
+// button, from lg the two side by side. Progress holds the lift, the muscles, the weeks and the
+// weight, in two columns from lg. The account is seeded with one of everything.
 const WORKOUT = 'E2E Dashboard Pull'
+const SCREENS = [['today', '/', 'Past workouts'], ['progress', '/progress', 'Body weight']] as const
 
 test.beforeAll(async ({ request, workerAuth }) => {
   const headers = { Authorization: `Bearer ${workerAuth.token}` }
@@ -42,103 +42,56 @@ test.beforeAll(async ({ request, workerAuth }) => {
   expect(food.ok()).toBeTruthy()
 })
 
-async function openDashboard(page: Page, width: number, height = 900) {
+async function open(page: Page, path: string, ready: string, width: number, height = 900) {
   await page.setViewportSize({ width, height })
-  await page.goto('/')
-  await expect(page.getByText(WORKOUT).first()).toBeVisible()
+  await page.goto(path)
+  await expect(page.getByText(ready, { exact: true })).toBeVisible()
   await page.waitForLoadState('networkidle')
 }
 
-const box = async (page: Page, text: string) => {
-  const b = await page.getByText(text, { exact: true }).first().boundingBox()
-  if (!b) throw new Error(`no box for ${text}`)
-  return b
-}
-
-for (const widths of WIDTH_GROUPS) {
-  test(`dashboard does not scroll horizontally at ${widths.join('/')}px`, async ({ page }, testInfo) => {
-    await openDashboard(page, widths[0])
-    await sweepWidths(page, testInfo, 'dashboard', widths)
-    for (const width of widths.filter((w) => [390, 768, 1280, 1920].includes(w))) {
-      // Tall enough to hold the whole screen: the page scrolls inside main, not the document.
-      await page.setViewportSize({ width, height: width < 1024 ? 3200 : 1700 })
-      await page.waitForTimeout(300)
-      await testInfo.attach(`dashboard-${width}`, { body: await page.screenshot(), contentType: 'image/png' })
-    }
-  })
-}
-
-test('at 1280 the cards sit in rows: stat tiles, workout beside nutrition, a full-width heatmap', async ({ page }) => {
-  await openDashboard(page, 1280)
-  const week = await box(page, 'This week')
-  const calories = await box(page, 'Calories')
-  const protein = await box(page, 'Protein')
-  expect(Math.abs(calories.y - week.y)).toBeLessThanOrEqual(2)
-  expect(Math.abs(protein.y - week.y)).toBeLessThanOrEqual(2)
-  expect(calories.x).toBeGreaterThan(week.x)
-
-  const last = await box(page, 'Last workout')
-  const nutrition = await box(page, "Today's nutrition")
-  expect(Math.abs(nutrition.y - last.y)).toBeLessThan(12)
-  expect(nutrition.x).toBeGreaterThan(last.x + 300)
-
-  const muscle = await box(page, 'Muscle balance')
-  const volume = await box(page, 'Volume trend')
-  expect(Math.abs(volume.y - muscle.y)).toBeLessThan(12)
-  // The muscle column is exactly one tile wide: the volume card beside it starts where the
-  // second tile does. Both titles carry the same icon, so their offsets cancel.
-  expect(Math.abs((volume.x - muscle.x) - (calories.x - week.x))).toBeLessThanOrEqual(2)
-
-  const main = await page.getByRole('main').boundingBox()
-  const heat = await page.getByText('Consistency', { exact: true }).first().boundingBox()
-  if (!main || !heat) throw new Error('no box')
-  expect(heat.y).toBeGreaterThan(volume.y)
-  // Full width: the heatmap card starts at the column's left edge, like the muscle card.
-  expect(Math.abs(heat.x - muscle.x)).toBeLessThanOrEqual(2)
-  expect(heat.y).toBeGreaterThan(muscle.y)
-})
-
-test('at 390 the dashboard is one column with no stat tiles @mobile', async ({ page }) => {
-  await openDashboard(page, 390, 844)
-  await expect(page.getByText('Calories', { exact: true })).toHaveCount(0)
-  const volume = await box(page, 'Volume trend')
-  const heat = await box(page, 'Consistency')
-  expect(heat.y).toBeGreaterThan(volume.y + 50)
-  expect(Math.abs(heat.x - volume.x)).toBeLessThanOrEqual(2)
-})
-
-test('keyboard: Tab reaches every card link on the wide layout', async ({ page }) => {
-  await openDashboard(page, 1280)
-  // No Settings avatar here: beside the sidebar its user menu is the one way in (P18).
-  const want = ['Start', WORKOUT, 'All', 'View', 'Log weight']
-  const seen = new Set<string>()
-  // Generous bound: the heatmap's 84 day cells are each a stop before the last cards.
-  for (let i = 0; i < 160 && want.some(w => !seen.has(w)); i++) {
-    await page.keyboard.press('Tab')
-    const label = await page.evaluate(() => {
-      const el = document.activeElement as HTMLElement | null
-      return el ? `${el.getAttribute('aria-label') ?? ''}|${el.innerText ?? ''}` : ''
+for (const [name, path, ready] of SCREENS) {
+  for (const widths of WIDTH_GROUPS) {
+    test(`${name} does not scroll horizontally at ${widths.join('/')}px`, async ({ page }, testInfo) => {
+      await open(page, path, ready, widths[0])
+      await sweepWidths(page, testInfo, name, widths)
     })
+  }
+
+  for (const width of [390, 1280]) {
+    test(`axe: ${name} at ${width} has no violations`, async ({ page }) => {
+      await open(page, path, ready, width)
+      const { violations } = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze()
+      expect(violations.map(v => `${v.id}: ${v.nodes.map(n => n.target.join(' ')).join(' | ')}`)).toEqual([])
+    })
+  }
+}
+
+test('at 390 the button of Today is on the first screen, above the tabs @mobile', async ({ page }) => {
+  await open(page, '/', 'Past workouts', 390, 844)
+  const button = (await page.getByRole('main').getByRole('button', { name: 'Choose a program', exact: true }).boundingBox())!
+  const tabs = (await page.getByRole('navigation', { name: 'Primary' }).boundingBox())!
+  expect(button.height).toBe(72)
+  expect(button.y + button.height).toBeLessThan(tabs.y)
+})
+
+test('keyboard: Tab reaches every link of Today', async ({ page }) => {
+  await open(page, '/', 'Past workouts', 1280)
+  const want = ['Past workouts', 'Programs', 'Exercises', 'Settings']
+  const seen = new Set<string>()
+  for (let i = 0; i < 40 && seen.size < want.length; i++) {
+    await page.keyboard.press('Tab')
+    const label = await page.evaluate(() => document.activeElement?.closest('main, [role="main"]') ? (document.activeElement as HTMLElement).innerText : '')
     for (const w of want) if (label.includes(w)) seen.add(w)
   }
   expect([...seen].sort()).toEqual([...want].sort())
 })
 
-test('axe: the wide dashboard has no structural violations', async ({ page }) => {
-  await openDashboard(page, 1280)
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-    .analyze()
-  expect(violations.map(v => `${v.id}: ${v.nodes.map(n => n.target.join(' ')).join(' | ')}`)).toEqual([])
-  await expect(page.getByRole('main')).toBeVisible()
-  await expect(page.getByRole('button', { name: /user menu/ })).toBeVisible()
-  await expect(page.getByRole('main').getByRole('button', { name: 'Settings' })).toHaveCount(0)
-})
-
 // Cumulative Layout Shift over the load, skeleton to content. Shifts right after input do
 // not count (that is the metric's own rule), and nothing is typed here anyway.
-for (const width of [390, 1280]) {
-  test(`loading the dashboard shifts the layout by less than 0.1 at ${width}px`, async ({ page }) => {
+for (const [name, path, ready] of SCREENS) for (const width of [390, 1280]) {
+  test(`loading ${name} shifts the layout by less than 0.1 at ${width}px`, async ({ page }) => {
     await page.addInitScript(() => {
       const w = window as unknown as { __cls: number }
       w.__cls = 0
@@ -148,7 +101,7 @@ for (const width of [390, 1280]) {
         }
       }).observe({ type: 'layout-shift', buffered: true })
     })
-    await openDashboard(page, width)
+    await open(page, path, ready, width)
     await page.waitForTimeout(1000)
     const cls = await page.evaluate(() => (window as unknown as { __cls: number }).__cls)
     expect(cls).toBeLessThan(0.1)

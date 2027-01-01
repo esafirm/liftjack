@@ -1,11 +1,11 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type ReactNode } from 'react'
+import { forwardRef, useEffect, useImperativeHandle, useReducer, useRef, useState, type ReactNode } from 'react'
 import { Text, TextInput, View, useWindowDimensions, type TextInputInstance } from 'react-native'
 import { Dumbbell, Repeat, Route, Timer } from '../ui/icons'
 import type { LucideIcon } from '../ui/icons'
 import {
   PLATE_STEP, REP_STEP, applyDurationInput, type DurationEdit, clampStep, clampValue, displayToMeters, durationEditOf, formatDuration,
   metersToDisplay, parseDistanceInput, sanitizeNumericInput, setInputs,
-  useTranslation, MAX_DURATION_SECONDS, type TrackingType,
+  useTranslation, withinCap, maxDistance, MAX_DURATION_SECONDS, type TrackingType,
 } from '@lyftr/shared'
 import type { TFunction } from 'i18next'
 import { AppText, NumberField, StepperTile } from '../ui'
@@ -152,6 +152,7 @@ function RowFields({ fields, refs, value, onChange, unit, compact = false, disab
                   mode={field === 'reps' ? 'numeric' : 'decimal'}
                   text={valueText(field, value, unit)}
                   tolerance={field === 'distance' ? DISTANCE_TOLERANCE : 0}
+                  max={field === 'distance' ? maxDistance(unit) : Infinity}
                   onChange={(text) => onChange(field, fromText(field, text, unit))}
                 />
               )}
@@ -210,13 +211,16 @@ function useToleratedText(text: string, tolerance: number): [string, (next: stri
   return [buffer, setBuffer]
 }
 
-function NumberCell({ text, mode, tolerance, onChange, ...cell }: CellProps & {
+function NumberCell({ text, mode, tolerance, max, onChange, ...cell }: CellProps & {
   text: string
   mode: 'numeric' | 'decimal'
   tolerance: number
+  /** What the server stores at most, in the display unit. A keystroke past it is refused. */
+  max: number
   onChange: (next: string) => void
 }) {
   const [buffer, setBuffer] = useToleratedText(text, tolerance)
+  const [, resync] = useReducer((n: number) => n + 1, 0)
   return (
     <TextInput
       {...cellProps(cell)}
@@ -224,6 +228,7 @@ function NumberCell({ text, mode, tolerance, onChange, ...cell }: CellProps & {
       keyboardType={mode === 'numeric' ? 'number-pad' : 'decimal-pad'}
       onChangeText={(raw) => {
         const v = sanitizeNumericInput(raw, mode)
+        if (!withinCap(v, max, buffer)) { resync(); return }
         setBuffer(v)
         onChange(v)
       }}
@@ -285,7 +290,7 @@ function TileFields({ fields, value, onChange, unit, disabled = false, placehold
     if (field === 'reps') onChange('reps', Math.round(clampStep(value.reps ?? 0, delta, { min: 0 })))
     else if (field === 'weight') onChange('weight', clampStep(value.weight ?? 0, delta, { min: 0 }))
     else if (field === 'duration') onChange('duration', Math.min(MAX_DURATION_SECONDS, Math.max(0, (value.duration ?? 0) + delta)))
-    else onChange('distance', displayToMeters(clampStep(round2(metersToDisplay(value.distance ?? 0, unit)), delta, { min: 0 }), unit))
+    else onChange('distance', displayToMeters(clampStep(round2(metersToDisplay(value.distance ?? 0, unit)), delta, { min: 0, max: maxDistance(unit) }), unit))
   }
 
   const steps: Record<SetField, number> = { weight: PLATE_STEP, reps: REP_STEP, distance: DISTANCE_STEP, duration: TIME_STEP }
@@ -310,7 +315,10 @@ function TileFields({ fields, value, onChange, unit, disabled = false, placehold
                   inputMode={field === 'reps' ? 'numeric' : 'decimal'}
                   value={field === 'distance' ? distanceText : valueText(field, value, unit)}
                   onChange={(text) => {
-                    if (field === 'distance') setDistanceTyped(text)
+                    if (field === 'distance') {
+                      if (!withinCap(text, maxDistance(unit), distanceText)) return false
+                      setDistanceTyped(text)
+                    }
                     onChange(field, field === 'reps' ? Math.round(clampValue(text)) : field === 'weight' ? clampValue(text) : fromText(field, text, unit))
                   }}
                   placeholder={placeholder}

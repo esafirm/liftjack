@@ -22,6 +22,9 @@ export const displayToMeters = (value: number, weightUnit: string): number => va
 export const formatDistance = (meters: number, weightUnit: string): string =>
   `${formatNumber(metersToDisplay(meters, weightUnit), { decimals: 2 })} ${distanceUnitLabel(weightUnit)}`
 
+// The longest distance a field takes, in its display unit.
+export const maxDistance = (weightUnit: string): number => metersToDisplay(MAX_DISTANCE_METERS, weightUnit)
+
 // Typed text in the display unit -> meters; empty or unreadable is 0, and it stops at the server's bound.
 export function parseDistanceInput(raw: string, weightUnit: string): number {
   const n = Number(sanitizeNumericInput(raw, 'decimal'))

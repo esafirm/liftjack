@@ -1,7 +1,8 @@
 import { View } from 'react-native'
 import { formatNumber, useTranslation } from '@lyftr/shared'
+import { useTheme } from '../../theme/useTheme'
 import { AppText } from '../ui'
-import { MACRO_TEXT } from './nutritionMeta'
+import { MACRO_COLORS } from './nutritionMeta'
 
 interface Props {
   calories: number
@@ -18,11 +19,12 @@ interface Props {
 // dots. Wraps by whole items when the row is too narrow (a 320 phone), never mid-item.
 export function MacroSummary({ calories, protein, carbs, fat, lead, trail }: Props) {
   const { t } = useTranslation()
+  const { mode } = useTheme()
   const num = (v: number) => formatNumber(v, { decimals: 0 })
   const macros = [
-    [t('food.macro.proteinInitial'), protein, MACRO_TEXT.protein, 'food.macro.proteinSpoken'],
-    [t('food.macro.carbsInitial'), carbs, MACRO_TEXT.carbs, 'food.macro.carbsSpoken'],
-    [t('food.macro.fatInitial'), fat, MACRO_TEXT.fat, 'food.macro.fatSpoken'],
+    [t('food.macro.proteinInitial'), protein, MACRO_COLORS[mode].protein, 'food.macro.proteinSpoken'],
+    [t('food.macro.carbsInitial'), carbs, MACRO_COLORS[mode].carbs, 'food.macro.carbsSpoken'],
+    [t('food.macro.fatInitial'), fat, MACRO_COLORS[mode].fat, 'food.macro.fatSpoken'],
   ] as const
   return (
     <View className="mt-1 flex-row flex-wrap items-center gap-x-2.5 gap-y-1">

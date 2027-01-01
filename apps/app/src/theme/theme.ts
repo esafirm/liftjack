@@ -6,26 +6,16 @@ import { accents, semanticInk, palette, surfaces, type SurfaceTokens } from '@ly
 
 export type ThemeColors = SurfaceTokens
 
-// Muted text is lifted to WCAG AA (4.5:1) on base, raised and overlay in both themes, on every
-// platform. The shared slate-400/600 measure 2.1 to 2.6:1 there; packages/shared stays as is
-// (the old web app reads it). global.css holds the same channels for the NativeWind classes,
-// and theme/mutedContrast.test.ts holds both copies to AA and to each other.
-const MUTED = { light: '#5f6b7f', dark: '#8391a7' } as const
+export const palettes: Record<'light' | 'dark', ThemeColors> = surfaces
 
-export const palettes: Record<'light' | 'dark', ThemeColors> = {
-  light: { ...surfaces.light, txMuted: MUTED.light },
-  dark: { ...surfaces.dark, txMuted: MUTED.dark },
-}
+// The ink that flips with the theme: solid fills, accents, chart lines. A label on `primary` is
+// `colors.txInverse`.
+const INK = {
+  light: { cyan: '#000000', primary: '#000000', cyanLight: '#000000', cyanEdge: '#404040', violet: '#8a8a8a' },
+  dark: { cyan: '#ffffff', primary: '#ffffff', cyanLight: '#ffffff', cyanEdge: '#9a9a9a', violet: '#757575' },
+} as const
 
-// Brand tokens (same in both themes). `cyanEdge` is the darker cyan used for accents
-// on light surfaces (matches the web login's link color).
-export const brand = {
-  cyan: palette.brand[500],
-  // Solid fills that carry a white label or icon; white on cyan is 2.4:1, on this 5.0:1.
-  primary: palette.brand[700],
-  cyanLight: palette.brand[300],
-  cyanEdge: accents.cyanEdge,
-  violet: palette.violet[500],
+const shared = {
   gradient: accents.gradient,
   success: palette.success[500],
   successSoft: palette.success[400],
@@ -38,6 +28,8 @@ export const brand = {
   // screen's other warningColor usages routing through brand/useTheme().
   warningText: accents.warningText,
 }
+
+export const brands = { light: { ...INK.light, ...shared }, dark: { ...INK.dark, ...shared } } as const
 
 // Ink for a weight change: loss reads green, gain red (zero is the caller's muted text).
 export const trendInk = (change: number, mode: 'light' | 'dark') => semanticInk[mode][change < 0 ? 'success' : 'error']

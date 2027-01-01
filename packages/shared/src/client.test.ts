@@ -1,6 +1,6 @@
 import http from 'http'
 import axios from 'axios'
-import { apiErrorCode, apiErrorMessage, createClient, outboxVerdict, uiMessage } from './client'
+import { apiErrorCode, apiErrorMessage, createClient, outboxVerdict, uiMessage, weighInConflict } from './client'
 import { i18n } from './i18n'
 import en from './i18n/locales/en.json'
 import es from './i18n/locales/es.json'
@@ -1290,5 +1290,27 @@ describe('onReachable', () => {
     const failing = jest.fn()
     await clientWith(failing, 500).workoutAPI.list().catch(() => {})
     expect(failing).not.toHaveBeenCalled()
+  })
+})
+
+describe('exerciseAPI.bySlugs', () => {
+  it('asks for all of them in one call', async () => {
+    const { client, calls } = captureClient()
+    await client.exerciseAPI.bySlugs(['plank', 'pushup'])
+    expect(calls).toEqual([{ url: '/exercises', params: { slugs: 'plank,pushup' } }])
+  })
+})
+
+describe('weighInConflict', () => {
+  const refusal = (status: number, params: unknown) => ({ response: { status, data: { error: 'x', code: 'X', params } } })
+
+  it('reads the weigh-in the day already has', () => {
+    expect(weighInConflict(refusal(409, { existing_id: 4, existing_weight: 180.5 }))).toEqual({ id: 4, weight: 180.5 })
+  })
+
+  it('is null for any other failure', () => {
+    for (const err of [refusal(400, { existing_id: 4, existing_weight: 1 }), refusal(409, undefined), refusal(409, { existing_id: 4 }), new Error('offline'), undefined]) {
+      expect(weighInConflict(err)).toBeNull()
+    }
   })
 })

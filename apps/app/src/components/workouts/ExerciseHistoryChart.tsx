@@ -8,7 +8,7 @@ import { niceScale, pickXTicks } from './chartTicks'
 import { useTheme } from '../../theme/useTheme'
 
 // Weight-progression chart for ExerciseDetail. Ported from web's recharts LineChart
-// (monotone line #0891b2, per-point dots, x-axis date ticks, tap-to-read replacing the
+// (monotone line per-point dots, x-axis date ticks, tap-to-read replacing the
 // hover tooltip) and extended for mobile with a real Y AXIS — left-gutter weight ticks +
 // faint gridlines on a "nice" rounded scale (web hid its Y axis; on a phone the values
 // aren't otherwise readable). react-native-svg only (Expo-Go safe).
@@ -20,8 +20,6 @@ export interface ChartPoint {
   /** Optional second line for the tap-to-read bubble (e.g. a full date). */
   sub?: string
 }
-
-const STROKE = '#0891b2' // web Line stroke / dot fill (cyan-600)
 
 // Monotone cubic (Fritsch–Carlson) path — matches recharts' type="monotone" curve so the
 // line reads identically to web rather than as straight segments.
@@ -145,8 +143,8 @@ export function ExerciseHistoryChart({
       <Svg width={width} height={height}>
         <Defs>
           <LinearGradient id="exHistArea" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={STROKE} stopOpacity={0.22} />
-            <Stop offset="1" stopColor={STROKE} stopOpacity={0} />
+            <Stop offset="0" stopColor={colors.txPrimary} stopOpacity={0.22} />
+            <Stop offset="1" stopColor={colors.txPrimary} stopOpacity={0} />
           </LinearGradient>
         </Defs>
         {/* Y-axis gridlines + weight tick labels */}
@@ -171,7 +169,7 @@ export function ExerciseHistoryChart({
         {sel ? (
           <Line x1={sel.x} y1={padTop} x2={sel.x} y2={padTop + plotH} stroke={colors.txMuted} strokeWidth={1} opacity={0.5} />
         ) : null}
-        <Path d={monotonePath(pts)} fill="none" stroke={STROKE} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
+        <Path d={monotonePath(pts)} fill="none" stroke={colors.txPrimary} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
         {pts.map((p, i) => {
           if (hl.has(i)) {
             return (
@@ -186,8 +184,8 @@ export function ExerciseHistoryChart({
               cx={p.x}
               cy={p.y}
               r={active === i ? 5 : 3}
-              fill={active === i ? '#ffffff' : STROKE}
-              stroke={STROKE}
+              fill={active === i ? colors.base : colors.txPrimary}
+              stroke={colors.txPrimary}
               strokeWidth={active === i ? 2.5 : 0}
             />
           )

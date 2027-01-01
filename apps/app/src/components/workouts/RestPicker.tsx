@@ -53,7 +53,7 @@ export function RestPicker({ value, onChange }: Props) {
       active ? 'bg-primary' : 'bg-surface-muted'
     } ${interactive(active ? '' : 'hover:bg-surface-border', { inset: true })}`
   const segText = (active: boolean) =>
-    `font-sans-semibold text-[11px] ${active ? 'text-white' : 'text-tx-secondary'}`
+    `font-sans-semibold text-[11px] ${active ? 'text-tx-inverse' : 'text-tx-secondary'}`
 
   return (
     <View>
@@ -68,7 +68,7 @@ export function RestPicker({ value, onChange }: Props) {
               onPress={() => pick(v)}
               className={seg(active)}
             >
-              <Icon size={13} color={active ? '#ffffff' : colors.txSecondary} strokeWidth={2.2} />
+              <Icon size={13} color={active ? colors.txInverse : colors.txSecondary} strokeWidth={2.2} />
               <Text className={segText(active)}>{v === 0 ? t('workouts.rest.off') : t('common.duration.seconds', { value: v })}</Text>
             </Pressable>
           )
@@ -82,7 +82,7 @@ export function RestPicker({ value, onChange }: Props) {
           }}
           className={seg(customActive, true)}
         >
-          <Pencil size={13} color={customActive ? '#ffffff' : colors.txSecondary} strokeWidth={2.2} />
+          <Pencil size={13} color={customActive ? colors.txInverse : colors.txSecondary} strokeWidth={2.2} />
           <Text className={segText(customActive)}>{isCustom ? t('common.duration.seconds', { value }) : t('workouts.rest.custom')}</Text>
         </Pressable>
       </View>

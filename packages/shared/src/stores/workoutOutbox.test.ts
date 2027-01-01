@@ -4,7 +4,7 @@ import { createMemoryStorage } from '../testing/memoryStorage'
 import type { OutboxEntry } from '../types'
 
 const SERVER = 'https://lyftr.example'
-const ok = (flag: boolean) => ({ ok: true as const, info: { name: 'Lyftr', version: '1', workout_client_id: flag } })
+const ok = (flag: boolean) => ({ ok: true as const, info: { name: 'Liftjack', version: '1', workout_client_id: flag } })
 const answered = (status: number, data: unknown) => ({ response: { status, data } })
 const coded = { error: 'Invalid workout', code: 'INVALID_WORKOUT' }
 

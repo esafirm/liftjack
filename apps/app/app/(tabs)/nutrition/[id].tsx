@@ -94,9 +94,9 @@ export default function NutritionDetail() {
 
   const meal = entry.meal as Meal
   const macros = [
-    { label: t('food.macro.protein'), value: entry.protein, color: MACRO_INK[mode].protein, bar: MACRO_COLORS.protein, bg: 'rgba(16,185,129,0.10)', border: 'rgba(16,185,129,0.20)' },
-    { label: t('food.macro.carbs'), value: entry.carbs, color: MACRO_INK[mode].carbs, bar: MACRO_COLORS.carbs, bg: 'rgba(245,158,11,0.10)', border: 'rgba(245,158,11,0.20)' },
-    { label: t('food.macro.fat'), value: entry.fat, color: MACRO_INK[mode].fat, bar: MACRO_COLORS.fat, bg: 'rgba(139,92,246,0.10)', border: 'rgba(139,92,246,0.20)' },
+    { label: t('food.macro.protein'), value: entry.protein, color: MACRO_INK[mode].protein, bar: MACRO_COLORS[mode].protein, bg: 'rgba(128,128,128,0.10)', border: 'rgba(128,128,128,0.20)' },
+    { label: t('food.macro.carbs'), value: entry.carbs, color: MACRO_INK[mode].carbs, bar: MACRO_COLORS[mode].carbs, bg: 'rgba(128,128,128,0.10)', border: 'rgba(128,128,128,0.20)' },
+    { label: t('food.macro.fat'), value: entry.fat, color: MACRO_INK[mode].fat, bar: MACRO_COLORS[mode].fat, bg: 'rgba(128,128,128,0.10)', border: 'rgba(128,128,128,0.20)' },
     { label: t('food.macro.fiber'), value: entry.fiber ?? 0, color: colors.txSecondary, bar: colors.txMuted, bg: colors.muted, border: colors.border },
   ]
 
@@ -149,7 +149,7 @@ export default function NutritionDetail() {
               {/* Name + calorie hero */}
               <AppText variant="title" className="mt-3" numberOfLines={2}>{entry.name}</AppText>
               <View className="mt-1 flex-row items-center gap-1.5">
-                <Flame size={20} color={MACRO_COLORS.carbs} />
+                <Flame size={20} color={MACRO_COLORS[mode].carbs} />
                 <AppText variant="display" style={{ fontSize: 38, lineHeight: 42, fontVariant: ['tabular-nums'] }}>{Math.round(entry.calories)}</AppText>
                 <AppText variant="body" color="muted" className="mb-1">kcal</AppText>
               </View>
@@ -158,12 +158,12 @@ export default function NutritionDetail() {
               {macroCal > 0 ? (
                 <View className="mt-5">
                   <View className="h-3 flex-row overflow-hidden rounded-full bg-surface-muted">
-                    <View style={{ width: `${pctCal(cals.protein)}%`, backgroundColor: MACRO_COLORS.protein }} />
-                    <View style={{ width: `${pctCal(cals.carbs)}%`, backgroundColor: MACRO_COLORS.carbs }} />
-                    <View style={{ width: `${pctCal(cals.fat)}%`, backgroundColor: MACRO_COLORS.fat }} />
+                    <View style={{ width: `${pctCal(cals.protein)}%`, backgroundColor: MACRO_COLORS[mode].protein }} />
+                    <View style={{ width: `${pctCal(cals.carbs)}%`, backgroundColor: MACRO_COLORS[mode].carbs }} />
+                    <View style={{ width: `${pctCal(cals.fat)}%`, backgroundColor: MACRO_COLORS[mode].fat }} />
                   </View>
                   <View className="mt-2.5 flex-row justify-between">
-                    {([[t('food.macro.protein'), cals.protein, MACRO_COLORS.protein], [t('food.macro.carbs'), cals.carbs, MACRO_COLORS.carbs], [t('food.macro.fat'), cals.fat, MACRO_COLORS.fat]] as const).map(([label, v, color]) => (
+                    {([[t('food.macro.protein'), cals.protein, MACRO_COLORS[mode].protein], [t('food.macro.carbs'), cals.carbs, MACRO_COLORS[mode].carbs], [t('food.macro.fat'), cals.fat, MACRO_COLORS[mode].fat]] as const).map(([label, v, color]) => (
                       <View key={label} className="flex-row items-center gap-1.5">
                         <View style={{ width: 8, height: 8, borderRadius: 2, backgroundColor: color }} />
                         <AppText variant="caption" color="muted">{label}</AppText>

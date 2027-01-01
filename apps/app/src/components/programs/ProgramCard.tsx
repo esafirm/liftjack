@@ -81,7 +81,7 @@ export function ProgramCard({ program, onPress, onDeleted }: Props) {
 
   const body = (
     <>
-      <ExerciseImage url={thumbnailUrl} photo={thumbnailPhoto} fallbackIcon={BookOpen} />
+      <ExerciseImage url={thumbnailUrl} muscles={firstEx?.exercise} photo={thumbnailPhoto} fallbackIcon={BookOpen} />
       <View className="flex-1">
         <AppText variant="subheading" numberOfLines={1}>{program.name}</AppText>
         <AppText variant="caption" color="muted" numberOfLines={1} className="mt-0.5">
@@ -199,7 +199,7 @@ export function ProgramCard({ program, onPress, onDeleted }: Props) {
         onClose={() => setMenuOpen(false)}
         header={
           <View className="flex-row items-center gap-3">
-            <ExerciseImage url={thumbnailUrl} photo={thumbnailPhoto} size="hero" fallbackIcon={BookOpen} />
+            <ExerciseImage url={thumbnailUrl} muscles={firstEx?.exercise} photo={thumbnailPhoto} size="hero" fallbackIcon={BookOpen} />
             <View className="flex-1">
               <AppText variant="subheading" numberOfLines={1}>{program.name}</AppText>
               <AppText variant="caption" color="muted" numberOfLines={1} className="mt-0.5">

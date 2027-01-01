@@ -44,6 +44,8 @@ export const test = base.extend<object, { workerAuth: WorkerAuth }>({
     await page.waitForURL(u => new URL(u).pathname === '/')
     await context.storageState({ path: storageStatePath })
     const token = await page.evaluate(() => localStorage.getItem('access_token'))
+    // Else onboarding would stand in front of Home on a new account.
+    await page.request.put('/api/v1/settings', { headers: { Authorization: `Bearer ${token}` }, data: { onboarded: true } })
     await context.close()
 
     if (!token) throw new Error(`worker ${idx}: failed to obtain access_token after register`)

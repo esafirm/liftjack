@@ -54,7 +54,7 @@ export function IconButton({
     danger: isDark ? brand.errorSoft : brand.error,
     ghost: colors.txMuted,
     secondary: colors.txPrimary,
-    solid: '#ffffff',
+    solid: colors.txInverse,
   }
   const box = BOX[size]
   const hit = touchTarget(box.px, box.px, { disabled })

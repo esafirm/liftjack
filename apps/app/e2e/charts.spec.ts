@@ -120,17 +120,6 @@ test.describe('at 1280px', () => {
     await expect(list.getByRole('listitem').filter({ hasText: `${OLDEST.lbs} lb` })).toHaveCount(1)
   })
 
-  test('the dashboard volume chart reads its bars', async ({ page }, testInfo) => {
-    await page.goto('/')
-    const chart = page.getByRole('img', { name: 'Volume trend' })
-    await expect(chart).toBeVisible()
-    await tabTo(page, chart)
-    await page.keyboard.press('End')
-    await expect(tip(page)).toContainText(WORKOUT)
-    await expect(tip(page)).toContainText('2,160 lb')
-    await testInfo.attach('volume-tooltip-1280.png', { body: await page.screenshot(), contentType: 'image/png' })
-  })
-
   test('an open tooltip passes axe', async ({ page }) => {
     await openWeight(page)
     await tabTo(page, weightChart(page))

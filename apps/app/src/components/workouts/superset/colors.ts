@@ -1,4 +1,3 @@
-import { palette } from '@lyftr/shared'
 import { useTheme } from '../../../theme/useTheme'
 
 export interface GroupColors {
@@ -13,15 +12,15 @@ export interface GroupColors {
 }
 
 const LIGHT: GroupColors[] = [
-  { solid: palette.brand[700], border: palette.brand[200], tint: '#f0fdff', ink: palette.brand[800] },
-  { solid: palette.violet[600], border: '#c4b5fd', tint: '#f5f3ff', ink: '#5b21b6' },
+  { solid: '#000000', border: '#8c8c8c', tint: '#f2f2f2', ink: '#000000' },
+  { solid: '#666666', border: '#c2c2c2', tint: '#f2f2f2', ink: '#404040' },
 ]
 const DARK: GroupColors[] = [
-  { solid: palette.brand[700], border: 'rgba(56,216,251,0.45)', tint: 'rgba(0,184,217,0.14)', ink: palette.brand[300] },
-  { solid: palette.violet[600], border: 'rgba(167,139,250,0.5)', tint: 'rgba(139,92,246,0.18)', ink: palette.violet[400] },
+  { solid: '#4a4a4a', border: '#8c8c8c', tint: '#1c1c1c', ink: '#ffffff' },
+  { solid: '#666666', border: '#4a4a4a', tint: '#1c1c1c', ink: '#bdbdbd' },
 ]
 
-// Group 1 is brand cyan, group 2 violet, then they alternate. Hue is never the only cue: the
+// Two greys, alternating. Shade is never the only cue: the
 // letter is always drawn beside it.
 export function groupColors(colorIndex: number, isDark: boolean): GroupColors {
   const set = isDark ? DARK : LIGHT

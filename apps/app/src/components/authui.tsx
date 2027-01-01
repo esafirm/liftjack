@@ -22,9 +22,9 @@ import { FIELD_FOCUS_RING, NO_INPUT_OUTLINE, PRESS, WEB_REQUIRED, touchPad, touc
 import { needsOwnServerUrl, useTranslation, uiMessage } from '@lyftr/shared'
 
 const FONT = {
-  label: 'PlusJakartaSans_800ExtraBold',
-  body: 'PlusJakartaSans_600SemiBold',
-  btn: 'PlusJakartaSans_800ExtraBold',
+  label: 'Archivo_600SemiBold',
+  body: 'Archivo_400Regular',
+  btn: 'Archivo_600SemiBold',
 }
 
 // Dark/light labelled input with a leading icon (+ optional password eye).
@@ -52,7 +52,7 @@ export function IconInput({
   return (
     <View style={{ marginTop: 19 }}>
       <Text style={{ fontFamily: FONT.label, fontSize: 11, letterSpacing: 1.4, color: colors.txMuted, marginBottom: 8 }}>
-        {label.toUpperCase()}
+        {label}
       </Text>
       <View className={FIELD_FOCUS_RING} style={{ borderRadius: 12 }}>
       <Reanimated.View
@@ -159,7 +159,7 @@ export function GradientButton({
   loading?: boolean
   disabled?: boolean
 }) {
-  const { brand } = useTheme()
+  const { brand, colors } = useTheme()
   return (
     <Pressable
       onPress={onPress}
@@ -169,19 +169,12 @@ export function GradientButton({
       style={{
         marginTop: 26,
         borderRadius: 16,
-        shadowColor: brand.cyan,
-        shadowOffset: { width: 0, height: 10 },
-        shadowOpacity: 0.4,
-        shadowRadius: 20,
-        elevation: 8,
       }}
     >
-      <LinearGradient
-        colors={[brand.cyan, brand.violet]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
+      <View
         style={{
           height: 57,
+          backgroundColor: brand.primary,
           borderRadius: 16,
           flexDirection: 'row',
           alignItems: 'center',
@@ -191,14 +184,14 @@ export function GradientButton({
         }}
       >
         {loading ? (
-          <ActivityIndicator color="#fff" />
+          <ActivityIndicator color={colors.txInverse} />
         ) : (
           <>
-            <Text style={{ fontFamily: FONT.btn, fontSize: 16.5, color: '#fff' }}>{title}</Text>
-            <LogIn size={18} color="#fff" strokeWidth={2.6} />
+            <Text style={{ fontFamily: FONT.btn, fontSize: 16.5, color: colors.txInverse }}>{title}</Text>
+            <LogIn size={18} color={colors.txInverse} strokeWidth={2.6} />
           </>
         )}
-      </LinearGradient>
+      </View>
     </Pressable>
   )
 }

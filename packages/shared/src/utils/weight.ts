@@ -31,8 +31,9 @@ export const displayVolume = (lbs: number, unit: string): number => Math.round(l
 // the user gets instant feedback instead of a round-trip 400.
 export const MAX_WEIGHT_LBS = 2000
 
-// The max in the user's display unit (2000 lb ≈ 907 kg).
-export const maxWeight = (unit: string): number => round1(lbsToDisplay(MAX_WEIGHT_LBS, unit))
+// The max in the user's display unit (2000 lb ≈ 907 kg). Rounded down: 907.2 kg is over 2000 lb,
+// so a field that stopped there would hold a weight the server refuses.
+export const maxWeight = (unit: string): number => Math.floor(lbsToDisplay(MAX_WEIGHT_LBS, unit) * 10) / 10
 
 // `value` is in the user's display unit. Returns an error message, or null if valid.
 export const weightError = (value: number, unit: string): string | null => {

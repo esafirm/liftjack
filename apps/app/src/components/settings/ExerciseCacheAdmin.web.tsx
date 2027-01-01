@@ -27,7 +27,7 @@ export function ExerciseCacheAdmin() {
   const loadStatus = useCallback(async () => {
     try {
       setStatus(await client.exerciseAPI.cacheStatus())
-    } catch { /* a best-effort probe: without it the count reads as unknown */ }
+    } catch { /* a best-effort probe: without it there is nothing to show */ }
   }, [])
 
   useEffect(() => { void loadStatus() }, [loadStatus])
@@ -71,6 +71,9 @@ export function ExerciseCacheAdmin() {
     }
   }
 
+  // A server whose exercises come with it has nothing to refresh, and no such status.
+  if (!status) return null
+
   const lines = catalogSyncLines(status)
 
   return (
@@ -79,9 +82,7 @@ export function ExerciseCacheAdmin() {
         icon={Library}
         label={t('settings.library.database.label')}
         description={t('settings.library.database.description')}
-        value={status
-          ? t('settings.library.cached', { count: status.count, amount: formatNumber(status.count, { decimals: 0, grouped: true }) })
-          : t('settings.library.cachedUnknown')}
+        value={t('settings.library.cached', { count: status.count, amount: formatNumber(status.count, { decimals: 0, grouped: true }) })}
       />
       <View className="gap-2 border-t border-surface-border py-4">
         {lines.map((l) => (

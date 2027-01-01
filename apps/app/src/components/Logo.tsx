@@ -7,13 +7,13 @@ import { BARBELL, type BarbellInk, type BarbellMarkData } from '@lyftr/shared'
 // file is only the react-native-svg half of the drawing.
 //
 // The colour props are kept as they were: AuthScaffold renders this all-white on the
-// gradient and cyan-on-glass in the same screen, so the palette has to stay per-call.
+// panel and grey-plated elsewhere, so the palette has to stay per-call.
 export function BarbellMark({
   size = 34,
   mark = BARBELL,
   bar = '#ffffff',
-  plate = '#00b8d9',
-  plateEdge = '#0891b2',
+  plate = '#ffffff',
+  plateEdge = '#9a9a9a',
   highlight = true,
 }: {
   size?: number
@@ -23,7 +23,7 @@ export function BarbellMark({
   plateEdge?: string
   highlight?: boolean
 }) {
-  const ink: Record<BarbellInk, string> = { bar, plate, plateEdge, highlight: '#7eeeff', collar: '#475569' }
+  const ink: Record<BarbellInk, string> = { bar, plate, plateEdge, highlight: '#ffffff', collar: '#6b6b6b' }
   const spin = (r?: readonly [number, number, number]) =>
     r ? { transform: `rotate(${r[0]} ${r[1]} ${r[2]})` } : {}
 

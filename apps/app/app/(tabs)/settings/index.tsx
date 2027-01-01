@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ActivityIndicator, Linking, Platform, ScrollView, View } from 'react-native'
 import { router } from 'expo-router'
 import {
+  Apple,
   CalendarDays,
   Clock,
   Database,
@@ -60,7 +61,7 @@ const REST_PRESETS = [60, 90, 120, 180]
 
 // Which toast is up, not its words: the title and the failure sentence are made at render, so a
 // toast on screen follows a live language switch.
-type ToastState = 'saved' | 'saveTargets' | 'changeUnit'
+type ToastState = 'saved' | 'saveTargets' | 'changeUnit' | 'changeSections'
 
 export default function SettingsScreen() {
   const pillInset = useSessionPillInset()
@@ -147,6 +148,10 @@ export default function SettingsScreen() {
     await updateSettings({ weight_unit: unit })
   }, t('settings.targets.weightUnit.changeFailedShort'))
 
+  const changeSections = useAsyncAction(async (patch: { hide_weight: boolean } | { hide_food: boolean }) => {
+    await updateSettings(patch)
+  }, t('settings.sections.changeFailed'))
+
   const deleteAccount = useAsyncAction(async () => {
     await client.userAPI.deleteAccount(deletePassword)
     // Their queued workouts, weigh-ins and food go with the account; they could never upload again.
@@ -172,10 +177,15 @@ export default function SettingsScreen() {
     if (changeUnit.failureKey) setToast('changeUnit')
   }, [changeUnit.failureKey])
 
+  useEffect(() => {
+    if (changeSections.failureKey) setToast('changeSections')
+  }, [changeSections.failureKey])
+
   const toastView: { variant: ToastVariant; title: string; description?: string } | null =
     toast === 'saved' ? { variant: 'success', title: t('settings.targets.saved') }
     : toast === 'saveTargets' ? { variant: 'error', title: t('settings.targets.saveFailed'), description: saveTargets.error }
     : toast === 'changeUnit' ? { variant: 'error', title: t('settings.targets.weightUnit.changeFailedTitle'), description: changeUnit.error }
+    : toast === 'changeSections' ? { variant: 'error', title: t('settings.sections.changeFailed'), description: changeSections.error }
     : null
 
   return (
@@ -342,6 +352,35 @@ export default function SettingsScreen() {
               />
             </View>
           </SettingsGroup>
+
+          {/* Sections. Left out while the settings are unknown, and on a server that has no such setting. */}
+          {loaded && !settingsLoadFailed && settings.hide_weight !== undefined && settings.hide_food !== undefined ? (
+            <SettingsGroup title={t('settings.sections.title')} footnote={t('settings.sections.footnote')}>
+              <SettingsRow
+                icon={Scale}
+                label={t('settings.sections.weight')}
+                right={
+                  <Toggle
+                    value={!settings.hide_weight}
+                    onValueChange={(on) => { void changeSections.run({ hide_weight: !on }) }}
+                    accessibilityLabel={t('settings.sections.weight')}
+                  />
+                }
+              />
+              <SettingsRow
+                icon={Apple}
+                label={t('settings.sections.food')}
+                divider
+                right={
+                  <Toggle
+                    value={!settings.hide_food}
+                    onValueChange={(on) => { void changeSections.run({ hide_food: !on }) }}
+                    accessibilityLabel={t('settings.sections.food')}
+                  />
+                }
+              />
+            </SettingsGroup>
+          ) : null}
 
           {/* Units & Targets — the only server-backed, editable block on this screen.
 

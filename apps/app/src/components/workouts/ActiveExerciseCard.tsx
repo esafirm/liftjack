@@ -2,7 +2,7 @@ import { memo, useRef } from 'react'
 import { Platform, Pressable, Text, TextInput, View, type LayoutChangeEvent } from 'react-native'
 import { router, type Href } from 'expo-router'
 import { CheckCircle2, ChevronLeft, ChevronRight, Flag, Link2, Plus, Sparkles, Unlink2, X } from '../ui/icons'
-import { displayToLbs, displayWeight, exerciseDone, formatRpe, paceLabel, setOrdinals, setProgress, trackingTypeOf, useTranslation, type ActiveSessionExercise, type SetUpdateField } from '@lyftr/shared'
+import { displayToLbs, displayWeight, exerciseDone, formatRpe, lastTimeBySet, paceLabel, setOrdinals, setProgress, trackingTypeOf, useTranslation, type ActiveSessionExercise, type HistorySet, type SetUpdateField } from '@lyftr/shared'
 import { AppText, Menu, KEYBOARD_DONE_ID } from '../ui'
 import { Icon } from '../ui/Icon'
 import { WEB_BUTTON, interactive, touchTarget } from '../ui/interaction'
@@ -11,6 +11,7 @@ import { ExerciseImage } from './ExerciseImage'
 import { SetFields, WarmupMark, setColumnFlex, setColumnLabel, setFieldColumns, useNarrow, type SetField, type SetFieldsHandle } from './SetFields'
 import { useTheme } from '../../theme/useTheme'
 import { SetCheck } from './SetCheck'
+import { LastTimeLine } from './LastTimeLine'
 import { MuscleBadge } from './MuscleBadge'
 import { ExerciseThumb, UpNextPill } from './superset'
 import { SetOptionsButton, setOrdinalInline, setOrdinalLabel } from './SetOptionsSheet'
@@ -38,6 +39,9 @@ interface Props {
   onSetRpe: (index: number, setIdx: number, rpe: number | undefined) => void
   onUpdateSet: (index: number, setIdx: number, field: SetUpdateField, value: number) => void
   onCompleteSet: (index: number, setIdx: number) => void
+  /** The last session's working sets of this exercise, and logging one of them as it was. */
+  lastTime?: HistorySet[]
+  onRepeatSet?: (index: number, setIdx: number, last: HistorySet) => void
   onJumpToExercise: (index: number) => void
   onRequestFinish: () => void
   /** Primitives, so the memo holds: set together when the exercise is in a superset. */
@@ -84,7 +88,7 @@ export function SupersetStatusToast({ message }: { message: string | null }) {
 // into every exercise's ~2 TextInputs-per-set (same fix as ExerciseFormCard).
 function ActiveExerciseCardBase({
   index, ex, isActive, isLast, wUnit, weightUnit,
-  onCardLayout, onRemoveExercise, onNotesChange, onAddSet, onRemoveSet, onSetWarmup, onSetRpe, onUpdateSet, onCompleteSet,
+  onCardLayout, onRemoveExercise, onNotesChange, onAddSet, onRemoveSet, onSetWarmup, onSetRpe, onUpdateSet, onCompleteSet, lastTime, onRepeatSet,
   onJumpToExercise, onRequestFinish, supersetLetter, supersetPosition, supersetTotal,
   supersetColorIndex = 0, upNext = false, onPairWith, onRemoveFromSuperset,
 }: Props) {
@@ -99,6 +103,7 @@ function ActiveExerciseCardBase({
   const allSetsComplete = exerciseDone(ex.sets)
   const progress = setProgress(ex.sets)
   const ordinals = setOrdinals(ex.sets)
+  const before = onRepeatSet ? lastTimeBySet(ex.sets, lastTime, type) : []
   const inSuperset = !!supersetLetter && !!supersetPosition && !!supersetTotal
   const menuItems = onPairWith
     ? [inSuperset && onRemoveFromSuperset
@@ -116,8 +121,8 @@ function ActiveExerciseCardBase({
       {/* Header */}
       <View className="flex-row items-center gap-3 px-4 pb-3 pt-4">
         {inSuperset
-          ? <ExerciseThumb url={ex.exercise.image_url} photo={{ exerciseId: ex.exercise_id, photoId: ex.exercise.photo_id }} tag={`${supersetLetter}${supersetPosition}`} colorIndex={supersetColorIndex} />
-          : <ExerciseImage url={ex.exercise.image_url} photo={{ exerciseId: ex.exercise_id, photoId: ex.exercise.photo_id }} />}
+          ? <ExerciseThumb url={ex.exercise.image_url} muscles={ex.exercise} photo={{ exerciseId: ex.exercise_id, photoId: ex.exercise.photo_id }} tag={`${supersetLetter}${supersetPosition}`} colorIndex={supersetColorIndex} />
+          : <ExerciseImage url={ex.exercise.image_url} muscles={ex.exercise} photo={{ exerciseId: ex.exercise_id, photoId: ex.exercise.photo_id }} />}
         <Pressable className={`min-w-0 flex-1 ${interactive('rounded-lg hover:opacity-80')}`} {...(Platform.OS === 'web' ? linkProps(`/workouts/exercise/${ex.exercise_id}`, () => router.push(exerciseHref(ex.exercise_id))) : { onPress: () => router.push(exerciseHref(ex.exercise_id)) })}>
           <AppText variant="bodySemibold" numberOfLines={2}>{ex.exercise.name}</AppText>
           <View className={narrow ? 'mt-1 items-start gap-1' : 'mt-1 flex-row items-center gap-2'}>
@@ -133,7 +138,7 @@ function ActiveExerciseCardBase({
         ) : null}
         {allSetsComplete ? (
           <View className="h-8 w-8 items-center justify-center rounded-full bg-primary">
-            <CheckCircle2 size={18} color="#ffffff" />
+            <CheckCircle2 size={18} color={colors.txInverse} />
           </View>
         ) : (
           <Pressable onPress={() => onRemoveExercise(index)} accessibilityRole={WEB_BUTTON} accessibilityLabel={t('workouts.active.removeExercise')} style={removeHit.style} className={removeHit.outer}>
@@ -170,6 +175,7 @@ function ActiveExerciseCardBase({
         {ex.sets.map((set, setIdx) => {
           const isNextSet = isActive && !set.completed && ex.sets.slice(0, setIdx).every((s) => s.completed)
           const ord = ordinals[setIdx]
+          const last = before[setIdx]
           const labelArgs = { set: setOrdinalInline(t, ord), name: ex.exercise.name }
           const caption = [
             type === 'distance_time' ? paceLabel(set.distance ?? 0, set.duration ?? 0, wUnit) : '',
@@ -237,6 +243,9 @@ function ActiveExerciseCardBase({
               />
               </View>
             </View>
+            {last && onRepeatSet ? (
+              <LastTimeLine set={set} last={last} unit={wUnit} setLabel={labelArgs.set} exerciseName={ex.exercise.name} onRepeat={() => onRepeatSet(index, setIdx, last)} />
+            ) : null}
             {caption || type === 'distance_time' ? (
               // Pace appears as soon as distance and time are both typed; its line is held from the
               // start so the row does not grow under the finger mid-entry.
@@ -259,14 +268,14 @@ function ActiveExerciseCardBase({
           </Pressable>
           {isActive && !isLast ? (
             <Pressable onPress={() => onJumpToExercise(index + 1)} accessibilityRole={WEB_BUTTON} className={`min-h-11 flex-row items-center justify-center gap-1 rounded-xl px-3 py-2.5 active:scale-95 ${allSetsComplete ? 'bg-primary' : 'border border-surface-border bg-surface-muted'} ${interactive(allSetsComplete ? 'hover:bg-primary-hover' : 'hover:bg-surface-border')}`}>
-              <Text className={`font-sans-semibold text-xs ${allSetsComplete ? 'text-white' : 'text-tx-secondary'}`}>{t('workouts.active.next')}</Text>
-              <ChevronRight size={14} color={allSetsComplete ? '#ffffff' : colors.txSecondary} />
+              <Text className={`font-sans-semibold text-xs ${allSetsComplete ? 'text-tx-inverse' : 'text-tx-secondary'}`}>{t('workouts.active.next')}</Text>
+              <ChevronRight size={14} color={allSetsComplete ? colors.txInverse : colors.txSecondary} />
             </Pressable>
           ) : null}
           {isActive && isLast ? (
             <Pressable onPress={onRequestFinish} accessibilityRole={WEB_BUTTON} className={`min-h-11 flex-row items-center justify-center gap-1 rounded-xl px-3 py-2.5 active:scale-95 ${allSetsComplete ? 'bg-primary' : 'border border-surface-border bg-surface-muted'} ${interactive(allSetsComplete ? 'hover:bg-primary-hover' : 'hover:bg-surface-border')}`}>
-              <Flag size={14} color={allSetsComplete ? '#ffffff' : colors.txSecondary} />
-              <Text className={`font-sans-semibold text-xs ${allSetsComplete ? 'text-white' : 'text-tx-secondary'}`}>{t('workouts.active.finish')}</Text>
+              <Flag size={14} color={allSetsComplete ? colors.txInverse : colors.txSecondary} />
+              <Text className={`font-sans-semibold text-xs ${allSetsComplete ? 'text-tx-inverse' : 'text-tx-secondary'}`}>{t('workouts.active.finish')}</Text>
             </Pressable>
           ) : null}
         </View>

@@ -7,6 +7,7 @@ import { useTheme } from '../../theme/useTheme'
 import { useImageRetry } from '../../hooks/useImageRetry'
 import { useServerStore } from '../../lib/lyftr'
 import { useExercisePhoto } from '../../hooks/useExercisePhoto'
+import { MuscleThumb, muscleFigure, type Muscles } from './MuscleThumb'
 
 type Size = 'row' | 'hero'
 
@@ -18,6 +19,8 @@ interface Props {
   fallbackIcon?: LucideIcon
   /** A custom exercise's own picture. With a photoId it replaces `url`; without one nothing changes. */
   photo?: { exerciseId: number; photoId?: string }
+  /** The exercise itself. With no picture to show, the muscles it works are drawn in place of the glyph. */
+  muscles?: Muscles
 }
 
 // Thumbnail URLs that already failed, for the life of the app: a server without the thumbs route
@@ -33,12 +36,12 @@ const BOX: Record<Size, { box: string; icon: number }> = {
 }
 
 // Exercise thumbnail with the web's onError fallback: missing/broken image_url →
-// brand-tinted Dumbbell chip. The web hides the <img> element on error; RN Images
+// brand-tinted chip with the muscles worked, or a Dumbbell when they aren't known. The web hides the <img> element on error; RN Images
 // can't be restyled after failing, so we swap components via state instead.
 // An oedb image is drawn from the server's 192px thumbnail (exerciseThumbUrl). If that fails
 // once - a server older than the app has no such route - every row falls back to the original
 // for good, and the original gets useImageRetry's usual single retry.
-export function ExerciseImage({ url, size = 'row', fallbackIcon: Fallback = Dumbbell, photo }: Props) {
+export function ExerciseImage({ url, size = 'row', fallbackIcon: Fallback = Dumbbell, photo, muscles }: Props) {
   // Icon color is an SVG prop (documented className exception) — accent keeps the
   // cyan legible on both themes.
   const { accent } = useTheme()
@@ -48,26 +51,26 @@ export function ExerciseImage({ url, size = 'row', fallbackIcon: Fallback = Dumb
   const src = thumb && !brokenThumbs.has(thumb) ? thumb : url
   const { failed, key, onError } = useImageRetry(src)
   // The 192px thumbnail is plenty for the 44/56px box. Until it arrives, or if it never does,
-  // the icon chip stands in.
+  // the chip stands in.
   const own = useExercisePhoto(photo?.exerciseId ?? 0, 'thumb', photo?.photoId)
 
   const s = BOX[size]
+  const chip = () => {
+    const figure = muscles ? muscleFigure(muscles) : null
+    return (
+      <View className={`${s.box} rounded-xl bg-brand-500/10 border border-brand-500/20 items-center justify-center overflow-hidden`}>
+        {figure ? <MuscleThumb figure={figure} /> : <Fallback size={s.icon} color={accent} strokeWidth={2} />}
+      </View>
+    )
+  }
   if (photo?.photoId) {
     if (own.uri) {
       return <Image source={{ uri: own.uri }} resizeMode="cover" className={`${s.box} rounded-xl bg-surface-muted`} />
     }
-    return (
-      <View className={`${s.box} rounded-xl bg-brand-500/10 border border-brand-500/20 items-center justify-center`}>
-        <Fallback size={s.icon} color={accent} strokeWidth={2} />
-      </View>
-    )
+    return chip()
   }
   if (!src || failed) {
-    return (
-      <View className={`${s.box} rounded-xl bg-brand-500/10 border border-brand-500/20 items-center justify-center`}>
-        <Fallback size={s.icon} color={accent} strokeWidth={2} />
-      </View>
-    )
+    return chip()
   }
   return (
     <Image

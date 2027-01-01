@@ -270,3 +270,28 @@ describe('settings store — a read that fails', () => {
     expect(store.getState().settings.calorie_target).toBe(3175)
   })
 })
+
+describe('settings store: hidden sections', () => {
+  it('are known before the first fetch on the next start', async () => {
+    const storage = createMemoryStorage()
+    const { client } = fakeClient(serverSettings({ hide_food: true, hide_weight: false }))
+    await createSettingsStore(client, storage).getState().fetch()
+    await flush()
+
+    const next = createSettingsStore(client, storage)
+    await next.getState().hydratePrefs()
+    expect(next.getState().settings).toMatchObject({ hide_food: true })
+    expect(next.getState().settings.hide_weight).toBeUndefined()
+    expect(next.getState().loaded).toBe(false)
+  })
+
+  it('never put an old answer over the one just fetched', async () => {
+    const storage = createMemoryStorage()
+    await storage.set('lyftr_hidden_sections', 'weight,food')
+    const { client } = fakeClient(serverSettings({ hide_food: false, hide_weight: false }))
+    const store = createSettingsStore(client, storage)
+    await store.getState().fetch()
+    await store.getState().hydratePrefs()
+    expect(store.getState().settings).toMatchObject({ hide_food: false, hide_weight: false })
+  })
+})

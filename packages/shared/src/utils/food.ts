@@ -65,6 +65,14 @@ export function scaleServing(r: FoodSearchResult, servings: number) {
   }
 }
 
+// An entry's food as a new log would send it, its servings and figures exactly as stored: dividing
+// them to one serving and back would round them.
+export function entryAsLogged(e: FoodLog): ReturnType<typeof scaleServing> {
+  const servings = e.servings || 1
+  const { calories, protein, carbs, fat, fiber = 0 } = e
+  return { ...scaleServing(entryToResult(e), servings), calories, protein, carbs, fat, fiber }
+}
+
 /** A serving expressed as a number, so an amount can be scaled against it. */
 export interface ServingBasis {
   quantity: number

@@ -44,7 +44,7 @@ const PickerRow = memo(function PickerRow({ exercise, onSelect }: { exercise: Ex
       onPress={() => onSelect(exercise)}
       className="flex-row items-center gap-3 px-3 py-3 active:bg-surface-muted/60"
     >
-      <ExerciseImage url={exercise.image_url} photo={{ exerciseId: exercise.id, photoId: exercise.photo_id }} />
+      <ExerciseImage url={exercise.image_url} muscles={exercise} photo={{ exerciseId: exercise.id, photoId: exercise.photo_id }} />
       <View className="flex-1">
         <AppText variant="subheading" numberOfLines={2}>{exercise.name}</AppText>
         <View className="mt-0.5 flex-row flex-wrap items-center gap-1.5">

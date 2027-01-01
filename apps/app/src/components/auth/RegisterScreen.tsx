@@ -43,7 +43,7 @@ function ExternalLink({ url, children }: { url: string; children: ReactNode }) {
         press.onPress(e)
       }}
       {...WEB_LINK_ATTRS}
-      style={{ color: accent, textDecorationLine: 'underline', fontFamily: 'PlusJakartaSans_800ExtraBold' }}
+      style={{ color: accent, textDecorationLine: 'underline', fontFamily: 'Archivo_600SemiBold' }}
     >
       {children}
     </Text>
@@ -138,7 +138,7 @@ export function RegisterScreen() {
   const signInFooter = (
     <Footer>
       <View style={{ flexDirection: 'row', gap: 5 }}>
-        <Text style={{ color: colors.txSecondary, fontFamily: 'PlusJakartaSans_600SemiBold', fontSize: 14 }}>{t('auth.register.haveAccountShort')}</Text>
+        <Text style={{ color: colors.txSecondary, fontFamily: 'Archivo_600SemiBold', fontSize: 14 }}>{t('auth.register.haveAccountShort')}</Text>
         <AuthLink href="/login">{t('auth.register.signInLink')}</AuthLink>
       </View>
     </Footer>
@@ -160,7 +160,7 @@ export function RegisterScreen() {
         <Text
           style={{
             color: colors.txSecondary,
-            fontFamily: 'PlusJakartaSans_600SemiBold',
+            fontFamily: 'Archivo_600SemiBold',
             fontSize: 14,
             lineHeight: 21,
             marginTop: 8,

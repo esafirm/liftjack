@@ -64,7 +64,7 @@ export function Checkbox({ checked, onChange, accessibilityLabel, children, disa
           the row), however many lines follow. */}
       <Text
         onPress={Platform.OS === 'web' ? toggle : undefined}
-        style={{ flex: 1, paddingTop: (BOX - LINE) / 2, color: colors.txSecondary, fontFamily: 'PlusJakartaSans_600SemiBold', fontSize: 13, lineHeight: LINE }}
+        style={{ flex: 1, paddingTop: (BOX - LINE) / 2, color: colors.txSecondary, fontFamily: 'Archivo_600SemiBold', fontSize: 13, lineHeight: LINE }}
       >
         {children}
       </Text>

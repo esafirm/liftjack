@@ -7,6 +7,8 @@ import { LyftrClient } from '../client'
 const LAYOUT_KEY = 'lyftr_workout_layout'
 const REST_ON_KEY = 'lyftr_rest_enabled'
 const REST_SEC_KEY = 'lyftr_rest_seconds'
+// The last known hidden sections, so a turned off tab does not show until the settings arrive.
+const HIDDEN_KEY = 'lyftr_hidden_sections'
 
 type ClientPrefs = Pick<types.UserSettings, 'workout_layout' | 'rest_enabled' | 'rest_seconds_default'>
 
@@ -19,10 +21,20 @@ async function clientPrefs(storage: StorageAdapter): Promise<ClientPrefs> {
     storage.get(REST_SEC_KEY),
   ])
   return {
-    workout_layout: (layout as 'list' | 'gym') ?? 'list',
+    workout_layout: (layout as 'list' | 'gym') ?? 'gym',
     rest_enabled: restOn !== 'false', // default on
     rest_seconds_default: Number(restSec) || 90,
   }
+}
+
+type Sections = Pick<types.UserSettings, 'hide_weight' | 'hide_food'>
+
+const rememberSections = (storage: StorageAdapter, s: Sections) =>
+  storage.set(HIDDEN_KEY, [s.hide_weight && 'weight', s.hide_food && 'food'].filter(Boolean).join(',')).catch(() => {})
+
+const rememberedSections = async (storage: StorageAdapter): Promise<Sections> => {
+  const hidden = (await storage.get(HIDDEN_KEY))?.split(',') ?? []
+  return { ...(hidden.includes('weight') ? { hide_weight: true } : null), ...(hidden.includes('food') ? { hide_food: true } : null) }
 }
 
 const BASE_DEFAULTS: types.UserSettings = {
@@ -32,7 +44,7 @@ const BASE_DEFAULTS: types.UserSettings = {
   protein_target: 150,
   carb_target: 250,
   fat_target: 65,
-  workout_layout: 'list',
+  workout_layout: 'gym',
   rest_enabled: true,
   rest_seconds_default: 90,
   timezone: 'UTC',
@@ -105,8 +117,9 @@ export function createSettingsStore(
     // still says 'list' when it fires leaves a gym-mode user in the list layout and
     // never re-runs. `loaded` stays false — this is not the settings fetch.
     hydratePrefs: async () => {
-      const prefs = await clientPrefs(storage)
-      set((state) => ({ settings: { ...state.settings, ...prefs } }))
+      const [prefs, sections] = await Promise.all([clientPrefs(storage), rememberedSections(storage)])
+      // The server's own answer may have arrived first, and it wins.
+      set((state) => ({ settings: { ...state.settings, ...(state.loaded ? null : sections), ...prefs } }))
     },
 
     fetch: async () => {
@@ -122,6 +135,7 @@ export function createSettingsStore(
         // settings — on a stalled connection every screen that gates on `loaded`
         // waits for a socket timeout instead of showing data already in hand.
         set({ settings: { ...s, ...prefs }, loaded: true, loadFailed: false })
+        void rememberSections(storage, s)
         void syncTimezone(s).then((synced) => {
           // Only the timezone is written back. Splatting the whole response would
           // undo anything the user changed while the PATCH was in flight — flipping
@@ -153,6 +167,7 @@ export function createSettingsStore(
         const updated = await client.userAPI.updateSettings(patch)
         const prefs = await clientPrefs(storage)
         set({ settings: { ...updated, ...prefs } })
+        void rememberSections(storage, updated)
       } catch (err) {
         // Restore only the keys this patch touched: anything else may have been
         // changed by another action while the write was in flight.

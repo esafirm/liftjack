@@ -76,7 +76,7 @@ test.describe('Food', () => {
   // --- Diary --------------------------------------------------------------------------
 
   test('renders the Nutrition heading and a meal tag for each seeded meal', async ({ page }) => {
-    await expect(page.getByRole('heading', { name: 'Nutrition', exact: true })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Food', exact: true })).toBeVisible()
     // Meals share one list on this screen (a tag per row) rather than four sections.
     for (const meal of ['breakfast', 'lunch', 'snacks']) {
       await expect(diaryRow(page, `${SEED_PREFIX}-${meal}`)).toBeVisible()
@@ -87,7 +87,7 @@ test.describe('Food', () => {
   })
 
   test('shows the Today label and the seeded entries', async ({ page }) => {
-    await expect(page.getByText('Today', { exact: true }).locator('visible=true')).toBeVisible()
+    await expect(page.getByRole('main').getByText('Today', { exact: true }).locator('visible=true')).toBeVisible()
     await expect(diaryRow(page, `${SEED_PREFIX}-breakfast`)).toBeVisible()
     await expect(diaryRow(page, `${SEED_PREFIX}-lunch`)).toBeVisible()
   })
@@ -101,7 +101,7 @@ test.describe('Food', () => {
   })
 
   test('previous day shows Yesterday, next returns to Today', async ({ page }) => {
-    const label = (text: string) => page.getByText(text, { exact: true }).locator('visible=true')
+    const label = (text: string) => page.getByRole('main').getByText(text, { exact: true }).locator('visible=true')
     await expect(label('Today')).toBeVisible()
     await page.getByRole('button', { name: 'Previous day' }).locator('visible=true').click()
     await expect(label('Yesterday')).toBeVisible()
@@ -267,7 +267,7 @@ test.describe('Food', () => {
     await page.goto(`/nutrition/log?edit=${row.id}`)
     await page.getByRole('button', { name: 'Save changes' }).click()
     await page.waitForURL(isDiary)
-    await expect(page.getByRole('heading', { name: 'Nutrition', exact: true })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Food', exact: true })).toBeVisible()
   })
 
   // --- Delete -------------------------------------------------------------------------

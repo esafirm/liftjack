@@ -3,19 +3,17 @@ import { test, expect } from './fixtures'
 import { API_BASE as API } from './config'
 import { cleanupSeed } from './seedHelpers'
 
-// The cross-tab rule (src/lib/tabStacks.ts, issue #301) as a phone user meets it on the web:
-// a link from Home into the Workouts tab opens the workout as that tab's whole stack, so Back
-// returns to Home, and the Workouts tab afterwards shows its list, never the stranded detail.
-// A tab's own stack survives a switch (HIG); re-tapping the active tab pops it to its root.
+// The cross-tab rule (src/lib/tabStacks.ts, issue #301) as a phone user meets it on the web. The bar
+// has three places. The workouts belong to Today and keep a stack of their own: it survives a switch,
+// and Today itself is always one press away.
 const WORKOUT = 'E2E Tab Stacks Workout'
 
 let workoutId: number
 let token: string
 
 const nav = (page: Page) => page.getByRole('navigation', { name: 'Primary' })
-const tab = (page: Page, name: string) => nav(page).getByRole('tab', { name, exact: true })
+const tab = (page: Page, name: string) => nav(page).getByRole('link', { name, exact: true })
 const main = (page: Page) => page.getByRole('main')
-const path = (page: Page) => new URL(page.url()).pathname
 const atPath = (p: string | RegExp) => (u: URL | string) =>
   typeof p === 'string' ? new URL(u).pathname === p : p.test(new URL(u).pathname)
 
@@ -23,11 +21,9 @@ const atPath = (p: string | RegExp) => (u: URL | string) =>
 const detailBack = (page: Page) => main(page).getByRole('button', { name: 'Back', exact: true })
 const listCard = (page: Page) => main(page).getByRole('link', { name: new RegExp(WORKOUT) })
 
-async function openHomeCard(page: Page) {
-  // The card's own label: the workout's name also appears in the charts' accessible data lists.
-  await main(page).getByText('Last workout', { exact: true }).click()
-  await expect(page).toHaveURL(atPath(`/workouts/${workoutId}`))
-  await expect(detailBack(page)).toBeVisible()
+async function openList(page: Page) {
+  await main(page).getByRole('link', { name: 'Past workouts' }).click()
+  await expectWorkoutsList(page)
 }
 
 async function expectWorkoutsList(page: Page) {
@@ -62,65 +58,38 @@ test.describe('Tab stacks', () => {
 
   test.beforeEach(async ({ page }) => {
     await page.goto('/')
-    await expect(tab(page, 'Workouts')).toBeVisible()
+    await expect(tab(page, 'Today')).toBeVisible()
   })
 
-  test('Home card, Back to Home, then the Workouts tab shows the list', async ({ page }) => {
-    await openHomeCard(page)
-    await detailBack(page).click()
+  test('Today stays lit over the workouts, and pressing it goes back to Today', async ({ page }) => {
+    await openList(page)
+    await expect(tab(page, 'Today')).toHaveAttribute('aria-current', 'page')
+    await tab(page, 'Today').click()
     await expect(page).toHaveURL(atPath('/'))
-    await expect(page.getByText('Last workout', { exact: true }).first()).toBeVisible()
-
-    await tab(page, 'Workouts').click()
-    await expectWorkoutsList(page)
+    await expect(main(page).getByRole('link', { name: 'Past workouts' })).toBeVisible()
   })
 
-  test('with the Workouts stack already open, Back from the card still lands on Home', async ({ page }) => {
-    await tab(page, 'Workouts').click()
-    await expectWorkoutsList(page)
-    await tab(page, 'Home').click()
-    await expect(page).toHaveURL(atPath('/'))
-
-    await openHomeCard(page)
-    await detailBack(page).click()
-    await expect(page).toHaveURL(atPath('/'))
-    await expect(page.getByText('Last workout', { exact: true }).first()).toBeVisible()
-    expect(path(page)).not.toBe('/workouts')
-
-    await tab(page, 'Workouts').click()
-    await expectWorkoutsList(page)
+  test('a workout opened from the list goes back to the list, in the app and in the browser', async ({ page }) => {
+    await openList(page)
+    for (const back of [() => detailBack(page).click(), () => page.goBack()]) {
+      await listCard(page).click()
+      await expect(page).toHaveURL(atPath(`/workouts/${workoutId}`))
+      await expect(detailBack(page)).toBeVisible()
+      await back()
+      await expectWorkoutsList(page)
+    }
   })
 
-  test('re-tapping the Workouts tab on the linked detail goes to the list', async ({ page }) => {
-    await openHomeCard(page)
-    await tab(page, 'Workouts').click()
-    await expectWorkoutsList(page)
-  })
-
-  test('browser Back from the linked detail returns to Home, and Workouts then shows the list', async ({ page }) => {
-    await openHomeCard(page)
+  test('browser Back from the list returns to Today', async ({ page }) => {
+    await openList(page)
     await page.goBack()
     await expect(page).toHaveURL(atPath('/'))
-    await expect(page.getByText('Last workout', { exact: true }).first()).toBeVisible()
-
-    await tab(page, 'Workouts').click()
-    await expectWorkoutsList(page)
   })
 
-  test("a tab's own stack is kept across a switch, and a re-tap pops it to the list", async ({ page }) => {
-    await tab(page, 'Workouts').click()
-    await expectWorkoutsList(page)
-    await listCard(page).click()
-    await expect(page).toHaveURL(atPath(`/workouts/${workoutId}`))
-    await expect(detailBack(page)).toBeVisible()
-
-    await tab(page, 'Home').click()
-    await expect(page).toHaveURL(atPath('/'))
-    await tab(page, 'Workouts').click()
-    await expect(page).toHaveURL(atPath(`/workouts/${workoutId}`))
-    await expect(detailBack(page)).toBeVisible()
-
-    await tab(page, 'Workouts').click()
-    await expectWorkoutsList(page)
+  test('Progress stays lit over the weight page', async ({ page }) => {
+    await tab(page, 'Progress').click()
+    await expect(page).toHaveURL(atPath('/progress'))
+    await page.goto('/weight')
+    await expect(tab(page, 'Progress')).toHaveAttribute('aria-current', 'page')
   })
 })

@@ -63,7 +63,7 @@ export function WorkoutCard({ workout, unit, onPress, onDeleted, status }: Props
 
   const body = (
     <>
-      <ExerciseImage url={workout.exercises?.[0]?.exercise?.image_url} photo={firstPhoto} />
+      <ExerciseImage url={first?.exercise?.image_url} muscles={first?.exercise} photo={firstPhoto} />
       <View className="flex-1">
         {status ? (
           <View className="flex-row items-center gap-1.5">
@@ -210,7 +210,7 @@ export function WorkoutCard({ workout, unit, onPress, onDeleted, status }: Props
         // so the sheet isn't a bare pair of buttons.
         header={
           <View className="flex-row items-center gap-3">
-            <ExerciseImage url={workout.exercises?.[0]?.exercise?.image_url} photo={firstPhoto} size="hero" />
+            <ExerciseImage url={first?.exercise?.image_url} muscles={first?.exercise} photo={firstPhoto} size="hero" />
             <View className="flex-1">
               <AppText variant="subheading" numberOfLines={1}>{workout.name}</AppText>
               <AppText variant="caption" color="muted" numberOfLines={1} className="mt-0.5">

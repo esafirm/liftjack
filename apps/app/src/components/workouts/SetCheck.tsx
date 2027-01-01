@@ -45,7 +45,7 @@ export function SetCheck({ completed, next, onPress, label, narrow }: Props) {
       accessibilityLabel={label}
     >
       <Animated.View style={iconStyle}>
-        <CheckCircle2 size={24} color={completed ? '#ffffff' : next ? accent : colors.txMuted} />
+        <CheckCircle2 size={24} color={completed ? colors.txInverse : next ? accent : colors.txMuted} />
       </Animated.View>
     </Pressable>
   )

@@ -5,17 +5,18 @@ import Animated, { LinearTransition } from 'react-native-reanimated'
 import { haptic } from '../../../src/lib/haptics'
 import { format, subDays, addDays } from 'date-fns'
 import {
-  CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, CloudOff, Flame, Plus, Utensils,
+  CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, CloudOff, Copy, Flame, Plus, Utensils,
 } from '../../../src/components/ui/icons'
 import { isDailyStats, mergePendingFood, todayStr, type DailyStats, type FoodLog, type FoodOutboxEntry, dayToLocalDate, formatDate, relativeDayLabel, uiMessage, useTranslation, type UiMessage } from '@lyftr/shared'
 import {
-  AppText, Button, Card, EmptyState, ErrorState, IconButton, interactive, Label, PageHeader, Screen, scrollBleed, SearchField, SectionHeader, SegmentedControl, Skeleton, SkeletonList, StatFailure, Toast,
+  ActionChip, AppText, Button, Card, EmptyState, ErrorState, IconButton, interactive, Label, PageHeader, Screen, scrollBleed, SearchField, SectionHeader, SegmentedControl, Skeleton, SkeletonList, StatFailure, Toast,
 } from '../../../src/components/ui'
 import { MacroRing, MacroHistoryChart, type MacroHistoryPoint } from '../../../src/components/nutrition/NutritionCharts'
 import { FoodEntryRow } from '../../../src/components/nutrition/FoodEntryRow'
 import { RemovableRow, useRemoval } from '../../../src/components/ui/RemovableRow'
 import { useMotion } from '../../../src/lib/useMotion'
 import { NutritionSkeleton } from '../../../src/components/nutrition/NutritionSkeleton'
+import { CopyDaySheet } from '../../../src/components/nutrition/CopyDaySheet'
 import { DayPill } from '../../../src/components/nutrition/DayPill'
 import { MACRO_COLORS, MEALS, mealMessage, type Meal } from '../../../src/components/nutrition/nutritionMeta'
 import { client, useAuthStore, useServerStore, useSettingsStore } from '../../../src/lib/lyftr'
@@ -70,7 +71,7 @@ const mealForNow = (): Meal => {
 export default function Nutrition() {
   const pillInset = useSessionPillInset()
   const { t } = useTranslation()
-  const { colors, brand, accent, isDark } = useTheme()
+  const { colors, brand, accent, isDark, mode } = useTheme()
   const { width: windowWidth } = useWindowDimensions()
   // Web from lg: the day's food on the left, its totals in a sticky column on the right.
   // Below lg, and on every native device, the phone's single column.
@@ -83,6 +84,7 @@ export default function Nutrition() {
   const [toast, setToast] = useState<UiMessage | null>(null)
   // The last save got no answer in time: the entry is on this phone and uploads itself.
   const [queuedToast, setQueuedToast] = useState(false)
+  const [copying, setCopying] = useState(false)
 
   const [selectedDate, setSelectedDate] = useState(todayStr())
   const [logs, setLogs] = useState<FoodLog[]>([])
@@ -278,6 +280,20 @@ export default function Nutrition() {
     <Toast variant="success" icon={CheckCircle2} title={mealMessage(toast)} onDismiss={() => setToast(null)} />
   ) : null
 
+  const copySheet = (
+    <CopyDaySheet
+      open={copying}
+      day={selectedDate}
+      onClose={() => setCopying(false)}
+      onCopied={(count, queued) => {
+        haptic.success()
+        if (queued) setQueuedToast(true)
+        else setToast({ key: 'food.copyDay.done', params: { count } })
+        void loadDay(selectedDate)
+      }}
+    />
+  )
+
   const editPending = (e: { client_id: string }) => router.push(`/nutrition/log?pending=${e.client_id}`)
 
   // Rings at 0 kcal and four empty meal sections say "you have eaten nothing today",
@@ -288,7 +304,7 @@ export default function Nutrition() {
     return (
       <Screen>
         <View className="flex-1 gap-4 pt-4">
-          <PageHeader title={t('food.page.title')} subtitle={t('food.page.subtitle')} />
+          <PageHeader title={t('nav.food')} />
           {/* Local, so they never wait for the server: what was saved here shows even when the list cannot load. */}
           {pendingFood.length ? (
             <View className="overflow-hidden rounded-xl border border-surface-border bg-surface-raised">
@@ -390,8 +406,7 @@ export default function Nutrition() {
 
   const header = (
     <PageHeader
-      title={t('food.page.title')}
-      subtitle={t('food.page.subtitle')}
+      title={t('nav.food')}
       action={<IconButton icon={Plus} variant="solid" size="md" label={t('food.diary.logFood')} onPress={() => openLog(mealForNow())} />}
     />
   )
@@ -452,7 +467,7 @@ export default function Nutrition() {
       {/* Calorie hero */}
       <View className="flex-row items-center justify-between">
         <View>
-          <AppText variant="caption" color="muted" className="mb-1 uppercase" style={{ letterSpacing: 0.5 }}>{t('food.diary.calories')}</AppText>
+          <AppText variant="caption" color="muted" className="mb-1">{t('food.diary.calories')}</AppText>
           <View className="flex-row items-baseline gap-1.5">
             <AppText variant="display" style={{ fontSize: 34, lineHeight: 38, fontVariant: ['tabular-nums'] }}>{Math.round(totalCals)}</AppText>
             <AppText variant="body" color="muted">/ {calTarget}</AppText>
@@ -476,7 +491,7 @@ export default function Nutrition() {
           BOTH track and fill, no percentage heights) so native can't expand it. */}
       <View className="gap-1">
         <View style={{ height: 10, overflow: 'hidden', borderRadius: 999, backgroundColor: colors.muted }}>
-          <View style={{ height: 10, width: `${calPct}%`, borderRadius: 999, backgroundColor: isOver ? MACRO_COLORS.carbs : brand.cyan }} />
+          <View style={{ height: 10, width: `${calPct}%`, borderRadius: 999, backgroundColor: isOver ? MACRO_COLORS[mode].carbs : brand.cyan }} />
         </View>
         <View className="flex-row justify-between">
           <AppText variant="caption" color="muted" style={{ fontSize: 10 }}>0</AppText>
@@ -490,13 +505,13 @@ export default function Nutrition() {
           uneven.) */}
       <View className="flex-row">
         <View className="flex-1 items-center">
-          <MacroRing value={shownStats?.total_protein ?? 0} target={settings.protein_target} color={MACRO_COLORS.protein} label={t('food.macro.protein')} />
+          <MacroRing value={shownStats?.total_protein ?? 0} target={settings.protein_target} color={MACRO_COLORS[mode].protein} label={t('food.macro.protein')} />
         </View>
         <View className="flex-1 items-center">
-          <MacroRing value={shownStats?.total_carbs ?? 0} target={settings.carb_target} color={MACRO_COLORS.carbs} label={t('food.macro.carbs')} />
+          <MacroRing value={shownStats?.total_carbs ?? 0} target={settings.carb_target} color={MACRO_COLORS[mode].carbs} label={t('food.macro.carbs')} />
         </View>
         <View className="flex-1 items-center">
-          <MacroRing value={shownStats?.total_fat ?? 0} target={settings.fat_target} color={MACRO_COLORS.fat} label={t('food.macro.fat')} />
+          <MacroRing value={shownStats?.total_fat ?? 0} target={settings.fat_target} color={MACRO_COLORS[mode].fat} label={t('food.macro.fat')} />
         </View>
       </View>
     </Card>
@@ -508,9 +523,9 @@ export default function Nutrition() {
       <Label className="px-1">{t('food.trends.dailyAverage', { period: historyPeriod })}</Label>
       <View className="flex-row gap-3">
         {([
-          { label: t('food.macro.protein'), key: 'protein', color: MACRO_COLORS.protein },
-          { label: t('food.macro.carbs'), key: 'carbs', color: MACRO_COLORS.carbs },
-          { label: t('food.macro.fat'), key: 'fat', color: MACRO_COLORS.fat },
+          { label: t('food.macro.protein'), key: 'protein', color: MACRO_COLORS[mode].protein },
+          { label: t('food.macro.carbs'), key: 'carbs', color: MACRO_COLORS[mode].carbs },
+          { label: t('food.macro.fat'), key: 'fat', color: MACRO_COLORS[mode].fat },
         ] as const).map(({ label, key, color }) => (
           <Card key={key} className="flex-1" style={{ paddingHorizontal: 12 }}>
             <View className="mb-2 flex-row items-center gap-1.5">
@@ -558,9 +573,9 @@ export default function Nutrition() {
       {/* Legend */}
       <View className="mt-4 flex-row justify-center gap-4">
         {[
-          { color: MACRO_COLORS.protein, label: t('food.macro.protein') },
-          { color: MACRO_COLORS.carbs, label: t('food.macro.carbs') },
-          { color: MACRO_COLORS.fat, label: t('food.macro.fat') },
+          { color: MACRO_COLORS[mode].protein, label: t('food.macro.protein') },
+          { color: MACRO_COLORS[mode].carbs, label: t('food.macro.carbs') },
+          { color: MACRO_COLORS[mode].fat, label: t('food.macro.fat') },
         ].map((m) => (
           <View key={m.label} className="flex-row items-center gap-1.5">
             <View style={{ width: 10, height: 10, borderRadius: 2, backgroundColor: m.color }} />
@@ -586,6 +601,7 @@ export default function Nutrition() {
       {dayEntries.length > 0 && !dayPending ? (
         <SearchField value={foodQuery} onChangeText={setFoodQuery} placeholder={t('food.diary.searchPlaceholder')} autoComplete={webOff} />
       ) : null}
+      {dayPending ? null : <ActionChip icon={Copy} label={t('food.copyDay.open')} onPress={() => setCopying(true)} />}
     </View>
   )
 
@@ -638,6 +654,7 @@ export default function Nutrition() {
             )}
           </View>
         </ScrollView>
+        {copySheet}
         {toastView}
       </Screen>
     )
@@ -689,6 +706,7 @@ export default function Nutrition() {
         }
       />
 
+      {copySheet}
       {/* Success toast on arrival back from the log flow. */}
       {toastView}
     </Screen>

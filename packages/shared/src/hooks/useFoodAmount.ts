@@ -15,6 +15,8 @@ export interface FoodAmount {
   basis: ServingBasis | null
   /** What the diary stores. 0 for an empty or nonsense field — the caller blocks the log. */
   servings: number
+  /** The field still shows the amount of the entry it was opened on, rounded to read. */
+  unchanged: boolean
   /** The same number, to read rather than compute with. */
   servingsLabel: number
   /** Set when the amount is more than one entry may hold — the caller blocks the log. */
@@ -53,10 +55,13 @@ export function useFoodAmount(
   useTranslation()
   const [text, setText] = useState('1')
   const [refused, setRefused] = useState(false)
+  // The entry the field was opened on: its text stands for exactly these servings.
+  const [entry, setEntry] = useState<{ text: string; servings: number } | null>(null)
 
   const openOn = useCallback((result: Pick<FoodSearchResult, 'serving_quantity' | 'serving_unit'>) => {
     const b = servingBasis(result)
     setText(String(b ? b.quantity : 1))
+    setEntry(null)
     setRefused(false)
   }, [])
 
@@ -66,7 +71,9 @@ export function useFoodAmount(
   ) => {
     const b = servingBasis(result)
     const s = entryServings || 1
-    setText(String(b ? amountForServings(s, b) : s))
+    const shown = String(b ? amountForServings(s, b) : s)
+    setText(shown)
+    setEntry({ text: shown, servings: s })
     setRefused(false)
   }, [])
 
@@ -77,7 +84,8 @@ export function useFoodAmount(
   const servingsFor = (a: number) => Number.isFinite(a) && a > 0
     ? (basis ? servingsForAmount(a, basis) : a)
     : 0
-  const servings = servingsFor(amount)
+  const unchanged = entry !== null && text === entry.text
+  const servings = unchanged ? entry.servings : servingsFor(amount)
 
   // A keystroke that would take the field past the ceiling is not accepted, so the
   // person types up to the limit and no further, as a maxLength would. Lowering is
@@ -98,6 +106,7 @@ export function useFoodAmount(
     setText: setAmountText,
     basis,
     servings,
+    unchanged,
     servingsLabel: formatServings(servings),
     // Checked here rather than on each screen so web and mobile cannot disagree about
     // what is loggable — and on servings, which is the number the server bounds too, so

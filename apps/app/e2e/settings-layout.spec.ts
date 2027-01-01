@@ -95,6 +95,10 @@ test.describe('settings', () => {
   test.describe('as the admin', () => {
     test.use({ storageState: ADMIN_STATE })
 
+    // The Worker brings its exercises along and has no such endpoint, so the card hides there. This is
+    // a server that fetches them.
+    test.beforeEach(({ page }) => page.route('**/api/v1/admin/seed-status**', route => route.fulfill({ json: { data: { count: 812 } } })))
+
     test('the exercise-cache admin shows the cache status on web', async ({ page }) => {
       await open(page, '/settings', 1280)
       await expect(page.getByText('Exercise library', { exact: true })).toBeVisible()

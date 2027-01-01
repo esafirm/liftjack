@@ -10,7 +10,7 @@ import { useServerUrlForm } from '../../lib/useServerUrlForm'
 import { useTheme } from '../../theme/useTheme'
 
 // The server this app talks to. With a cloud offered it is also where the account lives:
-// crossing between Lyftr Cloud and a server signs out first, so one operator's session is
+// crossing between Liftjack Cloud and a server signs out first, so one operator's session is
 // never sent to another's server.
 export function ServerSection() {
   const { t } = useTranslation()

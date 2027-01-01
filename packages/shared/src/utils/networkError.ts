@@ -111,7 +111,7 @@ export const networkFailureMessage = (err: any, detail: MessageDetail = 'brief')
     case 'cleartext-blocked':
       return i18n.t('errors.network.full.cleartextBlocked')
     // Leads with the real-certificate path on purpose. Installing a CA is a device-wide
-    // action — it affects every app that trusts the user store, not just Lyftr — so it is
+    // action — it affects every app that trusts the user store, not just Liftjack — so it is
     // offered as the fallback it is, not as the headline fix.
     case 'certificate-untrusted':
       return i18n.t('errors.network.full.certificateUntrusted')

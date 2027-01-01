@@ -19,13 +19,13 @@ export function useServerChoiceOptions(): TileOption<HostChoice>[] {
 function Caption({ children }: { children: string }) {
   const { colors } = useTheme()
   return (
-    <Text style={{ marginTop: 8, fontFamily: 'PlusJakartaSans_600SemiBold', fontSize: 12.5, lineHeight: 18, color: colors.txSecondary }}>
+    <Text style={{ marginTop: 8, fontFamily: 'Archivo_600SemiBold', fontSize: 12.5, lineHeight: 18, color: colors.txSecondary }}>
       {children}
     </Text>
   )
 }
 
-// Where the account lives: Lyftr Cloud, or a server the person runs. Without a cloud address
+// Where the account lives: Liftjack Cloud, or a server the person runs. Without a cloud address
 // (every build today, and web) it is the server row alone, as it always was.
 export function ServerChoice({ onChange }: { onChange?: () => void }) {
   const { t } = useTranslation()

@@ -5,6 +5,7 @@ import { useSettingsStore, useWorkoutSession } from '../../lib/lyftr'
 import { useRestTimer } from '../../hooks/useRestTimer'
 import { useBreakpoint } from '../../lib/useBreakpoint'
 import { interactive } from '../ui/interaction'
+import { useTheme } from '../../theme/useTheme'
 import { fmtClock, formatElapsed, sessionProgress, useElapsedSeconds, useTranslation } from '@lyftr/shared'
 
 // Port of web Layout's ActiveSessionBar — the minimized session pill. Floats above the
@@ -20,6 +21,7 @@ export function useSessionPillInset(): number {
 }
 
 export function SessionPill() {
+  const { colors } = useTheme()
   const { t } = useTranslation()
   const session = useWorkoutSession((s) => s.session)
   const openGym = useWorkoutSession((s) => s.openGym)
@@ -35,10 +37,10 @@ export function SessionPill() {
   const inset = beside ? ('var(--shell-inset, 0px)' as unknown as number) : 0
 
   if (!session) return null
-  // Hidden only on the active screen itself (the gym overlay or the list active UI lives
+  // Hidden on Today, whose headline and button are this workout, and on the active screen itself (the gym overlay or the list active UI lives
   // there); shown on every other tab as the resume shortcut so a running session is never
   // trapping you on one tab.
-  if (pathname === '/workouts/active') return null
+  if (pathname === '/workouts/active' || pathname === '/') return null
 
   const { done: completedSets, total: totalSets } = sessionProgress(session.exercises)
 
@@ -57,20 +59,20 @@ export function SessionPill() {
         onPress={handlePress}
         className={`flex-row items-center gap-2.5 rounded-full bg-primary px-4 py-2.5 shadow-lg active:scale-95 ${interactive('hover:bg-primary-hover')}`}
       >
-        <View className="h-6 w-6 items-center justify-center rounded-full bg-white/20">
-          <Timer size={12} color="#ffffff" />
+        <View className="h-6 w-6 items-center justify-center rounded-full bg-tx-inverse/20">
+          <Timer size={12} color={colors.txInverse} />
         </View>
         <View>
-          <Text className="font-sans-bold text-xs text-white" numberOfLines={1} style={{ maxWidth: 140 }}>{session.name}</Text>
-          <Text className="text-[11px] text-white/70">{t('workouts.active.setProgress', { done: completedSets, total: totalSets })} · {formatElapsed(elapsed)}</Text>
+          <Text className="font-sans-bold text-xs text-tx-inverse" numberOfLines={1} style={{ maxWidth: 140 }}>{session.name}</Text>
+          <Text className="text-[11px] text-tx-inverse/70">{t('workouts.active.setProgress', { done: completedSets, total: totalSets })} · {formatElapsed(elapsed)}</Text>
         </View>
         {resting ? (
-          <View className="flex-row items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1">
-            <Text className="text-[10px] font-sans-semibold uppercase text-white/70">{done ? t('workouts.rest.label.over') : paused ? t('workouts.rest.label.paused') : t('nav.session.rest')}</Text>
-            {!done ? <Text className="font-sans-bold text-xs text-white" style={{ fontVariant: ['tabular-nums'] }}>{fmtClock(left)}</Text> : null}
+          <View className="flex-row items-center gap-1.5 rounded-full bg-tx-inverse/15 px-2.5 py-1">
+            <Text className="text-[10px] font-sans-semibold text-tx-inverse/70">{done ? t('workouts.rest.label.over') : paused ? t('workouts.rest.label.paused') : t('nav.session.rest')}</Text>
+            {!done ? <Text className="font-sans-bold text-xs text-tx-inverse" style={{ fontVariant: ['tabular-nums'] }}>{fmtClock(left)}</Text> : null}
           </View>
         ) : null}
-        <ChevronRight size={16} color="rgba(255,255,255,0.8)" />
+        <ChevronRight size={16} color={colors.txInverse} />
       </Pressable>
     </View>
   )

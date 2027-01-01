@@ -7,7 +7,7 @@ import {
   Activity, ArrowDown, ArrowUp, Calendar, CloudOff, Minus, Scale, Sunrise,
   TrendingDown, TrendingUp, X,
 } from '../../../src/components/ui/icons'
-import { uiMessage, useAsyncAction, mergePendingWeights, daysAgoStr, displayToLbs, displayWeight, maxWeight, todayStr, weightError, weightShort, type WeightLog, type WeightOutboxEntry, type WeightStats, entryDay, dayToLocalDate, BODYWEIGHT_STEP, clampStep, formatDay, formatDate, formatNumber, useTranslation, type UiMessage } from '@lyftr/shared'
+import { uiMessage, useAsyncAction, mergePendingWeights, daysAgoStr, displayToLbs, displayWeight, maxWeight, todayStr, weightError, weightShort, type WeightLog, type WeightOutboxEntry, type WeightStats, entryDay, weighInConflict, withinCap, dayToLocalDate, BODYWEIGHT_STEP, clampStep, formatDay, formatDate, formatNumber, useTranslation, type UiMessage } from '@lyftr/shared'
 import { Alert,
   AppText, BarbellBroken, Button, Card, DateInput, EmptyState, ErrorState, Field, Label, NumberField, KeyboardDoneAccessory, RequiredLegend,
   KEYBOARD_DONE_ID, PageHeader, Screen, scrollBleed, SegmentedControl, Skeleton, StatFailure, StepperTile, Toast,
@@ -22,6 +22,7 @@ import { useServerInfiniteList } from '../../../src/hooks/useServerInfiniteList'
 import { client, useAuthStore, useServerStore, useSettingsStore } from '../../../src/lib/lyftr'
 import { useLogUploads } from '../../../src/lib/pendingUploads'
 import { saveWeightLog } from '../../../src/lib/saveLog'
+import { weightHistory } from '../../../src/lib/weightHistory'
 import { semanticInk, trendInk } from '../../../src/theme/theme'
 import { useTheme } from '../../../src/theme/useTheme'
 import { useBreakpoint } from '../../../src/lib/useBreakpoint'
@@ -93,7 +94,7 @@ export default function Weight() {
     [merged, removed],
   )
 
-  // Chart data — a separate period-scoped fetch (uncapped at 1000), re-fetched when the
+  // Chart data — a separate period-scoped fetch of every entry in it, re-fetched when the
   // period changes and after every successful log.
   const [chartLogs, setChartLogs] = useState<WeightLog[]>([])
   // Which window chartLogs answers. A failed refetch keeps the series on screen, and
@@ -122,10 +123,10 @@ export default function Weight() {
     setChartLoading(true)
     const days = PERIOD_DAYS[period]
     const from = days != null ? daysAgoStr(days) : undefined
-    return client.weightAPI.list({ limit: 1000, from })
+    return weightHistory(from)
       .then((data) => {
         if (id !== chartRequest.current) return
-        setChartLogs(data || [])
+        setChartLogs(data)
         setChartPeriod(period)
         setChartError(null)
       })
@@ -197,8 +198,8 @@ export default function Weight() {
   const [newDate, setNewDate] = useState(todayStr())
   const [newNotes, setNewNotes] = useState('')
   const [showNotes, setShowNotes] = useState(false)
-  const [showDuplicateWarning, setShowDuplicateWarning] = useState(false)
-  const duplicateWarningDismissedRef = useRef(false)
+  // The weigh-in (lbs) the picked day already has, while the form asks whether to replace it.
+  const [taken, setTaken] = useState<{ day: string; weight: number } | null>(null)
   // Edit and retry: the refused weigh-in this form was filled from. Saving replaces it.
   const replacesRef = useRef<string | null>(null)
   const [queuedToast, setQueuedToast] = useState(false)
@@ -208,14 +209,16 @@ export default function Weight() {
   const scrollRef = useRef<ScrollViewInstance>(null)
 
   // Prefill the input once with the latest entry's weight (so re-logging a similar value
-  // is a one-tap edit). Fires only after the first page lands.
+  // is a one-tap edit). Waits for the first page, and for the unit:
+  // filled once before the settings are read, it would hold pounds under a kg label.
   const prefillDoneRef = useRef(false)
+  const unitKnown = useSettingsStore((s) => s.loaded)
   useEffect(() => {
-    if (!prefillDoneRef.current && items.length > 0) {
-      setNewWeight(String(displayWeight(items[0].weight, unit)))
+    if (!prefillDoneRef.current && unitKnown && items.length > 0) {
+      setNewWeight((typed) => typed || String(displayWeight(items[0].weight, unit)))
       prefillDoneRef.current = true
     }
-  }, [items, unit])
+  }, [items, unit, unitKnown])
 
   // The list is kept mounted under the detail screen, so an edit/delete there doesn't
   // remount us — refetch everything on re-focus instead. Skip the first focus: the
@@ -244,14 +247,20 @@ export default function Weight() {
   )
   const [chartWidth, setChartWidth] = useState(0)
 
-  const log = useAsyncAction(async (w: number) => {
+  const log = useAsyncAction(async (w: number, overwrite: boolean) => {
         // Through the outbox: no answer in 4 s keeps it on the phone and the history shows it there.
         const saved = await saveWeightLog({
           weight: displayToLbs(w, unit),
           notes: newNotes,
           day: newDate,
           replaces: replacesRef.current ?? undefined,
+          overwrite,
+        }).catch((err) => {
+          const held = weighInConflict(err)
+          if (!held) throw err
+          setTaken({ day: newDate, weight: held.weight })
         })
+        if (!saved) return
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {})
         if (saved.status === 'saved') setNewWeight(String(displayWeight(saved.sent.result.weight, unit)))
         else setQueuedToast(true)
@@ -259,23 +268,21 @@ export default function Weight() {
         setNewNotes('')
         setNewDate(todayStr())
         setShowNotes(false)
-        duplicateWarningDismissedRef.current = false
         refreshAll()
   }, t('weight.log.failed'))
 
   const editPending = (e: WeightOutboxEntry) => {
     replacesRef.current = e.client_id
-    duplicateWarningDismissedRef.current = true
     setNewWeight(String(displayWeight(e.payload.weight, unit)))
     setNewDate(e.payload.logged_on)
     setNewNotes(typeof e.payload.notes === 'string' ? e.payload.notes : '')
     setShowNotes(true)
-    setShowDuplicateWarning(false)
+    setTaken(null)
     listRef.current?.scrollToOffset({ offset: 0, animated: true })
     scrollRef.current?.scrollTo({ y: 0, animated: true })
   }
 
-  const handleLog = async () => {
+  const handleLog = (overwrite = false) => {
     if (log.busy) return
     const w = parseFloat(newWeight)
     const wErr = weightError(w, unit)
@@ -284,15 +291,17 @@ export default function Weight() {
       return
     }
 
-    // Guard against a same-day double-log (unless already waved through).
-    if (!duplicateWarningDismissedRef.current && items.length > 0 && entryDay(items[0]) === newDate) {
-      setShowDuplicateWarning(true)
+    setBadWeight(null)
+    log.reset()
+    // A day known here to have a weigh-in asks at once; the server asks about the ones that are not.
+    const waiting = merged.pending.find((e) => e.state === 'pending' && e.payload.logged_on === newDate)?.payload
+    const held = waiting ?? items.find((l) => entryDay(l) === newDate)
+    if (!overwrite && held) {
+      setTaken({ day: newDate, weight: held.weight })
       return
     }
-
-    setBadWeight(null)
-    setShowDuplicateWarning(false)
-    void log.run(w)
+    setTaken(null)
+    void log.run(w, overwrite)
   }
 
   // A tall window can hold the first page whole, so nothing scrolls and onScroll never fires;
@@ -305,7 +314,7 @@ export default function Weight() {
   if (initialLoading) return <WeightSkeleton wide={wide} />
 
   // Period stats computed from chartLogs (period-scoped server fetch). For "All" prefer
-  // the server-computed aggregate since it isn't capped at 1000.
+  // the server-computed aggregate.
   // Values only count for the period they were fetched for.
   const periodValues = chartPeriod === period ? chartLogs.map((l) => l.weight) : [] // raw lbs, newest first
   const useServerAggregate = period === 'All' && stats != null
@@ -384,7 +393,7 @@ export default function Weight() {
     return (
       <Screen maxWidth={wide ? 'wide' : undefined}>
         <View className="flex-1 gap-5 py-4">
-          <PageHeader title={t('weight.title')} subtitle={t('weight.subtitle')} />
+          <PageHeader title={t('weight.title')} />
           <ErrorState
             size="page"
             title={t('weight.loadFailed')}
@@ -400,7 +409,6 @@ export default function Weight() {
   const header = (
     <PageHeader
       title={t('weight.title')}
-      subtitle={t('weight.subtitle')}
       action={
         <View className="flex-row items-center gap-1.5 rounded-full border border-brand-500/25 bg-brand-500/10 px-3 py-1">
           <Calendar size={12} color={accent} />
@@ -438,7 +446,7 @@ export default function Weight() {
           <NumberField
             inputMode="decimal"
             value={newWeight}
-            onChange={setNewWeight}
+            onChange={(v) => withinCap(v, maxWeight(unit), newWeight) && setNewWeight(v)}
             required
             placeholder="0"
             accessibilityLabel={t('weight.log.weightField')}
@@ -476,29 +484,25 @@ export default function Weight() {
           <Alert variant="error" size="compact">{error || log.error}</Alert>
         ) : null}
 
-        {showDuplicateWarning && items.length > 0 ? (
+        {taken?.day === newDate ? (
           <Alert
             variant="warning"
             actions={[
-              { label: t('common.cancel'), onPress: () => setShowDuplicateWarning(false) },
+              { label: t('common.cancel'), onPress: () => setTaken(null) },
               {
-                label: t('weight.logAnyway'),
+                label: t('weight.replace'),
                 primary: true,
-                onPress: () => {
-                  duplicateWarningDismissedRef.current = true
-                  setShowDuplicateWarning(false)
-                  handleLog()
-                },
+                onPress: () => handleLog(true),
               },
             ]}
           >
-            {t('weight.duplicateWarning', { date: formatDay(entryDay(items[0]), 'monthDay'), weight: displayWeight(items[0].weight, unit), unit: wUnit })}
+            {t('weight.duplicateWarning', { date: formatDay(taken.day, 'monthDay'), weight: formatNumber(displayWeight(taken.weight, unit)), unit: wUnit })}
           </Alert>
         ) : null}
 
         <Button
           title={log.busy ? t('weight.log.submitting') : t('weight.log.submit')}
-          onPress={handleLog}
+          onPress={() => handleLog()}
           loading={log.busy}
           disabled={!(parseFloat(newWeight) > 0) || log.busy}
         />

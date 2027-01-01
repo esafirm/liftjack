@@ -4,7 +4,7 @@ import { useTheme } from '../../theme/useTheme'
 
 // react-native-web draws an on thumb in activeThumbColor, not thumbColor, and defaults it to
 // Material teal (#009688), so on web the thumb went green against the brand track.
-const WEB_ON_THUMB = (Platform.OS === 'web' ? { activeThumbColor: '#ffffff' } : null) as object
+const webOnThumb = (color: string) => (Platform.OS === 'web' ? { activeThumbColor: color } : null) as object
 
 interface Props {
   value: boolean
@@ -28,8 +28,8 @@ export function Toggle({ value, onValueChange, disabled = false, accessibilityLa
         onValueChange(v)
       }}
       trackColor={{ false: colors.border, true: accent }}
-      thumbColor="#ffffff"
-      {...WEB_ON_THUMB}
+      thumbColor={value ? colors.txInverse : '#ffffff'}
+      {...webOnThumb(colors.txInverse)}
       ios_backgroundColor={colors.border}
     />
   )

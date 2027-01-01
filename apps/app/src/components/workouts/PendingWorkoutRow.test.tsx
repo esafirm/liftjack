@@ -10,7 +10,7 @@ jest.mock('@react-native-async-storage/async-storage', () => mockAsyncStorage)
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }))
 jest.mock('../../lib/lyftr', () => ({
   ...jest.requireActual('../../lib/lyftr'),
-  useServerInfo: () => ({ name: 'Lyftr', version: 'x', workout_client_id: true }),
+  useServerInfo: () => ({ name: 'Liftjack', version: 'x', workout_client_id: true }),
 }))
 
 const entry = (over: Partial<OutboxEntry> = {}): OutboxEntry => ({

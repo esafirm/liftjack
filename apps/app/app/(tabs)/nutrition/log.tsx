@@ -8,7 +8,7 @@ import {
 } from '../../../src/components/ui/icons'
 import {
   useAsyncAction, useTranslation, uiMessage, dayToInstant, entryDay, todayStr,
-  type FoodSearchResult, type UiMessage,
+  type FoodLog, type FoodSearchResult, type UiMessage,
 } from '@lyftr/shared'
 import {
   Alert, AppText, Button, Card, DateInput, EmptyState, ErrorState, IconButton, interactive, Label, NumberField, PageHeader, Toast,
@@ -26,7 +26,7 @@ import { client, useLogOutbox } from '../../../src/lib/lyftr'
 import { pendingAsFoodLog } from '../../../src/lib/pendingUploads'
 import { saveFoodLog } from '../../../src/lib/saveLog'
 import { useTheme } from '../../../src/theme/useTheme'
-import { entryToResult, foodResultKey, isNotFound, savedToResult, scaleServing, storedServingSize, scaledFigures, useFavorites, useFoodAmount } from '@lyftr/shared'
+import { entryAsLogged, entryToResult, foodResultKey, isNotFound, savedToResult, scaleServing, storedServingSize, scaledFigures, useFavorites, useFoodAmount } from '@lyftr/shared'
 import { useSessionPillInset } from '../../../src/components/workouts/SessionPill'
 
 type Phase = 'search' | 'detail' | 'scan'
@@ -91,6 +91,9 @@ export default function LogFood() {
   const [pendingGone, setPendingGone] = useState(false)
   const [editError, setEditError] = useState<UiMessage | null>(null)
 
+  // The entry the form was opened on, saved again exactly as it was while its amount is unchanged.
+  const openedRef = useRef<FoodLog | null>(null)
+
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   // Edit mode: load the entry, reduce to per-serving, jump to detail.
@@ -98,6 +101,7 @@ export default function LogFood() {
     if (!editId) return
     client.foodAPI.get(editId).then((entry) => {
       const result = entryToResult(entry)
+      openedRef.current = entry
       setSelected(result)
       openOnEntry(result, entry.servings)
       setMeal(entry.meal)
@@ -111,7 +115,9 @@ export default function LogFood() {
     if (!pendingId) return
     const held = useLogOutbox.getState().entries.find((e) => e.client_id === pendingId)
     if (!held || held.kind !== 'food.log') { setPendingGone(true); return }
-    const result = entryToResult(pendingAsFoodLog(held))
+    const entry = pendingAsFoodLog(held)
+    const result = entryToResult(entry)
+    openedRef.current = entry
     setSelected(result)
     openOnEntry(result, Number(held.payload.servings) || 1)
     setMeal(held.payload.meal as Meal)
@@ -228,7 +234,7 @@ export default function LogFood() {
   }
 
   const save = useAsyncAction(async (item: FoodSearchResult) => {
-        const food = scaleServing(item, servings)
+        const food = amount.unchanged && openedRef.current ? entryAsLogged(openedRef.current) : scaleServing(item, servings)
         let logged: string = editId ? 'Updated' : meal
         if (editId) {
           await client.foodAPI.update(editId, { ...food, meal, logged_at: dayToInstant(date) })
@@ -261,7 +267,7 @@ export default function LogFood() {
   const pro = figures?.protein ?? 0
   const carb = figures?.carbs ?? 0
   const fat_ = figures?.fat ?? 0
-  const quickAddCals = /^\d+(\.\d+)?$/.test(query.trim()) ? Number(query.trim()) : null
+  const quickAddCals = /^\d+([.,]\d+)?$/.test(query.trim()) ? Number(query.trim().replace(',', '.')) : null
 
   return (
     // A form, not a dashboard: on web it keeps a readable column however wide the window.
@@ -517,9 +523,9 @@ export default function LogFood() {
                     {pro + carb + fat_ > 0 ? (
                       <View className="w-24 flex-col items-end gap-1">
                         {([
-                          { key: 'protein', value: pro, color: MACRO_COLORS.protein },
-                          { key: 'carbs', value: carb, color: MACRO_COLORS.carbs },
-                          { key: 'fat', value: fat_, color: MACRO_COLORS.fat },
+                          { key: 'protein', value: pro, color: MACRO_COLORS[mode].protein },
+                          { key: 'carbs', value: carb, color: MACRO_COLORS[mode].carbs },
+                          { key: 'fat', value: fat_, color: MACRO_COLORS[mode].fat },
                         ] as const).map((m) => {
                           const total = pro + carb + fat_
                           const pct = total > 0 ? Math.round((m.value / total) * 100) : 0
@@ -541,9 +547,9 @@ export default function LogFood() {
                   {/* Macro grid */}
                   <View className="flex-row gap-2">
                     {([
-                      { key: 'protein', value: figures ? `${pro}g` : '—', color: MACRO_INK[mode].protein, bg: 'rgba(16,185,129,0.10)', border: 'rgba(16,185,129,0.20)' },
-                      { key: 'carbs', value: figures ? `${carb}g` : '—', color: MACRO_INK[mode].carbs, bg: 'rgba(245,158,11,0.10)', border: 'rgba(245,158,11,0.20)' },
-                      { key: 'fat', value: figures ? `${fat_}g` : '—', color: MACRO_INK[mode].fat, bg: 'rgba(139,92,246,0.10)', border: 'rgba(139,92,246,0.20)' },
+                      { key: 'protein', value: figures ? `${pro}g` : '—', color: MACRO_INK[mode].protein, bg: 'rgba(128,128,128,0.10)', border: 'rgba(128,128,128,0.20)' },
+                      { key: 'carbs', value: figures ? `${carb}g` : '—', color: MACRO_INK[mode].carbs, bg: 'rgba(128,128,128,0.10)', border: 'rgba(128,128,128,0.20)' },
+                      { key: 'fat', value: figures ? `${fat_}g` : '—', color: MACRO_INK[mode].fat, bg: 'rgba(128,128,128,0.10)', border: 'rgba(128,128,128,0.20)' },
                       { key: 'fiber', value: figures ? `${figures.fiber}g` : '—', color: colors.txSecondary, bg: colors.muted, border: colors.border },
                     ] as const).map((m) => (
                       <View key={m.key} className="flex-1 items-center rounded-xl border p-2.5" style={{ backgroundColor: m.bg, borderColor: m.border }}>

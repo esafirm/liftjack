@@ -6,7 +6,7 @@ import { SecondaryButton } from '../authui'
 // Public hosted demo (Fly). Native has no server to sign in to here, so it opens this.
 export const DEMO_URL = 'https://lyftr-demo.fly.dev'
 
-export const DEMO_EMAIL = 'demo@lyftr.local'
+export const DEMO_EMAIL = 'demo@liftjack.local'
 export const DEMO_PASSWORD = 'password123'
 
 type Props = {

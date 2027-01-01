@@ -23,12 +23,12 @@ module.exports = {
       // classes exist for the Typography primitives in src/components/ui/Typography.tsx;
       // screens should use those primitives rather than these classes directly.
       fontFamily: {
-        display: 'Outfit_700Bold',
-        'display-heavy': 'Outfit_800ExtraBold',
-        sans: 'PlusJakartaSans_500Medium',
-        'sans-semibold': 'PlusJakartaSans_600SemiBold',
-        'sans-bold': 'PlusJakartaSans_700Bold',
-        'sans-heavy': 'PlusJakartaSans_800ExtraBold',
+        display: 'Archivo_600SemiBold',
+        'display-heavy': 'Archivo_600SemiBold',
+        sans: 'Archivo_400Regular',
+        'sans-semibold': 'Archivo_600SemiBold',
+        'sans-bold': 'Archivo_600SemiBold',
+        'sans-heavy': 'Archivo_600SemiBold',
       },
       colors: {
         // Surfaces + text resolve from CSS vars (global.css) → theme-aware.
@@ -46,24 +46,21 @@ module.exports = {
           inverse: 'rgb(var(--tx-inverse) / <alpha-value>)',
         },
         focus: 'rgb(var(--focus-ring) / <alpha-value>)',
-        // Brand — electric cyan (from web tailwind.config)
+        // Black and white: 300 to 700 are the ink that flips with the theme, used for tints
+        // (brand-500/15), edges and accents.
         brand: {
-          50: '#e0f9ff',
-          100: '#b0f1fe',
-          200: '#7ae7fd',
-          300: '#38d8fb',
-          400: '#0ecef7',
-          500: '#00b8d9',
-          600: '#0099b8',
-          700: '#007a96',
-          800: '#005c72',
-          900: '#003d4d',
-          DEFAULT: '#00b8d9',
+          50: '#fafafa', 100: '#f0f0f0', 200: '#dedede',
+          ...Object.fromEntries([300, 400, 500, 600, 700, 'DEFAULT'].map((k) => [k, 'rgb(var(--primary) / <alpha-value>)'])),
+          800: '#2e2e2e', 900: '#1a1a1a',
         },
-        // Solid fills under a white label (brand-700/800/900): white on it is 5.0:1. Tints and accents stay brand-500.
-        // Selected-state borders, dots and marks that carry no label: 3:1+ on every surface in both themes.
+        // Selected-state borders, dots and marks that carry no label.
         accent: 'rgb(var(--focus-ring) / <alpha-value>)',
-        primary: { DEFAULT: '#007a96', hover: '#005c72', pressed: '#003d4d' },
+        // Solid fills. Their label is text-tx-inverse.
+        primary: {
+          DEFAULT: 'rgb(var(--primary) / <alpha-value>)',
+          hover: 'rgb(var(--primary-hover) / <alpha-value>)',
+          pressed: 'rgb(var(--primary-pressed) / <alpha-value>)',
+        },
         violet: { 400: '#a78bfa', 500: '#8b5cf6', 600: '#7c3aed', DEFAULT: '#8b5cf6' },
         success: { 400: '#4ade80', 500: '#22c55e', DEFAULT: '#22c55e' },
         warning: { 400: '#facc15', 500: '#eab308', DEFAULT: '#eab308' },

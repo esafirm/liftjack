@@ -349,7 +349,7 @@ describe('HistorySection', () => {
     })
 
     it('names a week with its workout count and has no Open', async () => {
-      const week = { point: { ...p, count: 3, bucket_day: '2026-10-19' }, value: 146 }
+      const week = { point: { ...p, count: 3, bucket_day: `${new Date().getFullYear()}-10-19` }, value: 146 }
       await render(<PickedBar point={week} metric={metric} unit="lbs" bodyweight={false} bucket="week" />)
       expect(screen.getByText('Week of Oct 19 · 146 lb')).toBeTruthy()
       expect(screen.getByText('3 workouts')).toBeTruthy()

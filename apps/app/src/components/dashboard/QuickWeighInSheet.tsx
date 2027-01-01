@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from 'react'
 import { Pressable, View } from 'react-native'
 import * as Haptics from 'expo-haptics'
 import { Scale, X } from '../ui/icons'
-import { useAsyncAction, displayToLbs, maxWeight, todayStr, weightError, weightShort, type WeightLog, entryDay, BODYWEIGHT_STEP, clampStep, useTranslation } from '@lyftr/shared'
+import { useAsyncAction, displayToLbs, maxWeight, todayStr, weightError, weightShort, type WeightLog, entryDay, weighInConflict, withinCap, displayWeight, formatDay, formatNumber, BODYWEIGHT_STEP, clampStep, useTranslation } from '@lyftr/shared'
 import {
   Alert, AppText, Button, DateInput, Field, NumberField, KeyboardDoneAccessory, KEYBOARD_DONE_ID,
   RequiredLegend, Sheet, StepperTile,
@@ -41,8 +41,8 @@ export function QuickWeighInSheet({ open, lastValue, lastLog, onClose, onSuccess
   // The rejected weight, not the sentence about it: the text is made at render from the current
   // unit and language, so a banner already on screen follows a switch of either.
   const [rejected, setRejected] = useState<number | null>(null)
-  const [showDuplicateWarning, setShowDuplicateWarning] = useState(false)
-  const [dupDismissed, setDupDismissed] = useState(false)
+  // The weigh-in (lbs) the picked day already has, while the sheet asks whether to replace it.
+  const [taken, setTaken] = useState<{ day: string; weight: number } | null>(null)
 
   // Reset every time the sheet opens (mirrors web's isOpen effect).
   useEffect(() => {
@@ -52,13 +52,17 @@ export function QuickWeighInSheet({ open, lastValue, lastLog, onClose, onSuccess
     setNotes('')
     setShowExtras(false)
     setRejected(null)
-    setShowDuplicateWarning(false)
-    setDupDismissed(false)
+    setTaken(null)
   }, [open, lastValue])
 
-  const save = useAsyncAction(async (w: number) => {
+  const save = useAsyncAction(async (w: number, overwrite: boolean) => {
     // Through the outbox: no answer in 4 s keeps it on the phone, uploads it later.
-    const saved = await saveWeightLog({ weight: displayToLbs(w, unit), notes, day: date })
+    const saved = await saveWeightLog({ weight: displayToLbs(w, unit), notes, day: date, overwrite }).catch((err) => {
+      const held = weighInConflict(err)
+      if (!held) throw err
+      setTaken({ day: date, weight: held.weight })
+    })
+    if (!saved) return
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {})
     if (saved.status === 'saved') onSuccess(saved.sent.result)
     else onQueued()
@@ -67,7 +71,7 @@ export function QuickWeighInSheet({ open, lastValue, lastLog, onClose, onSuccess
 
   const error = rejected === null ? '' : weightError(rejected, unit) ?? ''
 
-  const submit = async (forceDismissed = false) => {
+  const submit = (overwrite = false) => {
     if (save.busy) return
     const w = parseFloat(value)
     const wErr = weightError(w, unit)
@@ -75,13 +79,14 @@ export function QuickWeighInSheet({ open, lastValue, lastLog, onClose, onSuccess
       setRejected(w)
       return
     }
-    if (!(forceDismissed || dupDismissed) && lastLog && entryDay(lastLog) === date) {
-      setShowDuplicateWarning(true)
+    setRejected(null)
+    save.reset()
+    if (!overwrite && lastLog && entryDay(lastLog) === date) {
+      setTaken({ day: date, weight: lastLog.weight })
       return
     }
-    setRejected(null)
-    setShowDuplicateWarning(false)
-    void save.run(w)
+    setTaken(null)
+    void save.run(w, overwrite)
   }
 
   return (
@@ -106,19 +111,19 @@ export function QuickWeighInSheet({ open, lastValue, lastLog, onClose, onSuccess
             <Alert variant="error" size="compact">{error || save.error}</Alert>
           ) : null}
 
-          {showDuplicateWarning && lastLog ? (
+          {taken?.day === date ? (
             <Alert
               variant="warning"
               actions={[
-                { label: t('common.cancel'), onPress: () => setShowDuplicateWarning(false) },
+                { label: t('common.cancel'), onPress: () => setTaken(null) },
                 {
-                  label: t('weight.logAnyway'),
+                  label: t('weight.replace'),
                   primary: true,
-                  onPress: () => { setDupDismissed(true); setShowDuplicateWarning(false); submit(true) },
+                  onPress: () => submit(true),
                 },
               ]}
             >
-              {t('home.quickWeighIn.duplicateToday', { weight: lastValue, unit: wUnit })}
+              {t('weight.duplicateWarning', { date: formatDay(taken.day, 'monthDay'), weight: formatNumber(displayWeight(taken.weight, unit)), unit: wUnit })}
             </Alert>
           ) : null}
 
@@ -133,7 +138,7 @@ export function QuickWeighInSheet({ open, lastValue, lastLog, onClose, onSuccess
             <NumberField
               inputMode="decimal"
               value={value}
-              onChange={setValue}
+              onChange={(v) => withinCap(v, maxWeight(unit), value) && setValue(v)}
               required
               placeholder="0"
               accessibilityLabel={t('home.quickWeighIn.weight')}

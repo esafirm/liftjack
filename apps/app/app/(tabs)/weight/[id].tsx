@@ -3,7 +3,7 @@ import { Platform, ScrollView, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
 import * as Haptics from 'expo-haptics'
 import { Pencil, Scale, Trash2 } from '../../../src/components/ui/icons'
-import { useAsyncAction, uiMessage, isNotFound, dayToInstant, displayWeight, maxWeight, resolveWeightLbs, weightError, weightShort, type WeightLog, entryDay, BODYWEIGHT_STEP, clampStep, formatDay, useTranslation, type UiMessage } from '@lyftr/shared'
+import { useAsyncAction, uiMessage, isNotFound, dayToInstant, displayWeight, maxWeight, resolveWeightLbs, weightError, weightShort, withinCap, type WeightLog, entryDay, BODYWEIGHT_STEP, clampStep, formatDay, useTranslation, type UiMessage } from '@lyftr/shared'
 import { Alert,
   AppText, Button, Card, ConfirmSheet, DateInput, ErrorState, Field, IconButton, Label, Loading, NumberField, PageHeader, RequiredLegend,
   KeyboardDoneAccessory, KEYBOARD_DONE_ID, Screen, scrollBleed, StepperTile, deleteConfirmProps,
@@ -194,7 +194,7 @@ export default function WeightDetail() {
                     inputMode="decimal"
                     value={editWeight}
                     required
-                    onChange={setEditWeight}
+                    onChange={(v) => withinCap(v, maxWeight(unit), editWeight) && setEditWeight(v)}
                     placeholder="0"
                     accessibilityLabel={t('weight.log.weightField')}
                     inputAccessoryViewID={KEYBOARD_DONE_ID}

@@ -24,6 +24,9 @@ import {
 } from '@lyftr/shared'
 import { interactive, PRESS, TOUCH_MIN, touchTarget } from '../ui/interaction'
 import { ActionSheet, AppText, Button, CollapsibleChips, ErrorState, IconButton, Menu, Screen, scrollBleed, Toast, editAction, linkProps, type SheetAction } from '../ui'
+import { clipOf } from '../../lib/clips'
+import { ClipCredit } from './ClipCredit'
+import { ExerciseClip } from './ExerciseClip'
 import { MuscleDiagram } from './MuscleDiagram'
 import { HistorySection } from './history/HistorySection'
 import { client, useServerInfo, useSettingsStore, useWorkoutSession } from '../../lib/lyftr'
@@ -144,7 +147,7 @@ export function ExerciseDetailScreen({ backFallback }: { backFallback: Href }) {
     const fromSession = session?.exercises.find((e) => e.exercise_id === id)?.exercise
     // A custom exercise can be renamed or archived from this page while it sits in the session,
     // so the session's copy of one is only the fallback when the server cannot be reached.
-    const exercisePromise = fromSession && !fromSession.is_custom
+    const exercisePromise = fromSession && !fromSession.is_custom && exerciseSteps(fromSession).length > 0
       ? Promise.resolve(fromSession)
       : client.exerciseAPI.get(id).catch((err) => { if (fromSession) return fromSession; throw err })
 
@@ -304,7 +307,7 @@ export function ExerciseDetailScreen({ backFallback }: { backFallback: Href }) {
       style={{ minHeight: TOUCH_MIN }}
       className={`flex-row items-center justify-between gap-3 rounded-2xl border border-surface-border bg-surface-raised px-4 ${PRESS.card} ${interactive('hover:bg-surface-muted')}`}
     >
-      <AppText variant="label" color="muted" className="uppercase">{t('exercises.tracking.label')}</AppText>
+      <AppText variant="label" color="muted">{t('exercises.tracking.label')}</AppText>
       <View className="flex-1 flex-row items-center justify-end gap-1.5">
         <AppText variant="bodySemibold" numberOfLines={1} className="shrink">{trackingLabel}</AppText>
         <ChevronRight size={16} color={colors.txMuted} />
@@ -322,7 +325,7 @@ export function ExerciseDetailScreen({ backFallback }: { backFallback: Href }) {
           onClose={() => setMenuOpen(false)}
           header={
             <View className="flex-row items-center gap-3">
-              <ExerciseImage url={exercise.image_url} photo={{ exerciseId: exercise.id, photoId: exercise.photo_id }} size="hero" />
+              <ExerciseImage url={exercise.image_url} muscles={exercise} photo={{ exerciseId: exercise.id, photoId: exercise.photo_id }} size="hero" />
               <View className="flex-1">
                 <AppText variant="subheading" numberOfLines={1}>{exercise.name}</AppText>
                 <AppText variant="caption" color="muted" numberOfLines={1} className="mt-0.5">{t('exercises.custom.badgeLabel')}</AppText>
@@ -399,15 +402,23 @@ export function ExerciseDetailScreen({ backFallback }: { backFallback: Href }) {
       ) : null}
     </View>
   )
+  // The movement itself, where there is a clip of it and no picture of one's own.
+  const hasClip = Platform.OS === 'web' && !hasImage && !!clipOf(exercise.slug)
+  const clip = hasClip ? (
+    <View>
+      <ExerciseClip exercise={exercise} height={wide ? 400 : 300} />
+      <ClipCredit slug={exercise.slug} className={wide ? 'mt-2' : 'mx-5 mt-2'} />
+    </View>
+  ) : null
   const musclesCard = (
     <View className="rounded-2xl border border-surface-border bg-surface-raised p-4">
-      <AppText variant="label" color="muted" className="mb-3 uppercase">{t('exercises.detail.musclesWorked')}</AppText>
+      <AppText variant="label" color="muted" className="mb-3">{t('exercises.detail.musclesWorked')}</AppText>
       <MuscleDiagram exercise={exercise} />
     </View>
   )
   const secondaryBlock = exercise.secondary_muscles?.length > 0 ? (
     <View>
-      <AppText variant="label" color="muted" className="mb-2 uppercase">{t('exercises.detail.alsoWorks')}</AppText>
+      <AppText variant="label" color="muted" className="mb-2">{t('exercises.detail.alsoWorks')}</AppText>
       <View className="flex-row flex-wrap items-center gap-1.5">
         <CollapsibleChips compact items={exercise.secondary_muscles} renderChip={(m) => <MuscleBadge key={m} muscle={m} wide />} />
       </View>
@@ -449,6 +460,7 @@ export function ExerciseDetailScreen({ backFallback }: { backFallback: Href }) {
                     className="h-72 w-full rounded-2xl bg-surface-muted"
                   />
                 ) : null}
+                {clip}
                 {musclesCard}
                 {secondaryBlock}
               </View>
@@ -489,9 +501,16 @@ export function ExerciseDetailScreen({ backFallback }: { backFallback: Href }) {
           </View>
         ) : null}
 
+        {clip ? (
+          <View>
+            {clip}
+            <PhotoBackButton label={t('common.back')} onPress={goBack} />
+          </View>
+        ) : null}
+
         <View className="gap-5 px-5 py-4">
           {/* Back row only when there's no hero image to host the button. */}
-          {!hasImage ? (
+          {!hasImage && !clip ? (
             <View className="flex-row items-center justify-between">
               {backButton}
               {showActions ? <View style={{ marginRight: -8 }}>{actionsButton()}</View> : null}

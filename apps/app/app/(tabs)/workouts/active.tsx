@@ -2,11 +2,12 @@ import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } fr
 import { AccessibilityInfo, Keyboard, Platform, Pressable, ScrollView, Text, View, type ScrollViewInstance } from 'react-native'
 import { router } from 'expo-router'
 import { CheckCircle2, Dumbbell, Flag, Plus, Timer, Trash2, X } from '../../../src/components/ui/icons'
-import { currentRound, exerciseDone, sessionProgress, groupColorIndex, groupOf, isLinkedToNext, nextSupersetTarget, restLabel, roundRest, totalRounds, useAsyncAction, weightShort, type Exercise, formatElapsed, occurrenceKeys, remapIndex, useElapsedSeconds, useTranslation } from '@lyftr/shared'
+import { currentRound, exerciseDone, sessionProgress, groupColorIndex, groupOf, isLinkedToNext, nextSupersetTarget, restLabel, roundRest, totalRounds, useAsyncAction, weightShort, type Exercise, formatElapsed, occurrenceKeys, remapIndex, useElapsedSeconds, useTranslation, type HistorySet } from '@lyftr/shared'
 import { AppText, ConfirmSheet, KeyboardDoneAccessory, Screen, scrollBleed } from '../../../src/components/ui'
 import { WEB_BUTTON, currentStep, interactive, touchTarget } from '../../../src/components/ui/interaction'
 import { KeyboardAvoid, useKeyboardUp } from '../../../src/components/ui/KeyboardAvoid'
 import { sessionFinishLine } from '../../../src/components/workouts/finishSummaryLine'
+import { FirstWorkoutHint } from '../../../src/components/workouts/FirstWorkoutHint'
 import { RestTimerBanner } from '../../../src/components/workouts/RestTimerBanner'
 import { applyRestOnToggle } from '../../../src/lib/restOnSetToggle'
 import { ActiveExerciseCard, SupersetStatusToast } from '../../../src/components/workouts/ActiveExerciseCard'
@@ -14,6 +15,7 @@ import { ExercisePicker } from '../../../src/components/workouts/ExercisePicker'
 import { AddSupersetPill, SupersetBlock, SupersetConnector, SupersetRestFooter, SupersetSheet } from '../../../src/components/workouts/superset'
 import { GymModeWorkout } from '../../../src/components/workouts/GymModeWorkout'
 import { ReorderButton, ReorderExercisesSheet } from '../../../src/components/workouts/ReorderExercisesSheet'
+import { useLastTime } from '../../../src/hooks/useLastTime'
 import { useStableCallback } from '../../../src/hooks/useStableCallback'
 import { useSettingsStore, useWorkoutSession } from '../../../src/lib/lyftr'
 import { muscleLabel } from '../../../src/utils/exerciseUtils'
@@ -172,6 +174,13 @@ export default function ActiveWorkout() {
     }
   })
 
+  const lastTime = useLastTime()
+  const handleRepeatSet = useStableCallback((exIdx: number, setIdx: number, last: HistorySet) => {
+    updateSet(exIdx, setIdx, 'actual_reps', last.reps)
+    updateSet(exIdx, setIdx, 'actual_weight', last.weight)
+    handleCompleteSet(exIdx, setIdx)
+  })
+
   const openPairSheet = useStableCallback((i: number) => setSheet({ index: i }))
 
   const removeFromSuperset = useStableCallback((i: number) => {
@@ -219,7 +228,7 @@ export default function ActiveWorkout() {
           <AppText variant="bodySemibold">{t('workouts.active.noWorkout.title')}</AppText>
           <AppText variant="caption" color="muted">{t('workouts.active.noWorkout.hintTab')}</AppText>
           <Pressable onPress={goHome} accessibilityRole={WEB_BUTTON} className={`mt-2 rounded-xl bg-primary px-4 py-2.5 active:scale-95 ${interactive('hover:bg-primary-hover')}`}>
-            <AppText variant="bodySemibold" color="white">{t('workouts.active.noWorkout.goWorkouts')}</AppText>
+            <AppText variant="bodySemibold" color="inverse">{t('workouts.active.noWorkout.goWorkouts')}</AppText>
           </Pressable>
         </View>
       </Screen>
@@ -253,8 +262,8 @@ export default function ActiveWorkout() {
             accessibilityRole={WEB_BUTTON}
             className={`min-h-11 flex-shrink-0 flex-row items-center gap-2 rounded-xl px-4 py-2.5 active:scale-95 ${allComplete ? 'bg-primary' : 'border border-brand-500/30 bg-brand-500/10'} ${interactive(allComplete ? 'hover:bg-primary-hover' : 'hover:bg-brand-500/20')}`}
           >
-            <Flag size={16} color={allComplete ? '#ffffff' : accent} />
-            <Text className={`font-sans-bold text-sm ${allComplete ? 'text-white' : ''}`} style={allComplete ? undefined : { color: accent }}>{t('workouts.active.finish')}</Text>
+            <Flag size={16} color={allComplete ? colors.txInverse : accent} />
+            <Text className={`font-sans-bold text-sm ${allComplete ? 'text-tx-inverse' : ''}`} style={allComplete ? undefined : { color: accent }}>{t('workouts.active.finish')}</Text>
           </Pressable>
         </View>
         {/* progress bar */}
@@ -283,7 +292,7 @@ export default function ActiveWorkout() {
                     <CheckCircle2 size={12} color={accent} />
                   ) : (
                     <View className={`h-3.5 w-3.5 items-center justify-center rounded-full ${active ? 'bg-primary' : 'bg-surface-border'}`}>
-                      <Text className="text-[9px] font-sans-bold" style={{ color: active ? '#fff' : colors.txMuted }}>{i + 1}</Text>
+                      <Text className="text-[9px] font-sans-bold" style={{ color: active ? colors.txInverse : colors.txMuted }}>{i + 1}</Text>
                     </View>
                   )}
                   <AppText variant="caption" color={done || active ? 'brand' : 'muted'} numberOfLines={1} className="max-w-[88px]">{ex.exercise.name}</AppText>
@@ -294,6 +303,7 @@ export default function ActiveWorkout() {
           </ScrollView>
         ) : null}
       </View>
+      <FirstWorkoutHint onSets={session.exercises.length > 0} />
 
       <KeyboardAvoid androidOnly>
       <ScrollView
@@ -338,6 +348,8 @@ export default function ActiveWorkout() {
                 onSetRpe={setRpe}
                 onUpdateSet={updateSet}
                 onCompleteSet={handleCompleteSet}
+                lastTime={lastTime[rows[exIdx].exercise_id]}
+                onRepeatSet={handleRepeatSet}
                 onJumpToExercise={jumpToExercise}
                 onRequestFinish={requestFinish}
                 supersetLetter={g?.letter}
@@ -487,7 +499,7 @@ export default function ActiveWorkout() {
             currentName={cur?.exercise.name ?? ''}
             currentIndex={sheet.index}
             candidates={rows
-              .map((r, index) => ({ index, name: r.exercise.name, muscle: muscleLabel(r.exercise.muscle_group), imageUrl: r.exercise.image_url, photo: { exerciseId: r.exercise_id, photoId: r.exercise.photo_id } }))
+              .map((r, index) => ({ index, name: r.exercise.name, muscle: muscleLabel(r.exercise.muscle_group), imageUrl: r.exercise.image_url, muscles: r.exercise, photo: { exerciseId: r.exercise_id, photoId: r.exercise.photo_id } }))
               .filter((c) => c.index !== sheet.index && !(group && c.index >= group.start && c.index <= group.end))}
             preselect={sheet.preselect}
             restLabel={settings.rest_enabled !== false && partnerRest > 0 ? restLabel(partnerRest) : undefined}

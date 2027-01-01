@@ -337,7 +337,10 @@ export function createWorkoutSession(storage: StorageAdapter, deps: WorkoutSessi
         ...(owner && { owner }),
       }
       saveLocal(session)
-      set({ session })
+      // Straight to the first set; an empty workout opens on its list, to add exercises.
+      const gymPhase: GymPhase = exercises.length > 0 ? 'exercise' : 'overview'
+      saveGymUi({ phase: gymPhase, exIdx: 0, setIdx: 0 })
+      set({ session, gymPhase, gymExIdx: 0, gymSetIdx: 0 })
     },
 
     // Put a previously-captured session back verbatim (preserves started_at + logged

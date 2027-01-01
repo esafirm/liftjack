@@ -5,7 +5,7 @@ import { titleKeyForSegments, useDocumentTitle } from './useDocumentTitle'
 
 describe('titleKeyForSegments', () => {
   it('maps a section and its sub-screens to one title', () => {
-    expect(titleKeyForSegments(['(tabs)'])).toBe('nav.home')
+    expect(titleKeyForSegments(['(tabs)'])).toBe('nav.today')
     expect(titleKeyForSegments(['(tabs)', 'workouts'])).toBe('nav.workouts')
     expect(titleKeyForSegments(['(tabs)', 'workouts', '[id]'])).toBe('nav.workouts')
     expect(titleKeyForSegments(['(auth)', 'login'])).toBe('auth.login.submit')
@@ -30,10 +30,10 @@ describe('useDocumentTitle', () => {
     Platform.OS = 'web'
     await act(async () => { await i18n.changeLanguage('en') })
     await renderHook(() => useDocumentTitle(['(tabs)', 'workouts']))
-    expect((g.document as { title: string }).title).toBe('Workouts · Lyftr')
+    expect((g.document as { title: string }).title).toBe('Workouts · Liftjack')
     await act(async () => { await i18n.changeLanguage('es') })
     await renderHook(() => useDocumentTitle(['(tabs)', 'workouts']))
-    expect((g.document as { title: string }).title).toBe('Entrenos · Lyftr')
+    expect((g.document as { title: string }).title).toBe('Entrenos · Liftjack')
     await act(async () => { await i18n.changeLanguage('en') })
   })
 
@@ -41,7 +41,7 @@ describe('useDocumentTitle', () => {
     Platform.OS = 'web'
     await act(async () => { await i18n.changeLanguage('en') })
     await renderHook(() => useDocumentTitle([]))
-    expect((g.document as { title: string }).title).toBe('Lyftr — Workout & Nutrition Tracker')
+    expect((g.document as { title: string }).title).toBe('Liftjack — Workout & Nutrition Tracker')
   })
 
   it('on native, leaves the document alone', async () => {

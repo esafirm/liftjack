@@ -66,7 +66,7 @@ const NON_COPY_WORDS = [
   // unit symbols, alone or after a number, and brands (CLAUDE.md, "Numbers & Locale");
   // the wordmark is lowercase
   '[0-9.,\\s]*(kg|lbs?|g|kcal)',
-  '(©\\s*)?(Lyftr|lyftr|SQLite|Open Food Facts)',
+  '(©\\s*)?(Liftjack|lyftr|SQLite|Open Food Facts)',
   'https?://\\S+',
   // a catalog key held as data and translated at render: 'auth.hero.features.food'
   '[a-z][a-zA-Z]*(\\.[a-zA-Z0-9_]+){2,}',

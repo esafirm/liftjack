@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next'
-import { useId, useRef, useState } from 'react'
+import { useId, useRef, useState, type ReactNode } from 'react'
 import { Platform, Pressable, TextInput, View } from 'react-native'
 import { formatRpe, useTranslation } from '@lyftr/shared'
 import { AppText, Sheet, SheetButton, Toggle } from '../ui'
@@ -21,12 +21,14 @@ interface SheetProps {
   onRpeChange: (rpe: number | undefined) => void
   /** Without it there is no Remove row. It runs once the sheet has fully gone. */
   onRemove?: () => void
+  /** The set's own numbers, above its options. */
+  children?: ReactNode
 }
 
 // The per-set menu: warm-up on/off, RPE, and Remove. Changes apply as they are made; Done only
 // closes. One Sheet so a phone gets a bottom sheet and a wide web screen a dialog.
 export function SetOptionsSheet({
-  open, onClose, setLabel, exerciseName, isWarmup, rpe, onWarmupChange, onRpeChange, onRemove,
+  open, onClose, setLabel, exerciseName, isWarmup, rpe, onWarmupChange, onRpeChange, onRemove, children,
 }: SheetProps) {
   const { t } = useTranslation()
   const headingId = useId()
@@ -41,9 +43,11 @@ export function SetOptionsSheet({
     <Sheet open={open} onClose={onClose} onClosed={closed} haptic="selection" labelledBy={headingId} width="sm">
       <View className="gap-4 px-6">
         <View nativeID={headingId} className="items-center">
-          <AppText variant="label" color="muted" className="uppercase" numberOfLines={1} style={{ letterSpacing: 1.5 }}>{exerciseName}</AppText>
+          <AppText variant="label" color="muted" numberOfLines={1}>{exerciseName}</AppText>
           <AppText variant="heading" className="mt-0.5 text-center">{setLabel}</AppText>
         </View>
+
+        {children}
 
         <View className="min-h-11 flex-row items-center gap-3">
           {/* The label is a convenience tap target; the switch beside it is the one control assistive tech and the keyboard reach. */}
@@ -85,7 +89,7 @@ export function SetOptionsSheet({
             <SheetButton
               label={t('workouts.form.removeSet')}
               icon={Trash2}
-              variant="destructive"
+              variant="destructiveQuiet"
               onPress={() => { pendingRemove.current = true; onClose() }}
             />
           ) : null}

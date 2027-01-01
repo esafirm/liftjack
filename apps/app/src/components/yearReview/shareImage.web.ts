@@ -55,7 +55,7 @@ export async function prepareCardImage(target: unknown, info: ShareImageInfo): P
     ctx.drawImage(img, 0, 0, SHARE_WIDTH, SHARE_HEIGHT)
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
     if (!blob) throw new Error('png encoding failed')
-    return { blob, fileName: `lyftr-${info.year}-${info.kind}.png` }
+    return { blob, fileName: `liftjack-${info.year}-${info.kind}.png` }
   } finally {
     URL.revokeObjectURL(url)
   }

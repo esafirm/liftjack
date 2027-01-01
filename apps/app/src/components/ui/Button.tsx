@@ -43,7 +43,7 @@ const SM_LOOK: Record<ButtonVariant, { bg: string; hover: string }> = {
 }
 
 const VARIANT: Record<ButtonVariant, { bg: string; hover: string; text: string; tone?: SemanticTone }> = {
-  primary: { bg: 'bg-primary active:bg-primary-pressed', hover: 'hover:bg-primary-hover', text: 'text-white' },
+  primary: { bg: 'bg-primary active:bg-primary-pressed', hover: 'hover:bg-primary-hover', text: 'text-tx-inverse' },
   secondary: { bg: 'bg-surface-muted border border-surface-border', hover: 'hover:bg-surface-border', text: 'text-tx-primary' },
   ghost: { bg: '', hover: 'hover:bg-surface-muted', text: 'text-tx-muted' },
   // Label colour comes from the theme: text-error-400 on this tint measures 2.4:1 on a
@@ -72,7 +72,7 @@ export function Button({
   const isDisabled = disabled || loading
   const small = size === 'sm'
   const hit = touchTarget(44, 36, { disabled: isDisabled })
-  const labelColor = toneColor ?? (variant === 'primary' ? '#ffffff' : variant === 'ghost' ? colors.txMuted : colors.txPrimary)
+  const labelColor = toneColor ?? (variant === 'primary' ? colors.txInverse : variant === 'ghost' ? colors.txMuted : colors.txPrimary)
   const labelCls = `shrink text-center font-sans-bold ${small ? 'text-[13px]' : 'text-sm'} ${v.text}`
   const explains = disabled && !loading && !!onDisabledPress
   const ref = useRef<ComponentRef<typeof Pressable>>(null)
@@ -98,7 +98,7 @@ export function Button({
     // White only sits on the brand-filled primary; other variants keep the surface
     // background, where a white spinner would vanish on the light theme.
     <>
-      <ActivityIndicator color={variant === 'primary' ? '#fff' : accent} />
+      <ActivityIndicator color={variant === 'primary' ? colors.txInverse : accent} />
       {loadingTitle ? <Text numberOfLines={numberOfLines} className={labelCls} style={toneColor ? { color: toneColor } : undefined}>{loadingTitle}</Text> : null}
     </>
   ) : (

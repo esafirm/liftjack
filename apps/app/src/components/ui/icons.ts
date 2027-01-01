@@ -24,6 +24,7 @@ export { default as CalendarDays } from 'lucide-react-native/dist/esm/icons/cale
 export { default as Camera } from 'lucide-react-native/dist/esm/icons/camera'
 export { default as Check } from 'lucide-react-native/dist/esm/icons/check'
 export { default as CheckCircle2 } from 'lucide-react-native/dist/esm/icons/circle-check'
+export { default as Copy } from 'lucide-react-native/dist/esm/icons/copy'
 export { default as ChevronDown } from 'lucide-react-native/dist/esm/icons/chevron-down'
 export { default as ChevronLeft } from 'lucide-react-native/dist/esm/icons/chevron-left'
 export { default as ChevronRight } from 'lucide-react-native/dist/esm/icons/chevron-right'

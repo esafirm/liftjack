@@ -4,30 +4,23 @@ import type { BottomTabBarProps } from 'expo-router/js-tabs'
 import { useTranslation } from '@lyftr/shared'
 import { BarbellMark } from '../Logo'
 import { AppText, Icon, interactive, isPlainClick, type Click } from '../ui'
-import { Apple, BookOpen, Dumbbell, House, Scale, type LucideIcon } from '../ui/icons'
+import { Apple, BookOpen, Dumbbell, House, Scale, TrendingUp, type LucideIcon } from '../ui/icons'
 import { useTheme } from '../../theme/useTheme'
+import { useSections } from '../../lib/sections'
+import { navLinkProps, pressTab } from './pressTab'
 import { SkipLink } from './SkipLink'
 import { UserMenu } from './UserMenu'
 
 export const SIDEBAR_WIDTH = 240
 
 // Tab route name -> its URL and label. Settings is a tab route too, reached from the user menu.
-const NAV: Record<string, { href: string; label: 'nav.home' | 'nav.workouts' | 'nav.programs' | 'nav.nutrition' | 'nav.weight'; icon: LucideIcon }> = {
-  index: { href: '/', label: 'nav.home', icon: House },
+const NAV: Record<string, { href: string; label: 'nav.today' | 'nav.progress' | 'nav.workouts' | 'nav.programs' | 'nav.food' | 'nav.weight'; icon: LucideIcon }> = {
+  index: { href: '/', label: 'nav.today', icon: House },
   workouts: { href: '/workouts', label: 'nav.workouts', icon: Dumbbell },
   programs: { href: '/programs', label: 'nav.programs', icon: BookOpen },
-  nutrition: { href: '/nutrition', label: 'nav.nutrition', icon: Apple },
+  nutrition: { href: '/nutrition', label: 'nav.food', icon: Apple },
+  progress: { href: '/progress', label: 'nav.progress', icon: TrendingUp },
   weight: { href: '/weight', label: 'nav.weight', icon: Scale },
-}
-
-// RN's types have neither prop; react-native-web renders an <a href> with aria-current.
-const navLinkProps = (href: string, current: boolean) => ({ href, 'aria-current': current ? 'page' : undefined }) as object
-
-// What the default bar does on a press: the event lets a screen intercept it (and makes a
-// focused tab's stack pop to its root), and only an unprevented press on another tab switches.
-function pressTab({ emitter, navigateToTab }: Pick<BottomTabBarProps, 'emitter' | 'navigateToTab'>, key: string, focused: boolean) {
-  const event = emitter.emit({ type: 'tabPress', target: key, canPreventDefault: true })
-  if (!focused && !event.defaultPrevented) navigateToTab(key)
 }
 
 // The web tab bar at lg and up (Tabs tabBarPosition 'left'). Items are real links, so
@@ -37,6 +30,7 @@ function pressTab({ emitter, navigateToTab }: Pick<BottomTabBarProps, 'emitter' 
 export function Sidebar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const { t } = useTranslation()
   const { colors, accent } = useTheme()
+  const sections = useSections()
 
   // ContentColumn's scrollBleed centres on the content area, which this narrows by its width.
   useLayoutEffect(() => {
@@ -49,13 +43,14 @@ export function Sidebar({ state, emitter, navigateToTab }: BottomTabBarProps) {
     <View nativeID="app-sidebar" style={{ width: SIDEBAR_WIDTH }} className="h-full border-r border-surface-border bg-surface-raised px-3 pb-3 pt-5">
       <SkipLink />
       <View className="flex-row items-center gap-2.5 px-3 pb-6">
-        <BarbellMark size={30} bar={colors.txPrimary} />
-        <Text className="font-display-heavy text-[22px] text-tx-primary" style={{ letterSpacing: -0.4 }}>lyftr</Text>
+        <BarbellMark size={30} bar={colors.txPrimary} plate={colors.txPrimary} plateEdge={colors.txMuted} highlight={false} />
+        <Text className="font-display-heavy text-[22px] text-tx-primary" style={{ letterSpacing: -0.4 }}>Liftjack</Text>
       </View>
       <View role="navigation" aria-label={t('nav.primary')} className="flex-1 gap-1">
         {state.routes.map((route, index) => {
           const item = NAV[route.name]
           if (!item) return null
+          if ((route.name === 'nutrition' && !sections.food) || (route.name === 'weight' && !sections.weight)) return null
           const focused = index === state.index
           const onPress = (e: Click) => {
             if (!isPlainClick(e)) return

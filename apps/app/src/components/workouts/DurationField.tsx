@@ -73,14 +73,14 @@ export function DurationField({ value, onChange, inputAccessoryViewID }: {
             // A web <input> does not size to its text: it took maxWidth, which pushed "min"
             // into the + segment on a narrow field. One ch per digit is its width.
             style={[
-              { fontFamily: 'PlusJakartaSans_700Bold', fontVariant: ['tabular-nums'], flexShrink: 1, minWidth: 14, maxWidth: 40, lineHeight: 20, includeFontPadding: false },
+              { fontFamily: 'Archivo_600SemiBold', fontVariant: ['tabular-nums'], flexShrink: 1, minWidth: 14, maxWidth: 40, lineHeight: 20, includeFontPadding: false },
               Platform.OS === 'web' ? ({ width: `${Math.max(String(value || '').length, 1)}ch` } as unknown as TextStyle) : null,
               NO_INPUT_OUTLINE,
             ]}
           />
           <Text
             className="ml-0.5 text-xs text-tx-muted"
-            style={{ fontFamily: 'PlusJakartaSans_500Medium', includeFontPadding: false }}
+            style={{ fontFamily: 'Archivo_400Regular', includeFontPadding: false }}
           >
             {t('workouts.form.durationField.unit')}
           </Text>

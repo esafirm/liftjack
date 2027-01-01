@@ -11,12 +11,12 @@ import type { CardKind, ShareCardProps } from './types'
 const W = 1080
 const H = 1920
 const FONT = 'Helvetica, Arial, sans-serif'
-const INK = '#0f172a'
-const BODY = '#475569'
-const MUTED = '#64748b'
-const BRAND = '#0e7490'
-const LINE = '#e2e8f0'
-const SHADE = ['#f1f5f9', '#b0f1fe', '#38d8fb', '#0099b8', '#005c72']
+const INK = '#000000'
+const BODY = '#404040'
+const MUTED = '#666666'
+const BRAND = '#000000'
+const LINE = '#dedede'
+const SHADE = ['#f2f2f2', '#c2c2c2', '#8c8c8c', '#4a4a4a', '#000000']
 const LEFT = 132
 const INNER = 816
 
@@ -118,7 +118,7 @@ function Mark({ x, y, size }: { x: number; y: number; size: number }) {
   const s = size / 24
   return (
     <G>
-      <Rect x={x} y={y} width={size} height={size} rx={size * 0.28} fill="#00b8d9" />
+      <Rect x={x} y={y} width={size} height={size} rx={size * 0.28} fill="#000000" />
       <G transform={`translate(${x} ${y}) scale(${s})`} stroke="#ffffff" strokeWidth={2.5} strokeLinecap="round" fill="none">
         <Path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12" />
       </G>
@@ -156,7 +156,7 @@ export function ShareCard({ kind, review, name, weightUnit }: ShareCardProps) {
         const titleLines = wrap(title, 14).slice(0, 4)
         return (
           <G>
-            <Rect x={LEFT} y={560} width={200} height={200} rx={60} fill="#ecfeff" />
+            <Rect x={LEFT} y={560} width={200} height={200} rx={60} fill="#f2f2f2" />
             <G transform={`translate(${LEFT + 52} ${612}) scale(4.5)`} stroke={BRAND} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none">
               <Path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3" />
             </G>
@@ -220,7 +220,7 @@ export function ShareCard({ kind, review, name, weightUnit }: ShareCardProps) {
               const peak = maxV > 0 && m.volume_lbs === maxV
               return (
                 <G key={i}>
-                  <Rect x={LEFT + i * 68} y={1480 - h} width={52} height={h} rx={10} fill={peak ? BRAND : '#7ae7fd'} />
+                  <Rect x={LEFT + i * 68} y={1480 - h} width={52} height={h} rx={10} fill={peak ? BRAND : '#b0b0b0'} />
                   <T x={LEFT + i * 68 + 26} y={1540} size={30} fill={MUTED} textAnchor="middle">{narrowMonths[i]}</T>
                 </G>
               )
@@ -240,7 +240,7 @@ export function ShareCard({ kind, review, name, weightUnit }: ShareCardProps) {
               const n = t('yearReview.top.workouts', { count: l.workouts, value: fmt(l.workouts) })
               return (
                 <G key={i}>
-                  <Rect x={LEFT} y={400 + i * 112} width={72} height={72} rx={22} fill="#ecfeff" />
+                  <Rect x={LEFT} y={400 + i * 112} width={72} height={72} rx={22} fill="#f2f2f2" />
                   <T x={LEFT + 36} y={450 + i * 112} size={36} weight="700" fill={BRAND} textAnchor="middle">{String(i + 1)}</T>
                   <T x={LEFT + 100} y={430 + i * 112} size={fit(clip(l.name, 24), 470, 42)} weight="600">{clip(l.name, 24)}</T>
                   <T x={LEFT + INNER} y={448 + i * 112} size={32} fill={MUTED} textAnchor="end">{n}</T>
@@ -251,7 +251,7 @@ export function ShareCard({ kind, review, name, weightUnit }: ShareCardProps) {
             {muscles.map((m, i) => (
               <G key={i}>
                 <T x={LEFT} y={1090 + i * 96} size={36} fill={INK}>{clip(muscleChipLabel(m.muscle), 14)}</T>
-                <Rect x={LEFT + 280} y={1060 + i * 96} width={Math.max(12, Math.round((m.sets / Math.max(maxSets, 1)) * 400))} height={40} rx={20} fill={i === 0 ? BRAND : '#38d8fb'} />
+                <Rect x={LEFT + 280} y={1060 + i * 96} width={Math.max(12, Math.round((m.sets / Math.max(maxSets, 1)) * 400))} height={40} rx={20} fill={i === 0 ? BRAND : '#a3a3a3'} />
                 <T x={LEFT + INNER} y={1090 + i * 96} size={34} weight="600" fill={BODY} textAnchor="end">
                   {`${formatNumber(total > 0 ? (m.sets / total) * 100 : 0, { decimals: 0 })}%`}
                 </T>
@@ -308,7 +308,7 @@ export function ShareCard({ kind, review, name, weightUnit }: ShareCardProps) {
             {days.map((n, i) => (
               <G key={i}>
                 <T x={LEFT} y={850 + i * 100} size={36} fill={INK}>{weekdayName(i)}</T>
-                <Rect x={LEFT + 150} y={820 + i * 100} width={Math.max(16, Math.round((maxD > 0 ? n / maxD : 0) * 520))} height={40} rx={20} fill={i === fav ? BRAND : '#38d8fb'} />
+                <Rect x={LEFT + 150} y={820 + i * 100} width={Math.max(16, Math.round((maxD > 0 ? n / maxD : 0) * 520))} height={40} rx={20} fill={i === fav ? BRAND : '#a3a3a3'} />
                 <T x={LEFT + INNER} y={850 + i * 100} size={34} weight="600" fill={BODY} textAnchor="end">{fmt(n)}</T>
               </G>
             ))}
@@ -351,7 +351,7 @@ export function ShareCard({ kind, review, name, weightUnit }: ShareCardProps) {
 
   return (
     <Svg width="100%" height="100%" viewBox={`0 0 ${W} ${H}`}>
-      <Rect x={0} y={0} width={W} height={H} fill="#f6f8fa" />
+      <Rect x={0} y={0} width={W} height={H} fill="#ffffff" />
       <Rect x={60} y={60} width={960} height={1700} rx={56} fill="#ffffff" stroke={LINE} strokeWidth={3} />
       <Mark x={LEFT} y={130} size={72} />
       <T x={LEFT + 96} y={182} size={42} weight="700">{`${year} · ${t('yearReview.title')}`}</T>

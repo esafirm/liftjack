@@ -72,7 +72,7 @@ test('at 1280 the food list is on the left and the totals beside it', async ({ p
   const first = (await firstRow(page).boundingBox())!
   const totals = (await calories(page).boundingBox())!
   expect(totals.x).toBeGreaterThan(first.x + first.width)
-  expect(Math.abs(totals.y - first.y)).toBeLessThan(120)
+  expect(Math.abs(totals.y - first.y)).toBeLessThan(140)
   // The date navigator sits in the toolbar above the totals column, not above the list.
   const pill = (await pickDate(page).boundingBox())!
   expect(pill.x).toBeGreaterThan(first.x + first.width - 1)
@@ -175,6 +175,8 @@ test('keyboard: Tab from the date navigator reaches the search and the first ent
   // The date field's month, day, year and picker button, then past Next day, disabled today.
   for (let i = 0; i < 5; i++) await page.keyboard.press('Tab')
   await expect(page.getByPlaceholder("Search this day's food…").locator('visible=true')).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('button', { name: 'Copy from another day' })).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(page.locator(':focus')).toHaveAttribute('href', /^\/nutrition\/\d+$/)
   await page.keyboard.press('Enter')

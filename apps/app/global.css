@@ -9,35 +9,38 @@
    so `<alpha-value>` opacity modifiers keep working. */
 @layer base {
   :root {
-    --surface-base:    248 250 252;
-    --surface-raised:  255 255 255;
-    --surface-overlay: 241 245 249;
-    --surface-border:  226 232 240;
-    --surface-muted:   241 245 249;
+    --surface-base: 255 255 255;
+    --surface-raised: 255 255 255;
+    --surface-overlay: 242 242 242;
+    --surface-border: 222 222 222;
+    --surface-muted: 242 242 242;
+    --tx-primary: 0 0 0;
+    --tx-secondary: 64 64 64;
+    --tx-muted: 102 102 102;
+    --tx-inverse: 255 255 255;
 
-    --tx-primary:   15 23 42;
-    --tx-secondary: 71 85 105;
-    --tx-muted:     95 107 127;
-    --tx-inverse:   255 255 255;
-
-    /* Keyboard focus ring (web only). brand-700: 4.0:1 or better against every light
-       surface, above WCAG 1.4.11's 3:1. */
-    --focus-ring:   0 122 150;
+    /* The solid button and its tints: black on white here, white on black below. A label on
+       --primary is --tx-inverse. */
+    --primary: 0 0 0;
+    --primary-hover: 46 46 46;
+    --primary-pressed: 74 74 74;
+    --focus-ring: 0 0 0;
   }
 
   .dark:root {
-    --surface-base:    7 13 26;
-    --surface-raised:  13 22 41;
-    --surface-overlay: 17 30 53;
-    --surface-border:  28 47 80;
-    --surface-muted:   22 34 64;
+    --surface-base: 0 0 0;
+    --surface-raised: 0 0 0;
+    --surface-overlay: 23 23 23;
+    --surface-border: 46 46 46;
+    --surface-muted: 33 33 33;
+    --tx-primary: 255 255 255;
+    --tx-secondary: 189 189 189;
+    --tx-muted: 154 154 154;
+    --tx-inverse: 0 0 0;
 
-    --tx-primary:   241 245 249;
-    --tx-secondary: 148 163 184;
-    --tx-muted:     131 145 167;
-    --tx-inverse:   15 23 42;
-
-    /* brand-400: 7.1:1 or better against every dark surface. */
-    --focus-ring:   14 206 247;
+    --primary: 255 255 255;
+    --primary-hover: 222 222 222;
+    --primary-pressed: 194 194 194;
+    --focus-ring: 255 255 255;
   }
 }

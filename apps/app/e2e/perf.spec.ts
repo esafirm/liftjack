@@ -38,7 +38,7 @@ async function vitals(page: Page, path: string) {
   })
 }
 
-for (const [name, path] of [['Home', '/'], ['Nutrition', '/nutrition']] as const) {
+for (const [name, path] of [['Today', '/'], ['Food', '/nutrition']] as const) {
   test(`${name} stays within LCP and CLS budgets`, async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'chromium', 'LCP and layout-shift entries are Chromium-only')
     const { lcp, cls } = await vitals(page, path)

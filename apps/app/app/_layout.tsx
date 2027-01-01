@@ -6,13 +6,7 @@ import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
 import { colorScheme } from 'nativewind'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
-import { useFonts, Outfit_700Bold, Outfit_800ExtraBold } from '@expo-google-fonts/outfit'
-import {
-  PlusJakartaSans_500Medium,
-  PlusJakartaSans_600SemiBold,
-  PlusJakartaSans_700Bold,
-  PlusJakartaSans_800ExtraBold,
-} from '@expo-google-fonts/plus-jakarta-sans'
+import { useFonts } from 'expo-font'
 import { useDocumentChrome } from '../src/lib/useDocumentChrome'
 import { useOutboxTriggers } from '../src/lib/useOutboxTriggers'
 import { useDocumentTitle } from '../src/lib/useDocumentTitle'
@@ -56,6 +50,7 @@ function RootStack({ isAuthed }: { isAuthed: boolean }) {
       <Stack.Protected guard={isAuthed} redirectTo="/login">
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="year-review" />
+        <Stack.Screen name="onboarding" />
       </Stack.Protected>
       <Stack.Protected guard={!isAuthed} redirectTo="/">
         <Stack.Screen name="(auth)" />
@@ -86,12 +81,8 @@ export default function RootLayout() {
   useDocumentChrome(mode)
   useOutboxTriggers()
   const [fontsLoaded, fontError] = useFonts({
-    Outfit_700Bold,
-    Outfit_800ExtraBold,
-    PlusJakartaSans_500Medium,
-    PlusJakartaSans_600SemiBold,
-    PlusJakartaSans_700Bold,
-    PlusJakartaSans_800ExtraBold,
+    Archivo_400Regular: require('../assets/fonts/Archivo_400Regular.ttf'),
+    Archivo_600SemiBold: require('../assets/fonts/Archivo_600SemiBold.ttf'),
   })
   const fontsReady = useFontFallback(fontsLoaded || !!fontError)
   const ready = isHydrated && themeHydrated && languageHydrated && fontsReady

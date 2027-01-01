@@ -15,13 +15,6 @@ const FEATURES: { icon: LucideIcon; label: 'auth.hero.features.workouts' | 'auth
   { icon: TrendingUp, label: 'auth.hero.features.progress' },
 ]
 
-// The two soft brand glows of the Vite sign-in panel. react-native-web passes backgroundImage
-// through to CSS; RN's types have no such key.
-const GLOWS = {
-  backgroundImage:
-    'radial-gradient(ellipse at 20% 30%, rgba(0,184,217,0.25) 0%, transparent 50%), radial-gradient(ellipse at 80% 70%, rgba(139,92,246,0.15) 0%, transparent 50%)',
-} as unknown as ViewStyle
-
 // From lg the sign-in screens are a split like the Vite pages: a brand panel on the left and the
 // form centred on the right. The panel is dark in both themes, so white text on it measures well
 // above AA, which the phone's cyan hero does not. Below lg it is the phone layout, minus nothing.
@@ -38,12 +31,11 @@ function AuthSplit({ heading, subtitle, children }: { heading: string; subtitle:
     <View style={{ flex: 1, flexDirection: 'row', backgroundColor: colors.base }}>
       <View role="complementary" aria-label={t('auth.tagline')} style={{ flex: 1, overflow: 'hidden' }}>
         <LinearGradient
-          colors={['#030812', '#0a1b2e', '#081326']}
+          colors={['#000000', '#000000']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={{ flex: 1, padding: 48 }}
         >
-          <View pointerEvents="none" style={[{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }, GLOWS]} />
           <View
             pointerEvents="none"
             style={{ position: 'absolute', right: -80, bottom: -40, opacity: 0.06, transform: [{ rotate: '-8deg' }] }}
@@ -67,8 +59,8 @@ function AuthSplit({ heading, subtitle, children }: { heading: string; subtitle:
               <BarbellMark size={30} bar="#ffffff" />
             </View>
             <View>
-              <Text style={{ fontFamily: 'Outfit_800ExtraBold', fontSize: 26, letterSpacing: -0.5, color: '#fff' }}>lyftr</Text>
-              <Text style={{ fontFamily: 'PlusJakartaSans_800ExtraBold', fontSize: 10, letterSpacing: 3, color: 'rgba(255,255,255,0.75)', marginTop: 4 }}>
+              <Text style={{ fontFamily: 'Archivo_600SemiBold', fontSize: 26, letterSpacing: -0.5, color: '#fff' }}>Liftjack</Text>
+              <Text style={{ fontFamily: 'Archivo_600SemiBold', fontSize: 13, color: 'rgba(255,255,255,0.75)', marginTop: 4 }}>
                 {t('auth.tagline')}
               </Text>
             </View>
@@ -76,23 +68,23 @@ function AuthSplit({ heading, subtitle, children }: { heading: string; subtitle:
 
           <View style={{ flex: 1, justifyContent: 'center', gap: 28, maxWidth: 440, paddingVertical: 48 }}>
             <View>
-              <Text style={{ fontFamily: 'Outfit_800ExtraBold', fontSize: 48, lineHeight: 52, letterSpacing: -1, color: '#fff' }}>
+              <Text style={{ fontFamily: 'Archivo_600SemiBold', fontSize: 48, lineHeight: 52, letterSpacing: -1, color: '#fff' }}>
                 {t('auth.hero.headline')}
               </Text>
-              <Text style={{ fontFamily: 'Outfit_800ExtraBold', fontSize: 48, lineHeight: 52, letterSpacing: -1, color: '#22d3ee' }}>
+              <Text style={{ fontFamily: 'Archivo_600SemiBold', fontSize: 48, lineHeight: 52, letterSpacing: -1, color: '#9a9a9a' }}>
                 {t('auth.hero.headlineAccent')}
               </Text>
             </View>
-            <Text style={{ fontFamily: 'PlusJakartaSans_600SemiBold', fontSize: 16, lineHeight: 25, color: 'rgba(255,255,255,0.78)' }}>
+            <Text style={{ fontFamily: 'Archivo_600SemiBold', fontSize: 16, lineHeight: 25, color: 'rgba(255,255,255,0.78)' }}>
               {t('auth.hero.description')}
             </Text>
             <View role="list" style={{ gap: 14 }}>
               {FEATURES.map(({ icon, label }) => (
                 <View key={label} role="listitem" style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                  <View style={{ width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,184,217,0.14)' }}>
-                    <Icon icon={icon} size="md" color="#22d3ee" />
+                  <View style={{ width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.1)' }}>
+                    <Icon icon={icon} size="md" color="#ffffff" />
                   </View>
-                  <Text style={{ fontFamily: 'PlusJakartaSans_600SemiBold', fontSize: 15, color: 'rgba(255,255,255,0.86)' }}>{t(label)}</Text>
+                  <Text style={{ fontFamily: 'Archivo_600SemiBold', fontSize: 15, color: 'rgba(255,255,255,0.86)' }}>{t(label)}</Text>
                 </View>
               ))}
             </View>
@@ -110,11 +102,11 @@ function AuthSplit({ heading, subtitle, children }: { heading: string; subtitle:
           <Text
             role="heading"
             aria-level={1}
-            style={{ fontFamily: 'Outfit_800ExtraBold', fontSize: 34, lineHeight: 38, letterSpacing: -0.7, color: colors.txPrimary }}
+            style={{ fontFamily: 'Archivo_600SemiBold', fontSize: 34, lineHeight: 38, letterSpacing: -0.7, color: colors.txPrimary }}
           >
             {heading}
           </Text>
-          <Text style={{ fontFamily: 'PlusJakartaSans_600SemiBold', fontSize: 15, color: colors.txSecondary, marginTop: 8, marginBottom: 8 }}>
+          <Text style={{ fontFamily: 'Archivo_600SemiBold', fontSize: 15, color: colors.txSecondary, marginTop: 8, marginBottom: 8 }}>
             {subtitle}
           </Text>
           {children}

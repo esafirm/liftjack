@@ -17,7 +17,7 @@ interface Props {
   onClose: () => void
 }
 
-// What can be done with one exercise name from the file: keep Lyftr's own match, take a suggested
+// What can be done with one exercise name from the file: keep Liftjack's own match, take a suggested
 // exercise, search for another, or create it. The follow-up (picker, new-exercise sheet) opens once
 // this sheet has gone, which ActionSheet already guarantees.
 export function ImportChoiceSheet({ exercise, onChoose, onPickOther, onCreate, onClose }: Props) {

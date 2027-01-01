@@ -70,14 +70,14 @@ export default function StartWorkout() {
 
           {/* Active session — resume or discard */}
           {session ? (
-            <View className="rounded-2xl border border-warning-500/30 bg-warning-500/10 p-4">
+            <View className="rounded-2xl bg-surface-overlay p-4">
               <View className="mb-4 flex-row items-center gap-3">
-                <View className="h-10 w-10 items-center justify-center rounded-xl border border-warning-500/30 bg-warning-500/20">
-                  <Timer size={20} color="#f59e0b" />
+                <View className="h-10 w-10 items-center justify-center rounded-xl bg-surface-muted">
+                  <Timer size={20} color={colors.txPrimary} />
                 </View>
                 <View className="flex-1">
                   <AppText variant="bodySemibold" numberOfLines={1}>{session.name}</AppText>
-                  <AppText variant="caption" style={{ color: '#f59e0b' }}>{t('workouts.start.inProgress')}</AppText>
+                  <AppText variant="caption" color="muted">{t('workouts.start.inProgress')}</AppText>
                 </View>
               </View>
               <View className="flex-row gap-2">
@@ -86,8 +86,8 @@ export default function StartWorkout() {
                   accessibilityRole={WEB_BUTTON}
                   className={`flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-primary py-2.5 active:scale-95 ${interactive('hover:bg-primary-hover')}`}
                 >
-                  <Play size={16} color="#ffffff" />
-                  <AppText variant="bodySemibold" color="white">{t('workouts.start.resume')}</AppText>
+                  <Play size={16} color={colors.txInverse} />
+                  <AppText variant="bodySemibold" color="inverse">{t('workouts.start.resume')}</AppText>
                 </Pressable>
                 <Pressable
                   onPress={() => cancelSession()}
@@ -108,7 +108,7 @@ export default function StartWorkout() {
             className={`flex-row items-center gap-4 rounded-2xl border border-brand-500/20 bg-brand-500/10 p-5 ${PRESS.card} ${interactive('hover:border-brand-500/40 hover:bg-brand-500/15')}`}
           >
             <View className="h-12 w-12 items-center justify-center rounded-xl bg-primary">
-              <Zap size={24} color="#ffffff" />
+              <Zap size={24} color={colors.txInverse} />
             </View>
             <View className="flex-1">
               <AppText variant="heading">{t('workouts.start.quick')}</AppText>

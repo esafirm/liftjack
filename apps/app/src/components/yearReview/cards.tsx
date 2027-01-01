@@ -203,8 +203,8 @@ export function HelloCard({ review, name, weightUnit }: CardProps) {
 
 const WEEK_COLUMNS = 9
 const WEEK_RAMP = {
-  light: [palette.brand[100], palette.brand[300], palette.brand[600], palette.brand[800]],
-  dark: [palette.brand[800], palette.brand[600], palette.brand[400], palette.brand[200]],
+  light: ['#e6e6e6', '#b0b0b0', '#666666', '#000000'],
+  dark: ['#333333', '#666666', '#a3a3a3', '#ffffff'],
 } as const
 
 function WeekGrid({ weeks }: { weeks: number[] }) {

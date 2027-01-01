@@ -77,7 +77,7 @@ export function IconTileGroup<T extends string>(props: Props<T>) {
             >
               {on ? (
                 <View className="absolute right-1.5 top-1.5 h-4 w-4 items-center justify-center rounded-full bg-primary">
-                  <Check size={10} color="#ffffff" strokeWidth={3.5} />
+                  <Check size={10} color={colors.txInverse} strokeWidth={3.5} />
                 </View>
               ) : null}
               {lead ?? (Icon ? <Icon size={26} color={on ? accent : colors.txMuted} strokeWidth={on ? 2.4 : 2} /> : null)}

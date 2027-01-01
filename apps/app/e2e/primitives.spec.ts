@@ -5,7 +5,7 @@ import { test, expect } from './fixtures'
 // which holds every primitive that adopts them: Button, SettingsRow, SegmentedControl.
 
 // brand-700, the light theme's --focus-ring.
-const RING = 'rgb(0, 122, 150)'
+const RING = 'rgb(0, 0, 0)'
 
 async function tabTo(page: Page, target: Locator) {
   for (let i = 0; i < 100; i++) {

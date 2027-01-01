@@ -46,6 +46,8 @@ export interface ServerInfo {
   workout_client_id?: boolean
   // Optional: read through idempotentLogs(); an older server stores a replayed food log twice.
   log_client_id?: boolean
+  // Optional: read through onboarding(); an older server has neither onboarded_at nor lookup by slug.
+  onboarding?: boolean
 }
 
 // The server's own words, in the user's language. The server sends a stable `code` beside its
@@ -117,6 +119,13 @@ export const apiErrorCode = (err: any): string | null => {
   const code = err?.response?.data?.code
   return typeof code === 'string' ? code : null
 }
+// The weigh-in a day already holds, from the 409 that `on_conflict: 'ask'` is answered with. Null
+// for any other failure.
+export const weighInConflict = (err: any): { id: number; weight: number } | null => {
+  const params = err?.response?.status === 409 ? err.response.data?.params : null
+  const { existing_id: id, existing_weight: weight } = params ?? {}
+  return typeof id === 'number' && typeof weight === 'number' ? { id, weight } : null
+}
 const rateLimitWait = (err: any): string | null => {
   const res = err.response
   if (res.status !== 429 || res.data?.code !== 'RATE_LIMITED') return null
@@ -178,7 +187,7 @@ export const uiMessage = (m: UiMessage): string => {
   return 'cause' in m ? apiErrorMessage(m.cause, text, m.detail) : text
 }
 
-// Probe a server's public /info endpoint to confirm it's reachable and is a Lyftr
+// Probe a server's public /info endpoint to confirm it's reachable and is a Liftjack
 // backend. Pass '' for the default/reverse-proxy origin.
 export const testServerConnection = async (
   base: string,
@@ -262,7 +271,7 @@ export const outboxVerdict = (err: any): OutboxVerdict => {
 // names inside workouts, programs and the year recap, and Open Food Facts product names. Listing them
 // here keeps `locale` off every other request, so a URL a test or proxy matches on is
 // the one the API method wrote.
-const LOCALIZED_PATH = /^\/(exercises|workouts|programs|stats\/year|food\/(search|barcode))(\/|$)/
+const LOCALIZED_PATH = /^\/(exercises|workouts|programs|stats\/(year|progress)|food\/(search|barcode))(\/|$)/
 
 export function createClient(
   storage: StorageAdapter,
@@ -602,6 +611,9 @@ export function createClient(
       }).then(unwrap)
     },
     get: (id: number) => api.get<{ data: types.Exercise }>(`/exercises/${id}`).then(unwrap),
+    // Catalog exercises by slug, at most 60 in one call. One the catalog lacks is not in the answer.
+    bySlugs: (slugs: string[]) =>
+      api.get<{ data: types.Exercise[] }>('/exercises', { params: { slugs: slugs.join(',') } }).then(unwrap),
     create: (input: types.CustomExerciseInput) => api.post<{ data: types.Exercise }>('/exercises', input).then(unwrap),
     update: (id: number, input: types.CustomExerciseInput) => api.put<{ data: types.Exercise }>(`/exercises/${id}`, input).then(unwrap),
     archive: (id: number) => api.post<{ data: types.Exercise }>(`/exercises/${id}/archive`).then(unwrap),
@@ -671,7 +683,9 @@ export function createClient(
     list:   (params?: { limit?: number; offset?: number; from?: string; to?: string }) =>
       api.get<{ data: types.WeightLog[] }>('/weight', { params, ...listTimeout(params?.limit) }).then(unwrap),
     get:    (id: number) => api.get<{ data: types.WeightLog }>(`/weight/${id}`).then(unwrap),
-    log:    (data: { weight: number; notes?: string; logged_at?: string; logged_on?: string; client_id?: string }) =>
+    // on_conflict 'ask': a day that already has a weigh-in answers 409 (weighInConflict) instead
+    // of being replaced. Without it the server replaces.
+    log:    (data: { weight: number; notes?: string; logged_at?: string; logged_on?: string; client_id?: string; on_conflict?: 'ask' }) =>
       api.post<{ data: types.WeightLog }>('/weight', withLoggedOn(data)).then(unwrap),
     update: (id: number, data: { weight: number; notes?: string; logged_at?: string }) =>
       api.patch<{ data: types.WeightLog }>(`/weight/${id}`, withLoggedOn(data)).then(unwrap),
@@ -682,6 +696,9 @@ export function createClient(
   const statsAPI = {
     year: (year?: number) =>
       api.get<{ data: types.YearReview }>('/stats/year', { params: year === undefined ? undefined : { year } }).then(unwrap),
+    // 1 to 104 weeks, the current one last. The server takes 12 when none is given.
+    progress: (weeks?: number) =>
+      api.get<{ data: types.TrainingProgress }>('/stats/progress', { params: weeks === undefined ? undefined : { weeks } }).then(unwrap),
   }
 
   const foodAPI = {

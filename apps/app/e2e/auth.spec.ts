@@ -11,7 +11,7 @@ import { API_BASE } from './config'
 //  - the field placeholder is the example URL, not "Leave blank to use this site";
 //  - Settings rows are buttons that navigate, not links, so "Change" / "Change email" are
 //    the Password and Email rows;
-//  - one test is added: the demo button, once shown, really signs in on web (C06 — on native
+//  - one test is added: the demo button, once shown, really signs in on web (C06 ï¿½ on native
 //    it opens the hosted demo instead);
 //  - the password-too-long rule reads "At most 72 characters (...)".
 
@@ -76,7 +76,7 @@ test('server settings tests and connects to the default (reverse proxy)', async 
   await page.goto('/login')
   await page.getByRole('button', { name: /server settings/i }).click()
   await page.getByRole('button', { name: /test & save/i }).click()
-  await expect(page.getByText(/connected to lyftr/i)).toBeVisible()
+  await expect(page.getByText(/connected to /i)).toBeVisible()
 })
 
 test('server settings Save stays enabled when the field equals the current server (regression #18)', async ({ page }) => {
@@ -213,7 +213,7 @@ test('changes the account email and signs in with the new address', async ({ pag
   await expect(page.getByText(/other devices are signed out/i)).toBeVisible()
 
   await page.goto('/settings')
-  await expect(page.getByText(moved)).toBeVisible()
+  await expect(page.getByText(moved).first()).toBeVisible()
 
   // This device stays signed in: the client swapped in the pair the server returned. The
   // other devices are the ones signed out (covered by the backend tests).
@@ -335,7 +335,7 @@ test('demo sign-in button appears when the server reports demo mode', async ({ p
 // under the demo credentials (and records it for teardown) behind the same demo_mode intercept.
 test('demo sign-in button signs in on web', async ({ page, request }) => {
   const res = await request.post(`${API_BASE}/auth/register`, {
-    data: { email: 'demo@lyftr.local', password: 'password123' },
+    data: { email: 'demo@liftjack.local', password: 'password123' },
   })
   // Already there (a server that really seeds it) is fine: the credentials are the same.
   if (res.ok()) recordCreatedUser((await res.json()).data.token)
