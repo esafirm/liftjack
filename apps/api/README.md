@@ -1,14 +1,13 @@
 # API on Cloudflare
 
 The whole server: a Worker that serves the web export of `apps/app` and answers `/api/v1`, with all data in one SQLite database inside one Durable Object.
-It is a port of the Go server in `backend/`, with the same routes and answers.
 
 ## Run it
 
 ```bash
 npm ci                                # once, in the repo root
-npm run web -w @lyftr/api             # builds the web app into apps/app/dist
-npm run dev -w @lyftr/api             # http://localhost:8787
+npm run web -w @liftjack/api             # builds the web app into apps/app/dist
+npm run dev -w @liftjack/api             # http://localhost:8787
 ```
 
 `apps/api/.dev.vars` (not in git) holds the local settings:
@@ -16,22 +15,22 @@ npm run dev -w @lyftr/api             # http://localhost:8787
 ```
 JWT_SECRET=any-text-of-at-least-32-characters
 REGISTRATION=open
-DEMO_MODE=true
+DEV_SIGN_IN=true
 ```
 
-With `DEMO_MODE=true` there is a demo account with 12 weeks of training, rebuilt at the first start of each day. Leave it off for a real server.
+With `DEV_SIGN_IN=true` the Google button signs in to a demo account with 12 weeks of training, rebuilt at the first start of each day. It works on localhost only. Never set it on a real server.
 
 ## Deploy it
 
 ```bash
 npx wrangler login
-npm run web -w @lyftr/api
+npm run web -w @liftjack/api
 cd apps/api
 npx wrangler deploy
 openssl rand -base64 48 | npx wrangler secret put JWT_SECRET
 ```
 
-Until `JWT_SECRET` is set, every API call fails on purpose. `REGISTRATION` in `wrangler.jsonc` is `first-user`: the first account made is the admin and closes the door
+Until `JWT_SECRET` is set, every API call fails on purpose. `REGISTRATION` in `wrangler.jsonc` is `first-user`: the first account made closes the door
 behind it, so make yours right after the deploy. `open` and `closed` are the other choices.
 
 ## Sign in with Google
@@ -42,9 +41,8 @@ the OAuth client, so there is nothing to set up here:
 - `<site>/api/auth/login?next=<url>` goes to Google and comes back to `next` with an `mn_session` cookie for all its subdomains.
 - `<site>/api/auth/me` says whose session a cookie is, which this server asks with the cookie it was given.
 
-`REGISTRATION` and `INVITE_CODE` hold for new accounts made this way too. An account that already has the Google address is connected once its
-password is given. Signing out of Liftjack leaves the site's own session alone. A server elsewhere, such as localhost, shows no button, as the site's cookie never
-reaches it.
+That is the only way in, and `REGISTRATION` holds for it. Signing out of Liftjack leaves the site's own session alone. The site's cookie never reaches a server
+elsewhere, such as localhost, which has `DEV_SIGN_IN` instead.
 
 ## Limits of the free plan
 
@@ -54,4 +52,4 @@ reaches it.
 
 ## Checks
 
-`npm test -w @lyftr/api` runs the API in Node over `node:sqlite`. `npm run type-check -w @lyftr/api` checks the types.
+`npm test -w @liftjack/api` runs the API in Node over `node:sqlite`. `npm run type-check -w @liftjack/api` checks the types.

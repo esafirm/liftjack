@@ -11,12 +11,9 @@ An instant does not contain a day — a day is an instant *plus a place* — so 
 
 ## Single points of truth — do not add a fifth way to get a day
 
-- **Backend**: `backend/controllers/timezone.go` — `resolveDay` (writes), `resolveQueryDay` (reads), `daysAgoDay` (windows), `tzOffsetMinutes` (workouts). Every handler goes through one; no inline `time.Now().In(loc)` elsewhere.
-- **Client**: `packages/shared/src/utils/dateUtils.ts`, one copy, imported from `@lyftr/shared`. `entryDay(e)` for diary rows, `workoutDay(w)` for workouts — never `new Date(x).getDate()` or `.toISOString().slice(0,10)` in a page. Writes go through `withLoggedOn` / `utcOffsetMinutes` in the API layer so no screen can forget the day.
-- Editing a shared util is guarded by CI: the `mobile` paths filter in `ci.yml` includes `packages/shared/**`, so mobile's jest suite, the web export and the e2e gate run.
+- **Server**: `apps/api/src/time.ts`. Every route goes through it; no day is worked out in a handler.
+- **Client**: `packages/shared/src/utils/dateUtils.ts`, one copy, imported from `@liftjack/shared`. `entryDay(e)` for diary rows, `workoutDay(w)` for workouts — never `new Date(x).getDate()` or `.toISOString().slice(0,10)` in a page. Writes go through `withLoggedOn` / `utcOffsetMinutes` in the API layer so no screen can forget the day.
 
 ## Gotchas
 
-- SQLite `date(started_at, ...)` returns NULL: the modernc driver writes Go's `String()` form (`2026-04-25 03:30:00 +0000 UTC`). Use `substr(x, 1, 19)` first.
-- `time/tzdata` must stay imported — Alpine has no zoneinfo, so `LoadLocation` silently falls back to UTC in production only.
-- Day arithmetic uses `AddDate(0, 0, n)`, never `Add(24 * time.Hour)` (DST).
+- Day arithmetic counts calendar days, never 24 hours: a day with a clock change has 23 or 25.

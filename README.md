@@ -17,19 +17,18 @@ It runs on Cloudflare as one Worker, with all data in one SQLite database. The f
 
 ```bash
 npm ci
-npm run web -w @lyftr/api     # builds the web app
-npm run dev -w @lyftr/api     # http://localhost:8787
+npm run web -w @liftjack/api     # builds the web app
+npm run dev -w @liftjack/api     # http://localhost:8787
 ```
 
-The settings, the deploy and the limits are in [apps/api](apps/api/README.md). What it stores is in [PRIVACY.md](PRIVACY.md).
+To sign in on your own computer, put `DEV_SIGN_IN=true` and a `JWT_SECRET` in `apps/api/.dev.vars`. The settings, the deploy and the limits are in [apps/api](apps/api/README.md). What it stores is in [PRIVACY.md](PRIVACY.md).
 
 ## Where it comes from
 
 Liftjack is a fork of [Lyftr](https://github.com/Cawlumm/lyftr) by cwlumm, from commit `5a4a0059`, the last one under the MIT license. Lyftr's later versions are under the AGPL, and none of their code is here.
 
-- `apps/app` and `packages/shared` are Lyftr's app with a new design.
-- `apps/api` is new: the server, written for Cloudflare Workers.
-- `backend`, `site`, `fly`, `deploy` and `infra` are Lyftr's Go server and its setup, as they were. Liftjack doesn't use them.
+- `apps/app` and `packages/shared` are Lyftr's app with a new design, without its native release setup.
+- `apps/api` is new: the server, written for Cloudflare Workers. Lyftr's Go server and everything to host it are gone; the git history has them.
 
 **Don't merge from Lyftr.** Anything after `5a4a0059` would bring the AGPL with it. The `main` branch here is GitHub's copy of Lyftr and isn't part of Liftjack.
 

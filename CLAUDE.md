@@ -1,19 +1,16 @@
 # Liftjack
 
-A workout tracker: Expo/React Native app (iOS, Android and the web export) and a TypeScript server on Cloudflare Workers with SQLite (`apps/api`). A fork of Lyftr from commit `5a4a0059`, its last one under the MIT license.
+A workout, food and body weight tracker: an Expo/React Native app whose web export is the product (`apps/app`), and a TypeScript server on Cloudflare Workers with SQLite (`apps/api`). `packages/shared` holds what has no screen: types, the API client, stores and plain functions. A fork of Lyftr from commit `5a4a0059`, its last one under the MIT license.
 
 **Never merge, cherry-pick or copy from Lyftr after `5a4a0059`**: that code is under the AGPL. `main` is GitHub's copy of Lyftr. Liftjack's branch is `cloudflare`.
 
-The Go server in `backend/` is Lyftr's and isn't used here. Where this file or a guide names it, the same rule holds for `apps/api`.
-
-This file holds what applies everywhere. Each topic guide in `docs/guides/` holds the full rules for one area: read the matching one before changing that area. The guides carry the same weight as this file, for people, agents and the automated PR review (`REVIEW.md`). Machine-specific setup goes in `~/.claude/CLAUDE.md` or the gitignored `CLAUDE.local.md`.
-
-Most rules here were paid for by a bug. Where one names a file, that file is the only place the rule is enforced; a second copy is how it stops holding.
+This file holds what applies everywhere. Each guide in `docs/guides/` holds the rules for one area: read the matching one before changing that area. Most rules here were paid for by a bug. Where one names a file, that file is the only place the rule is enforced; a second copy is how it stops holding.
 
 ## Guides
 
 | Before you touch | Read | The core rule |
 |---|---|---|
+| how anything looks | [Design](docs/guides/design.md) | One thing per screen, black and white, and type does the work. |
 | a date, day or time zone | [Time & Calendar Days](docs/guides/time.md) | A row records its own day; nothing re-derives it from whoever is reading. |
 | a number or weight someone types or reads | [Numbers & Locale](docs/guides/numbers.md) | Store canonical, show the user's notation; `number.ts` converts both ways. |
 | screen copy | [UI Strings](docs/guides/ui-strings.md) | Copy goes through `t()`, with matching keys in every locale. |
@@ -22,50 +19,44 @@ Most rules here were paid for by a bug. Where one names a file, that file is the
 | a form page | [Form pages](docs/guides/form-pages.md) | Build it from `FormPage` and the shared field pieces. |
 | a screen with an input near the bottom | [Keyboard](docs/guides/keyboard.md) | Give way through `KeyboardAvoid`; nothing else measures the keyboard. |
 | a link into another tab | [Tabs and cross-tab links](docs/guides/tabs.md) | `router.navigate(href)`; `tabStacks.ts` decides the stack. |
-| the server URL or the sign-in sheet | [Server choice](docs/guides/server-choice.md) | The hosted service is a name, never an address. |
-| the demo account or sign-up rules | [Demo mode and registration](docs/guides/demo-and-registration.md) | Demo data is seeded only when `DEMO_MODE` is on. |
-| web layout, motion, icons, links, headers | [Web](docs/guides/web.md) | One Expo web export; breakpoints, motion, icons and CSP each have one home. |
-| builds, emulators or the dev stack | [Dev Setup](docs/guides/dev-setup.md) | Native builds go through EAS, never locally. |
-| CI, e2e or a commit | [Test Requirements](docs/guides/testing-and-ci.md) | CI is the e2e gate; know what it does not cover. |
+| sign-in or the demo account | [Sign-in](docs/guides/sign-in.md) | Google is the only way in, and an account is its Google id. |
+| web layout, transitions, motion, icons, links, headers | [Web](docs/guides/web.md) | One web export; breakpoints, motion, icons and CSP each have one home. |
+| a test or CI | [Testing and CI](docs/guides/testing-and-ci.md) | The lowest layer that can cover it. |
 
 ## Data that must not be broken
 
 - Weight is stored in **lbs**, distance in **meters**, duration in **seconds**. Units are a display convention: convert with `lbsToDisplay` / `displayToLbs` (`packages/shared/src/utils/weight.ts`) and never store a display value.
-- `exercise_id` foreign keys have **no ON DELETE CASCADE**: never delete from `exercises` while workouts or programs exist. A row the catalog stops listing is hidden (`upstream_missing_at`), never deleted; `markUpstreamMissing` is the one place that decides, and it refuses an export under half of what is held unless an operator confirms with `?confirm_removals=true`.
-- The exercise catalog is open-exercise-db's **static snapshot** (`OEDB_CATALOG_URLS`), read from the local `exercises` table. Never add a live call to an oedb API.
-- Migrations in `db/migrations.go` are append only; never change an existing one.
+- Never delete from `exercises` while workouts or programs use them: the foreign keys don't cascade. A custom exercise is archived.
+- The exercise catalog is part of the server's code (`apps/api/src/catalog`) and written by us. Never add a live call to an exercise API.
+- Migrations in `apps/api/src/schema.ts` are append only; never change one that was deployed.
+- The `lyftr_…` keys in the browser's storage keep their names: they hold workouts in progress.
 
 ## Code
 
-- Backend handlers answer with `utils.OK(c, data)` / `utils.BadRequest(c, msg)`. Routes: public under `/api/v1/auth/`, the rest under `/api/v1/` with a JWT; `admin/...` also needs `middleware.AdminOnly`.
-- App API calls go through the shared client (`packages/shared/src/client.ts`, bound in `apps/app/src/lib/lyftr.ts`), never inline `axios` or `fetch`.
+- App API calls go through the shared client (`packages/shared/src/client.ts`, bound in `apps/app/src/lib/liftjack.ts`), never inline `axios` or `fetch`.
 - Null-guard arrays from the API: `(w.exercises ?? []).forEach(...)`.
-- A new page is a route file in `apps/app/app/`; it serves native and web. Phone first (about 90% of use), desktop second: check 390px width, both themes and the empty state.
+- A new page is a route file in `apps/app/app/`. Phone first (about 90% of use), desktop second: check 390px width, both themes and the empty state.
 - Every control's own box is at least 44x44.
 - Reuse the shared piece before writing another. No new dependency without discussion. Comment only when the reason is not obvious.
 
 ## Run and check
 
 ```bash
-cd backend && go run .                  # :3000 (`.`, not main.go)
-cd apps/app && npx expo start --web     # :8081, point it at :3000
-docker compose up -d                    # prod, needs .env with JWT_SECRET
+npm ci
+npm run web -w @liftjack/api     # builds the web app into apps/app/dist
+npm run dev -w @liftjack/api     # http://localhost:8787, with the settings of apps/api/.dev.vars
 ```
-
-Never build the native app locally (`expo run:*`, `expo prebuild`, `eas build --local`). Build the backend binary with `backend/build.sh`, never `go build` by hand. Go 1.26 is required.
 
 Before a push:
 
 ```bash
-cd backend && go test ./... -timeout 180s && go vet ./... && gofmt -l .   # CI runs neither vet nor gofmt
-npm run lint -w @lyftr/mobile && npm run type-check -w @lyftr/mobile
-npm run shared:test && npm run test -w @lyftr/mobile -- --ci --maxWorkers=4
+npm run lint -w @liftjack/app && npm run type-check --workspaces
+npm run shared:test && npm test -w @liftjack/app && npm test -w @liftjack/api
 ```
 
-(On a Windows checkout bare `gofmt -l` lists every file; the CI guide has the loop to use.) Then push and watch the run: done means CI is green, not that the push went through. Never push a change you have seen fail, and never skip or weaken a failing test.
+Never build the native app locally (`expo run:*`, `expo prebuild`).
 
 ## Git
 
-- **Never force-push or rewrite published history**: no `--force`, `--force-with-lease`, rebase or amend of pushed commits. Fix forward with a new commit.
-- Update a branch with `git merge origin/main`. Merge PRs with `gh pr merge --squash`.
-- One feature or fix per PR, nothing half-finished on `main`. Priorities live in the issue tracker.
+- **Never force-push or rewrite published history.** Fix forward with a new commit.
+- One feature or fix per commit, nothing half-finished on `cloudflare`.

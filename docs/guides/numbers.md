@@ -9,7 +9,7 @@ Many locales write `12,5`, and on Android `decimal-pad` there is often no full s
 
 ## Single points of truth — do not add a fourth way to write a number
 
-In `packages/shared/src/utils/number.ts`, imported from `@lyftr/shared`: **`sanitizeNumericInput(raw, mode)`** — typed text → canonical. Every numeric `TextInput` on mobile goes through it; there is no second copy.
+In `packages/shared/src/utils/number.ts`, imported from `@liftjack/shared`: **`sanitizeNumericInput(raw, mode)`** — typed text → canonical. Every numeric `TextInput` goes through it; there is no second copy.
 
 **`formatNumber(n, { decimals, grouped })`** — the display half, stored number → the app language's notation (`12.5` / `12,5`), in the same module. A screen that needs a number for a reader calls it; a screen that writes its own is a second copy.
 

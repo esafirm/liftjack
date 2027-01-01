@@ -1,39 +1,46 @@
-# Test Requirements
+# Testing and CI
 
-**CI is the e2e gate. Local runs are the fast checks CI does not cover.**
+Push each test to the lowest layer that can cover it.
 
-`ci.yml` triggers on `push: branches: ['**']`, so every push runs Playwright. Running it locally too buys minutes of earlier warning at real cost on a small machine: a Chromium fleet plus Metro can exhaust RAM, and the resulting `worker process exited unexpectedly` reads exactly like a broken test. If your machine has room, run it; a failure there is not automatically a failure in the code.
+| Layer | Where | Run it, from the repo root |
+|---|---|---|
+| Plain functions, stores, components | `packages/shared/src/**/*.test.ts`, `apps/app/src/**/*.test.ts(x)` | `npm run shared:test` and `npm test -w @liftjack/app` |
+| The API: status codes, validation, whose row it is, what is stored | `apps/api/tests`, in Node over `node:sqlite` | `npm test -w @liftjack/api` |
+| What a person does in the browser | `apps/app/e2e`, Playwright against `wrangler dev` | below |
 
-Before a commit or push:
+Before a push, also `npm run lint -w @liftjack/app` and `type-check` in all three workspaces. `.github/workflows/ci.yml` runs all of this, and the bundle budget (`apps/app/perf-budget.json`). Never push a change you have seen fail, and never skip or weaken a failing test.
+
+## End to end
 
 ```bash
-cd backend && go test ./... -timeout 180s   # ./... — see the gap below
-cd backend && go vet ./...                  # CI does not run this
-# formatting: use the normalised loop below, NOT bare `gofmt -l .`
-npm run lint -w @lyftr/mobile
-npm run shared:test && npm run type-check -w @lyftr/mobile
-npm run test -w @lyftr/mobile -- --ci --maxWorkers=4
+npm run web -w @liftjack/api                     # build the web app
+npm run dev -w @liftjack/api                     # needs DEV_SIGN_IN=true in apps/api/.dev.vars
+cd apps/app && npx playwright test --project=chromium --workers=6
+npx playwright test --project=mobile --workers=4
 ```
 
-Then push and **watch the run** (`gh pr checks <n>` or a Monitor). Pushing is not finishing.
+`BASE_URL` points it at another port. Run one project at a time: two browser fleets on one machine time out and read like broken tests.
 
-## Where CI's coverage stops — do not over-trust it
+- **chromium** runs everything. **mobile** (WebKit as an iPhone 14) runs only what is tagged `@mobile`: flows where the phone viewport is under test, and a short smoke.
+- **One fresh account per worker** (`e2e/fixtures.ts`), shared by the files that worker runs. Seed with `cleanupSeed`, and never assert that your seed is the first or only data.
+- **Never `waitForTimeout`.** Wait for an assertion, a navigation or the response itself.
+- "This row is gone" is `toHaveCount(0)`, not `.not.toBeVisible()`, which fails at once when two rows match for a moment.
+- Pin `TZ` for local day logic (`packages/shared/jest.config.js`).
+- A sideways-scroll check loads once and resizes through `sweepWidths` and `WIDTH_GROUPS` (`e2e/widths.ts`).
+- **A failing network** is a black hole (accepts, never answers) or a lost response (the server stores it, the answer is swallowed), never a stopped server, which refuses at once and hides the bug. `e2e/faults.ts` has both.
 
-- **Go: all packages** (`go test ./...`). Keep new packages inside `./...` rather than a hand-maintained list — `utils/validation.go`, which owns every API error sentence, was once invisible to CI.
-- **No `gofmt`, no `go vet`, no `govulncheck`** — formatting is yours to verify. Not with bare `gofmt -l .` on a Windows checkout: git hands you CRLF, gofmt emits LF, so it reports every file. Normalise first (local-only dodge; on Linux/LF plain `gofmt -l` is correct):
+## What a web screen is held to
 
-  ```bash
-  for f in $(git ls-files '*.go'); do
-    diff -q <(tr -d '\r' < "$f") <(tr -d '\r' < "$f" | gofmt) >/dev/null || echo "$f"
-  done
-  ```
+At 390, 768, 1280 and 1920, light and dark. `e2e/polish.spec.ts` walks the first three on every route; the rest is partly held by the specs named.
 
-- **App jobs:** Playwright runs against the compose stack (nginx + Expo web export + backend) as three `e2e-shard` jobs (`--shard=N/3`) in the official `mcr.microsoft.com/playwright` image tagged to the lockfile's `@playwright/test`; `e2e-app` only aggregates them and carries the required check name. Never put `playwright install-deps` back — apt against the runner's mirror trickled at ~80 KB/s and timed the job out. `perf.spec.ts` holds LCP/CLS tripwires; `polish.spec.ts` walks every route at four widths in both themes. `web-export` builds the export and enforces the bundle budget in `apps/app/perf-budget.json`.
-- **The e2e stack never reads the published open-exercise-db catalog** (an empty `OEDB_CATALOG_URLS` means GitHub Pages). `apps/app/e2e/oedb-stub/` is overlaid on the compose stack, and a CI step fails the shard if the stub never served the backend's snapshot manifest, or was asked for the retired API's `/api/v1/`. Run e2e locally with that overlay too (docs/TESTING.md).
-- **e2e is path-filtered** to `backend/**` or `apps/app/**` (and `packages/shared/**` via the mobile filter). A native-only change still runs it; jest and type-check stand behind native code.
-- **Markdown-only *pushes* run nothing** (`paths-ignore`), but pull requests always run, deliberately: `main` requires these checks, and a workflow skipped at the trigger leaves them Pending forever, so a docs-only PR could never merge. The per-job `changes` filter keeps that run near-free.
-
-**Rules:**
-- Never push a change you have seen fail. Red CI is fixed forward, never abandoned.
-- Fix the root cause; never skip or comment out a failing test.
-- Run e2e locally when you want the signal first or are reproducing red CI — free the RAM first (`dev-doctor.ps1`, close Metro/Expo).
+| Check | Passes when | Spec |
+|---|---|---|
+| Layout | No sideways scroll, no text cut off at the edge | polish |
+| Console | No `console.error`, no uncaught error | polish |
+| Headings | One visible `h1`, sections are `h2` | polish |
+| Contrast | Text 4.5:1, parts and focus ring 3:1 | a11y, interaction.test |
+| Focus and keyboard | A ring on every control, never on click; Escape closes and gives focus back | shell, overlays, sheet, primitives |
+| Hover, active, disabled | Each has a state, and disabled does nothing | primitives, lists |
+| Links | Navigation is a real `<a href>`; Back and Forward walk the history | shell, lists |
+| Inputs | The right `inputmode`, `autocomplete` and label | forms, nutrition, weight |
+| Motion | Short, and none under reduced motion | motion, transitions |
