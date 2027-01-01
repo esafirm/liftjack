@@ -1,12 +1,16 @@
-import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 import type { Context } from 'hono'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import type { Ctx } from './context.ts'
 import { readToken, sign } from './token.ts'
 
+// Google is asked by another site of ours (SIGN_IN_SITE), which does it for all its subdomains. It leaves its
+// session in a cookie this server gets too, and says at /api/auth/me whose that is, so no secret is shared.
+const SITE_SESSION = 'mn_session'
+
 /** Who Google says it is. `sub` never changes, the address can. */
 export type Identity = { sub: string; email: string }
 type Ticket = Identity & { type: 'google'; exp: number }
+type Start = { type: 'google_start'; to: string; at: number; exp: number }
 
 const LIFE = 10 * 60
 /** Where the app goes on after Google, by the name it asked with: never an address from the request. */
@@ -14,7 +18,11 @@ const PAGES: Record<string, string> = {
   signin: '/google', password: '/settings/password', email: '/settings/email', delete: '/settings',
 }
 
-export const googleEnabled = ({ config }: Ctx) => config.googleClientId !== '' && config.googleClientSecret !== ''
+export const googleEnabled = ({ config }: Ctx) => config.signInSite !== ''
+/** Only a subdomain of the site gets its cookie, so a local server has no button. */
+export const googleOffered = (c: Context, ctx: Ctx) =>
+  googleEnabled(ctx) && new URL(c.req.url).hostname.endsWith(`.${new URL(ctx.config.signInSite).hostname}`)
+const seconds = (ctx: Ctx) => Math.floor(ctx.now().getTime() / 1000)
 
 // The browser alone holds both cookies, so nobody can hand it a sign-in that was started or finished elsewhere.
 // Plain http is only ever a local server, where a browser may refuse a secure cookie.
@@ -26,46 +34,30 @@ const drop = (c: Context, name: string) => {
   deleteCookie(c, name, { path: '/', ...(isHttps(c) && { secure: true, prefix: 'host' as const }) })
 }
 
-/** What goes to Google comes from the cookie's secret, so nothing has to be kept here in between. */
-function secretsOf(ctx: Ctx, secret: string) {
-  const derive = (name: string) => createHmac('sha256', ctx.config.jwtSecret).update(`google ${name} ${secret}`).digest('base64url')
-  return { state: derive('state'), nonce: derive('nonce'), verifier: derive('verifier') }
-}
-const callbackOf = (c: Context) => `${new URL(c.req.url).origin}/api/v1/auth/google/callback`
-
-/** Sends the browser to Google to pick an account. */
+/** Sends the browser to the site, which sends it on to Google to pick an account. */
 export function startGoogle(c: Context, ctx: Ctx) {
   const to = c.req.query('to') ?? ''
-  const secret = randomBytes(32).toString('base64url')
-  const { state, nonce, verifier } = secretsOf(ctx, secret)
-  put(c, 'google_start', `${Object.hasOwn(PAGES, to) ? to : 'signin'}.${secret}`)
-  return c.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${new URLSearchParams({
-    client_id: ctx.config.googleClientId,
-    redirect_uri: callbackOf(c),
-    response_type: 'code',
-    scope: 'openid email',
-    prompt: 'select_account',
-    state,
-    nonce,
-    code_challenge: createHash('sha256').update(verifier).digest('base64url'),
-    code_challenge_method: 'S256',
-  })}`)
+  const at = seconds(ctx)
+  const start: Start = { type: 'google_start', to: Object.hasOwn(PAGES, to) ? to : 'signin', at, exp: at + LIFE }
+  put(c, 'google_start', sign(ctx.config.jwtSecret, start))
+  const next = `${new URL(c.req.url).origin}/api/v1/auth/google/callback`
+  return c.redirect(`${ctx.config.signInSite}/api/auth/login?${new URLSearchParams({ next })}`)
 }
 
-/** Google sends the browser back here. What it says about the person goes into a cookie, and the app goes on from there. */
+/** The site sends the browser back here. Who it is goes into a cookie, and the app goes on from there. */
 export async function finishGoogle(c: Context, ctx: Ctx) {
-  const [to = '', secret = ''] = (take(c, 'google_start') ?? '').split('.')
+  const start = readToken<Start>(ctx, take(c, 'google_start') ?? '')
   drop(c, 'google_start')
-  const back = (outcome: 'ok' | 'cancelled' | 'failed') => c.redirect(`${Object.hasOwn(PAGES, to) ? PAGES[to] : PAGES.signin}?google=${outcome}`)
-  const { state, nonce, verifier } = secretsOf(ctx, secret)
-  const given = Buffer.from(c.req.query('state') ?? '')
-  if (!secret || given.length !== state.length || !timingSafeEqual(given, Buffer.from(state))) return back('failed')
-  if (c.req.query('error') === 'access_denied') return back('cancelled')
-  const code = c.req.query('code')
-  if (!code) return back('failed')
+  if (start?.type !== 'google_start') return c.redirect(`${PAGES.signin}?google=failed`)
+  const back = (outcome: 'ok' | 'cancelled' | 'failed') => c.redirect(`${PAGES[start.to]}?google=${outcome}`)
+
+  const session = getCookie(c, SITE_SESSION) ?? ''
+  // A session lasts a month. Only one made since the start says that someone was at Google just now: with an
+  // older one, or none, they closed it.
+  if (!(madeAt(session) >= start.at)) return back('cancelled')
   try {
-    const { sub, email } = await identify(ctx, { code, code_verifier: verifier, redirect_uri: callbackOf(c) }, nonce)
-    const ticket: Ticket = { type: 'google', sub, email, exp: Math.floor(ctx.now().getTime() / 1000) + LIFE }
+    const { sub, email } = await identify(ctx, session)
+    const ticket: Ticket = { type: 'google', sub, email, exp: seconds(ctx) + LIFE }
     put(c, 'google', sign(ctx.config.jwtSecret, ticket))
     return back('ok')
   } catch (err) {
@@ -74,26 +66,26 @@ export async function finishGoogle(c: Context, ctx: Ctx) {
   }
 }
 
-async function identify(ctx: Ctx, grant: Record<string, string>, nonce: string): Promise<Identity> {
-  const { googleClientId, googleClientSecret } = ctx.config
-  const res = await ctx.fetch('https://oauth2.googleapis.com/token', {
-    method: 'POST',
-    body: new URLSearchParams({ ...grant, grant_type: 'authorization_code', client_id: googleClientId, client_secret: googleClientSecret }),
+/** When a session was made, in Unix seconds. Believed only once the site has recognised the session it is from. */
+function madeAt(session: string): number {
+  try {
+    return Number(JSON.parse(Buffer.from(session.split('.')[0]!, 'base64url').toString()).iat)
+  } catch {
+    return NaN
+  }
+}
+
+async function identify(ctx: Ctx, session: string): Promise<Identity> {
+  const res = await ctx.fetch(`${ctx.config.signInSite}/api/auth/me`, {
+    headers: { Cookie: `${SITE_SESSION}=${session}` },
+    // The cookie goes nowhere else. Workers don't know 'error', and a redirect isn't ok either.
+    redirect: 'manual',
     signal: AbortSignal.timeout(10_000),
   })
-  const answer = (await res.json()) as { id_token?: string; error?: string }
-  if (!res.ok || !answer.id_token) throw new Error(`token endpoint answered ${res.status} ${answer.error ?? ''}`)
-  // It came straight from Google over TLS, which OpenID Connect takes in place of checking its signature.
-  const claims = JSON.parse(Buffer.from(answer.id_token.split('.')[1] ?? '', 'base64url').toString())
-  const wrong = !['https://accounts.google.com', 'accounts.google.com'].includes(claims.iss) ? 'issuer'
-    : claims.aud !== googleClientId ? 'audience'
-      : !(claims.exp > ctx.now().getTime() / 1000) ? 'expiry'
-        : claims.nonce !== nonce ? 'nonce'
-          : typeof claims.sub !== 'string' || !claims.sub ? 'subject'
-            : typeof claims.email !== 'string' || claims.email_verified !== true ? 'email'
-              : undefined
-  if (wrong) throw new Error(`id token has the wrong ${wrong}`)
-  return { sub: claims.sub, email: claims.email }
+  if (!res.ok) throw new Error(`the sign-in site answered ${res.status}`)
+  const { user } = (await res.json()) as { user?: { sub?: unknown; email?: unknown } | null }
+  if (typeof user?.sub !== 'string' || !user.sub || typeof user.email !== 'string' || !user.email) throw new Error('the sign-in site knows no such session')
+  return { sub: user.sub, email: user.email }
 }
 
 /** Who this browser showed to be at Google in the last ten minutes. */

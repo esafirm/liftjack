@@ -51,7 +51,7 @@ export function server(options: { config?: Partial<Config>; now?: string; fetch?
     fetch: options.fetch ?? (async () => { throw new Error('no internet in tests') }),
     config: {
       jwtSecret: 'a-test-secret-of-at-least-32-characters', jwtExpiry: 3600, registration: 'open', demoMode: false,
-      inviteCode: '', termsUrl: '', privacyUrl: '', googleClientId: '', googleClientSecret: '', version: 'test', ...options.config,
+      inviteCode: '', termsUrl: '', privacyUrl: '', signInSite: '', version: 'test', ...options.config,
     },
   }
   migrate(ctx.db)

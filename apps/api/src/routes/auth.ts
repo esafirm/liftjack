@@ -1,7 +1,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto'
 import type { App, Ctx } from '../context.ts'
 import { ApiError } from '../errors.ts'
-import { finishGoogle, forgetGoogle, googleEnabled, googleIdentity, startGoogle } from '../google.ts'
+import { finishGoogle, forgetGoogle, googleEnabled, googleIdentity, googleOffered, startGoogle } from '../google.ts'
 import { checkPassword, hashPassword, passwordTooLong } from '../password.ts'
 import { addressOf, limitByAddress, Limiter } from '../ratelimit.ts'
 import { revokeRefreshToken, spendRefreshToken, startSession } from '../stores/refresh.ts'
@@ -79,7 +79,7 @@ export function authRoutes(api: App, ctx: Ctx) {
       log_client_id: true,
       onboarding: true,
       hide_sections: true,
-      ...(googleEnabled(ctx) && { google_sign_in: true }),
+      ...(googleOffered(c, ctx) && { google_sign_in: true }),
       ...(config.inviteCode && { invite_required: true }),
       ...(consentRequired && { terms_url: config.termsUrl, privacy_url: config.privacyUrl }),
     },

@@ -17,8 +17,7 @@ export type Env = {
   INVITE_CODE?: string
   TERMS_URL?: string
   PRIVACY_URL?: string
-  GOOGLE_CLIENT_ID?: string
-  GOOGLE_CLIENT_SECRET?: string
+  SIGN_IN_SITE?: string
   VERSION?: string
 }
 
@@ -35,8 +34,7 @@ function configOf(env: Env): Config {
     inviteCode: env.INVITE_CODE ?? '',
     termsUrl: env.TERMS_URL ?? '',
     privacyUrl: env.PRIVACY_URL ?? '',
-    googleClientId: env.GOOGLE_CLIENT_ID ?? '',
-    googleClientSecret: env.GOOGLE_CLIENT_SECRET ?? '',
+    signInSite: env.SIGN_IN_SITE ?? '',
     version: env.VERSION ?? 'dev',
   }
 }

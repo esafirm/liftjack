@@ -11,9 +11,8 @@ export type Config = {
   inviteCode: string
   termsUrl: string
   privacyUrl: string
-  /** The OAuth client of Google's console. Sign in with Google is off unless both are set. */
-  googleClientId: string
-  googleClientSecret: string
+  /** The site that asks Google for us, such as https://example.com. Sign in with Google is off without one. */
+  signInSite: string
   version: string
 }
 

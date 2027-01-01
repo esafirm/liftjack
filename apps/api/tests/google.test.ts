@@ -1,28 +1,30 @@
-import { createHash } from 'node:crypto'
 import { expect, test } from 'vitest'
 import type { Config } from '../src/context.ts'
 import { server } from './server.ts'
 
-const ORIGIN = 'https://lift.example'
+const ORIGIN = 'https://lift.example.com'
 const PASSWORD = 'correct horse battery'
-const ON = { googleClientId: 'client-id', googleClientSecret: 'client-secret' }
+const SITE = 'https://example.com'
+const ON = { signInSite: SITE }
 
-/** A server whose Google answers for `person`, and a browser that keeps its cookies. */
+/** A server whose sign-in site answers for `person`, and a browser that keeps its cookies. */
 function setup(config: Partial<Config> = {}) {
-  const person: Record<string, unknown> = { sub: 'g-1', email: 'Sam@Gmail.com', email_verified: true }
-  /** What the id token says besides, to get it wrong. */
-  const claims: Record<string, unknown> = {}
-  const asked: URLSearchParams[] = []
-  let nonce = ''
+  const person: Record<string, unknown> = { sub: 'g-1', email: 'Sam@Gmail.com', name: 'Sam', picture: '' }
+  /** Who the site made each of its sessions for. */
+  const sessions = new Map<string, Record<string, unknown>>()
+  /** What it answers instead, to get it wrong. */
+  const site: { answer?: () => Response } = {}
   const s = server({
     config: { ...ON, ...config },
     fetch: async (url, init) => {
-      expect(String(url)).toBe('https://oauth2.googleapis.com/token')
-      asked.push(init!.body as URLSearchParams)
-      const token = { iss: 'https://accounts.google.com', aud: 'client-id', exp: s.ctx.now().getTime() / 1000 + 60, nonce, ...person, ...claims }
-      return Response.json({ id_token: `h.${Buffer.from(JSON.stringify(token)).toString('base64url')}.s` })
+      expect(String(url)).toBe(`${SITE}/api/auth/me`)
+      expect(init!.redirect).toBe('manual')
+      const session = new Headers(init!.headers).get('Cookie')!.replace(/^mn_session=/, '')
+      return site.answer?.() ?? Response.json({ user: sessions.get(session) ?? null })
     },
   })
+  const at = () => Math.floor(s.ctx.now().getTime() / 1000)
+  const payload = (claims: object) => Buffer.from(JSON.stringify(claims)).toString('base64url')
 
   function browser(origin = ORIGIN) {
     const jar = new Map<string, string>()
@@ -43,43 +45,45 @@ function setup(config: Partial<Config> = {}) {
       const json: any = res.status === 302 ? undefined : await res.json()
       return { status: res.status, body: json, data: json?.data, headers: res.headers, to: res.headers.get('Location') ?? '' }
     }
-    /** To Google, which sends it back. */
-    async function toGoogle(to = 'signin') {
-      const google = new URL((await call('GET', `/auth/google/start?to=${to}`)).to)
-      nonce = google.searchParams.get('nonce')!
-      return google
+    const start = async (to = 'signin') => new URL((await call('GET', `/auth/google/start?to=${to}`)).to)
+    const back = () => call('GET', '/auth/google/callback')
+    /** What the site leaves once Google said who it is. */
+    function signIn(iat = at()) {
+      const session = `${payload({ ...person, iat })}.signature-${sessions.size}`
+      sessions.set(session, { ...person })
+      jar.set('mn_session', session)
     }
     async function google(to?: string) {
-      const { searchParams } = await toGoogle(to)
-      return call('GET', `/auth/google/callback?code=c-1&state=${searchParams.get('state')}`)
+      await start(to)
+      signIn()
+      return back()
     }
     const finish = (body = {}) => call('POST', '/auth/google/finish', body)
-    return { call, toGoogle, google, finish, jar }
+    return { call, start, back, signIn, google, finish, jar }
   }
-  return { ...s, person, claims, asked, browser }
+  return { ...s, person, site, at, payload, browser }
 }
 
-test('is off, and not offered, until both settings are there', async () => {
-  const off = server({ config: { googleClientId: 'client-id' } })
+test('is off without a site to ask, and offered only on its subdomains', async () => {
+  const off = server()
   expect((await off.call('GET', '/info')).data).not.toHaveProperty('google_sign_in')
   expect((await off.call('GET', '/auth/google/start')).status).toBe(401)
-  expect((await server({ config: ON }).call('GET', '/info')).data.google_sign_in).toBe(true)
+  const s = setup()
+  expect((await s.browser().call('GET', '/info')).data.google_sign_in).toBe(true)
+  for (const origin of ['http://localhost:8787', 'https://notexample.com', 'https://lift.example.com.evil.example']) {
+    expect((await s.browser(origin).call('GET', '/info')).data).not.toHaveProperty('google_sign_in')
+  }
 })
 
 test('signs someone new up, without a password, then in again', async () => {
   const s = setup({ registration: 'first-user' })
   const b = s.browser()
-  const google = await b.toGoogle()
-  expect(google.origin + google.pathname).toBe('https://accounts.google.com/o/oauth2/v2/auth')
-  expect(Object.fromEntries(google.searchParams)).toMatchObject({
-    client_id: 'client-id', redirect_uri: `${ORIGIN}/api/v1/auth/google/callback`, response_type: 'code', scope: 'openid email', code_challenge_method: 'S256',
-  })
-  const back = await b.call('GET', `/auth/google/callback?code=c-1&state=${google.searchParams.get('state')}`)
+  const site = await b.start()
+  expect(site.origin + site.pathname).toBe(`${SITE}/api/auth/login`)
+  expect(Object.fromEntries(site.searchParams)).toEqual({ next: `${ORIGIN}/api/v1/auth/google/callback` })
+  b.signIn()
+  const back = await b.back()
   expect([back.status, back.to]).toEqual([302, '/google?google=ok'])
-  expect(Object.fromEntries(s.asked[0]!)).toMatchObject({
-    grant_type: 'authorization_code', code: 'c-1', client_id: 'client-id', client_secret: 'client-secret', redirect_uri: `${ORIGIN}/api/v1/auth/google/callback`,
-  })
-  expect(createHash('sha256').update(s.asked[0]!.get('code_verifier')!).digest('base64url')).toBe(google.searchParams.get('code_challenge'))
 
   const a = await b.finish()
   expect(a.data.user).toMatchObject({ email: 'Sam@Gmail.com', is_admin: true, has_password: false })
@@ -145,16 +149,13 @@ test('a new account still needs the invite code and the agreement', async () => 
 test('only the browser that started it can come back, and only it can finish', async () => {
   const s = setup()
   const b = s.browser()
-  const google = await b.toGoogle()
-  const callback = `/auth/google/callback?code=c-1&state=${google.searchParams.get('state')}`
   const other = s.browser()
-  expect((await other.call('GET', callback)).to).toBe('/google?google=failed')
-  await other.toGoogle()
-  expect((await other.call('GET', callback)).to).toBe('/google?google=failed')
-  expect(s.asked).toHaveLength(0)
+  other.signIn()
+  expect((await other.back()).to).toBe('/google?google=failed')
   await b.google()
+  expect((await b.back()).to).toBe('/google?google=failed')
   expect((await other.finish()).body.code).toBe('GOOGLE_SIGN_IN_EXPIRED')
-  expect([...b.jar.keys()]).toEqual(['__Host-google'])
+  expect([...b.jar.keys()].sort()).toEqual(['__Host-google', 'mn_session'])
 })
 
 test('its cookies are out of reach of scripts and other sites, and last ten minutes', async () => {
@@ -170,20 +171,49 @@ test('its cookies are out of reach of scripts and other sites, and last ten minu
 })
 
 test('a local server on plain http works too', async () => {
-  const b = setup().browser('http://localhost:8789')
+  const b = setup().browser('http://lift.example.com:8789')
   expect((await b.google()).to).toBe('/google?google=ok')
   expect((await b.finish()).status).toBe(200)
 })
 
-test.each([
-  ['issuer', { iss: 'https://evil.example' }], ['audience', { aud: 'another-app' }], ['expiry', { exp: 1 }], ['nonce', { nonce: 'another' }],
-  ['subject', { sub: '' }], ['email', { email_verified: false }],
-])('refuses an id token with the wrong %s', async (_, wrong) => {
+test('a session from before is no answer, as Google was closed', async () => {
   const s = setup()
-  Object.assign(s.claims, wrong)
   const b = s.browser()
-  expect((await b.google()).to).toBe('/google?google=failed')
+  await b.start('email')
+  expect((await b.back()).to).toBe('/settings/email?google=cancelled')
+  b.signIn(s.at() - 1)
+  await b.start('email')
+  expect((await b.back()).to).toBe('/settings/email?google=cancelled')
+  for (const session of ['', 'x', '.', 'bnVsbA.x', `${s.payload({ iat: 'soon' })}.x`]) {
+    await b.start()
+    b.jar.set('mn_session', session)
+    expect((await b.back()).to).toBe('/google?google=cancelled')
+  }
   expect((await b.finish()).body.code).toBe('GOOGLE_SIGN_IN_EXPIRED')
+})
+
+test('the site has the last word on whose session it is', async () => {
+  const s = setup()
+  const b = s.browser()
+  // As fresh as can be, but the site never made it.
+  await b.start()
+  b.jar.set('mn_session', `${s.payload({ sub: 'g-9', email: 'kim@gmail.com', iat: s.at() })}.forged`)
+  expect((await b.back()).to).toBe('/google?google=failed')
+  for (const answer of [
+    () => new Response('down', { status: 503 }), () => new Response(null, { status: 302, headers: { Location: 'https://evil.example' } }), () => new Response('<html>'), () => Response.json({}),
+    () => Response.json({ user: { sub: '', email: 'sam@gmail.com' } }), () => Response.json({ user: { sub: 'g-1' } }),
+  ]) {
+    s.site.answer = answer
+    expect((await b.google()).to).toBe('/google?google=failed')
+  }
+  expect((await b.finish()).body.code).toBe('GOOGLE_SIGN_IN_EXPIRED')
+})
+
+test('leaves the session of the site alone', async () => {
+  const b = setup().browser()
+  const cookies = [...(await b.google()).headers.getSetCookie(), ...(await b.finish()).headers.getSetCookie()]
+  expect(cookies.length).toBeGreaterThan(1)
+  for (const cookie of cookies) expect(cookie).not.toContain('mn_session')
 })
 
 test('goes back to where it was asked from, and nowhere else', async () => {
@@ -191,8 +221,6 @@ test('goes back to where it was asked from, and nowhere else', async () => {
   const b = s.browser()
   expect((await b.google('delete')).to).toBe('/settings?google=ok')
   for (const to of ['https://evil.example', '__proto__', 'constructor', '']) expect((await b.google(encodeURIComponent(to))).to).toBe('/google?google=ok')
-  const { searchParams } = await b.toGoogle('email')
-  expect((await b.call('GET', `/auth/google/callback?error=access_denied&state=${searchParams.get('state')}`)).to).toBe('/settings/email?google=cancelled')
 })
 
 test('without a password, Google confirms a change to the account, and the same person at Google', async () => {

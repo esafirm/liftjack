@@ -6,7 +6,7 @@ Liftjack is run by whoever set up the server you sign in to. That person can rea
 
 **What leaves the server:** when you search for a food or scan a barcode, the server sends the words or the number to [Open Food Facts](https://world.openfoodfacts.org), without your name or account. Your browser loads the product pictures from there, so Open Food Facts sees your IP address.
 
-If you sign in with Google, Google learns that you did, and tells the server your id and email address there, nothing else. No Google code runs in the app.
+If you sign in with Google, menolakngantor.fyi asks Google who you are and keeps a cookie for its apps for 30 days. Liftjack stores only the id and email address from it. No Google code runs in the app.
 
 **What is not there:** no ads, no analytics and no trackers in the app. Cloudflare keeps short-lived logs of requests to the server.
 
