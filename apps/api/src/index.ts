@@ -59,7 +59,13 @@ export class Database extends DurableObject<Env> {
 
 export default {
   async fetch(request, env) {
-    const { pathname } = new URL(request.url)
+    const url = new URL(request.url)
+    // Only Cloudflare sets this header, so a local server stays on http.
+    if (request.headers.get('cf-visitor')?.includes('"http"')) {
+      url.protocol = 'https:'
+      return Response.redirect(url.href, 308)
+    }
+    const { pathname } = url
     if (pathname === '/health' || pathname.startsWith('/api/')) {
       return env.DATABASE.get(env.DATABASE.idFromName('main')).fetch(request)
     }
