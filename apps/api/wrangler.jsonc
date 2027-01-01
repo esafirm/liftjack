@@ -1,0 +1,24 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "liftjack",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // The Expo web export. A path that is not a file goes to the Worker, which answers with the app's page.
+  "assets": {
+    "directory": "../app/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "none",
+    "run_worker_first": ["/api/*", "/health"]
+  },
+  // All data is one SQLite database inside one Durable Object: free plan, real transactions.
+  "durable_objects": { "bindings": [{ "name": "DATABASE", "class_name": "Database" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Database"] }],
+  "vars": {
+    // open, first-user (the first account closes the door) or closed
+    "REGISTRATION": "first-user",
+    "DEMO_MODE": "false"
+  },
+  // JWT_SECRET is a secret: `wrangler secret put JWT_SECRET`, or .dev.vars locally.
+  "observability": { "enabled": true }
+}

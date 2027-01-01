@@ -1,0 +1,23 @@
+{
+  "name": "@lyftr/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8787",
+    "test": "vitest run --testTimeout=20000",
+    "type-check": "tsc --noEmit",
+    "web": "npm run export:web -w @lyftr/mobile",
+    "bundle": "wrangler deploy --dry-run --outdir .wrangler/bundle"
+  },
+  "dependencies": {
+    "hono": "^5.0.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261229.1",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.2.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

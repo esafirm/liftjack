@@ -1,0 +1,25 @@
+# Cloudflare's rules for the files of the web export. Answers of the API get theirs in apps/api/src/app.ts.
+#
+# Content-Security-Policy, where it is looser than 'self':
+#   script-src 'wasm-unsafe-eval'  the barcode scanner is WebAssembly. The export has no inline script.
+#   style-src 'unsafe-inline'      react-native-web adds its styles as the app runs.
+#   img-src https: http:           food and exercise pictures come from other hosts.
+#   connect-src https: http:       a person can type another server's address. blob: reads back a resized photo.
+#   worker-src blob:               the scanner starts its worker from a blob.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; font-src 'self' data:; connect-src 'self' blob: https: http:; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=(), usb=()
+
+# The names hold a hash of the content, so a changed file is another address. Nothing above sets
+# Cache-Control, as two matching rules would be joined into one contradicting header. Everything else
+# keeps Cloudflare's default, which asks again each time (max-age=0, must-revalidate): the app's page is
+# served under any path, and it names the current bundle.
+/_expo/static/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+# A clip is replaced under the same name, so it is kept for a week, not for good.
+/clips/*
+  Cache-Control: public, max-age=604800
