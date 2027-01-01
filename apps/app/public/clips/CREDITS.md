@@ -1,6 +1,8 @@
 # Exercise clips
 
-The videos and stills in this folder are not covered by the app's MIT license.
+## Filmed
+
+These videos and stills are not covered by the app's MIT license.
 
 They come from wger (https://wger.de), were filmed by Goulart, and are licensed under
 CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
@@ -89,3 +91,74 @@ File, and the wger video it was made from (https://wger.de/api/v2/video/<id>/):
 - triceps-dip: 64
 - triceps-pushdown: 135
 - walking-lunge: 209
+
+## Drawn, from the Flow Exercise Dataset
+
+Made from the key poses of the Flow Exercise Dataset
+(https://github.com/ozansozuozgit/flow-exercise-dataset), which its author gave to the public
+domain under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/).
+
+Changed here: lined up, cropped, and the movement between the poses added.
+
+File, and the id of its drawing:
+
+- assisted-dip: 0019
+- back-extension: 0488
+- band-curl: 0968
+- band-lateral-walk: 0628
+- band-shoulder-press: 0997
+- barbell-overhead-triceps-extension: 0092
+- barbell-shrug: 0095
+- barbell-thruster: 3305
+- bench-dip: 0129
+- bodyweight-lunge: 3470
+- butterfly-stretch: 1494
+- cable-crunch: 0175
+- cable-pull-through: 0196
+- calf-press: 0738
+- close-grip-bench-press: 0030
+- cross-body-hammer-curl: 0298
+- cross-body-shoulder-stretch: 0669
+- crunch: 0274
+- decline-pushup: 0279
+- decline-sit-up: 0282
+- diamond-pushup: 0283
+- dumbbell-calf-raise: 0417
+- dumbbell-squat: 0413
+- dumbbell-wrist-curl: 0401
+- ez-bar-curl: 0447
+- flutter-kick: 0459
+- glute-bridge: 3013
+- goblet-squat: 1760
+- hanging-leg-raise: 0475
+- incline-pushup: 0493
+- inverted-row: 0499
+- kettlebell-front-squat: 0533
+- kettlebell-windmill: 0554
+- knee-pushup: 3211
+- machine-back-extension: 0573
+- machine-biceps-curl: 0575
+- machine-crunch: 0595
+- neck-stretch: 1403
+- overhead-squat: 0069
+- pallof-press: 0979
+- pause-squat: 1462
+- pistol-squat: 1759
+- pushup: 0662
+- reverse-crunch: 0872
+- scapular-pull-up: 0688
+- side-plank: 0705
+- single-arm-cable-row: 0189
+- single-leg-calf-raise: 1387
+- single-leg-press: 1425
+- sit-up: 0735
+- smith-machine-calf-raise: 0763
+- stability-ball-crunch: 0271
+- stationary-bike: 2138
+- trap-bar-deadlift: 0811
+- wide-grip-bench-press: 0122
+- zercher-squat: 0127
+
+## Drawn for Liftjack
+
+Every other clip was made for this app and is under its MIT license.

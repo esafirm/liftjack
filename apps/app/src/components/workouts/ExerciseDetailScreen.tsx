@@ -17,10 +17,8 @@ import { ActionSheet, AppText, Button, Card, DetailPage, ErrorState, IconButton,
 import { knownExercise } from '../../lib/knownExercises'
 import { part } from '../../lib/pageTransition'
 import { clipOf } from '../../lib/clips'
-import { tutorialOf } from '../../lib/tutorials'
 import { ClipCredit } from './ClipCredit'
 import { ExerciseClip } from './ExerciseClip'
-import { WatchVideo } from './WatchVideo'
 import { MuscleDiagram } from './MuscleDiagram'
 import { HistorySection } from './history/HistorySection'
 import { client, useSettingsStore, useWorkoutSession } from '../../lib/liftjack'
@@ -324,7 +322,6 @@ export function ExerciseDetailScreen({ backFallback }: { backFallback: Href }) {
           exercise.category && titleCase(categoryLabel(exercise.category)),
         ].filter(Boolean).join(', ')}
       </AppText>
-      {tutorialOf(exercise.slug) ? <View className="mt-3 self-start"><WatchVideo exercise={exercise} /></View> : null}
       {custom && exercise.archived ? (
         <View className="mt-3">
           <AppText variant="caption" color="secondary">

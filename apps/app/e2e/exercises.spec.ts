@@ -116,23 +116,19 @@ test.describe('Exercise browser URL filters', () => {
   })
 })
 
-test('an exercise without a clip plays its YouTube video, and asks YouTube for nothing before that', async ({ page, request, workerAuth }) => {
-  const asked: string[] = []
-  await page.route(/youtube|ytimg|googlevideo/, (route) => { asked.push(route.request().url()); return route.fulfill({ contentType: 'text/html', body: 'player' }) })
+test('an exercise plays its clip on its own page, and nothing comes from another site', async ({ page, request, workerAuth, baseURL }) => {
+  const elsewhere: string[] = []
+  page.on('request', (r) => { if (/^https?:/.test(r.url()) && ![baseURL, API].some((own) => own && r.url().startsWith(new URL(own).origin))) elsewhere.push(r.url()) })
   const found = await (await request.get(`${API}/exercises?q=goblet`, { headers: { Authorization: `Bearer ${workerAuth.token}` } })).json()
   const exercise = found.data.find((e: { slug: string }) => e.slug === 'goblet-squat')
+  // Playwright's Chromium has no H.264, so the file arriving is what can be seen here.
+  const clip = page.waitForResponse((r) => r.url().endsWith('/clips/goblet-squat.mp4'))
   await page.goto(`/workouts/exercise/${exercise.id}`)
-  const watch = page.getByRole('button', { name: 'Watch video' })
-  await expect(watch).toBeVisible()
-  expect(asked).toEqual([])
-
-  await watch.click()
-  const dialog = page.getByRole('dialog', { name: 'Goblet Squat' })
-  await expect(dialog.locator('iframe').contentFrame().getByText('player')).toBeVisible()
-  expect(asked[0]).toMatch(/^https:\/\/www\.youtube-nocookie\.com\/embed\/zBV3ceGyAxw\?/)
-  await expect(dialog.getByRole('link', { name: 'Video: PureGym, on YouTube' })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=zBV3ceGyAxw')
-  await dialog.getByRole('button', { name: 'Close' }).click()
-  await expect(page.locator('iframe')).toHaveCount(0)
+  const answer = await clip
+  expect(answer.ok()).toBe(true)
+  expect(answer.headers()['content-type']).toBe('video/mp4')
+  await expect(page.getByRole('heading', { name: 'Goblet Squat' })).toBeVisible()
+  expect(elsewhere).toEqual([])
 })
 
 // Scrolling the library to its end pages through the whole catalogue, 50 at a time.
