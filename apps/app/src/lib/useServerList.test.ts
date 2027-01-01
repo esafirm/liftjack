@@ -1,5 +1,5 @@
 import { renderHook, act, waitFor } from '@testing-library/react-native'
-import { useServerList } from '@lyftr/shared'
+import { useServerList } from '@liftjack/shared'
 
 // Lives here for the same reason useAsyncAction.test.ts does: packages/shared is plain
 // ts-jest with no renderer, and mobile already has @testing-library/react-native.
@@ -27,7 +27,7 @@ describe('useServerList — a page that never arrived', () => {
     expect(result.current.items).toEqual([])
     // The fallback would be wrong here — a timeout has no response body, and the whole
     // point is that the screen can tell this apart from a genuinely empty list.
-    expect(result.current.error).toBe("The server didn't respond in time. Try again in a moment.")
+    expect(result.current.error).toBe("Liftjack didn't answer in time. Try again in a moment.")
   })
 
   it('keeps the pages that did arrive when a later one fails', async () => {

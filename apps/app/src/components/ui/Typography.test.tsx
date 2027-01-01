@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react-native'
 import mockAsyncStorage from '@react-native-async-storage/async-storage/jest/async-storage-mock'
 import { AppText } from './Typography'
 
-// useTheme reaches lib/lyftr, which needs storage and expo-router (see ErrorState.test.tsx).
+// useTheme reaches lib/liftjack, which needs storage and expo-router (see ErrorState.test.tsx).
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), navigate: jest.fn(), replace: jest.fn() },
 }))

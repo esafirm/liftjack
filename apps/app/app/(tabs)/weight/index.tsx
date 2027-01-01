@@ -1,16 +1,16 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ActivityIndicator, FlatList, Platform, Pressable, RefreshControl, ScrollView, Text, useWindowDimensions, View, type NativeScrollEvent, type ScrollViewInstance, type NativeSyntheticEvent, type ViewStyle } from 'react-native'
+import { ActivityIndicator, FlatList, Platform, Pressable, RefreshControl, ScrollView, useWindowDimensions, View, type NativeScrollEvent, type ScrollViewInstance, type NativeSyntheticEvent, type ViewStyle } from 'react-native'
 import Animated, { LinearTransition } from 'react-native-reanimated'
 import { useFocusEffect } from 'expo-router'
 import * as Haptics from 'expo-haptics'
 import {
-  Activity, ArrowDown, ArrowUp, Calendar, CloudOff, Minus, Scale, Sunrise,
-  TrendingDown, TrendingUp, X,
+  CloudOff,
+  X,
 } from '../../../src/components/ui/icons'
-import { uiMessage, useAsyncAction, mergePendingWeights, daysAgoStr, displayToLbs, displayWeight, maxWeight, todayStr, weightError, weightShort, type WeightLog, type WeightOutboxEntry, type WeightStats, entryDay, weighInConflict, withinCap, dayToLocalDate, BODYWEIGHT_STEP, clampStep, formatDay, formatDate, formatNumber, useTranslation, type UiMessage } from '@lyftr/shared'
+import { uiMessage, useAsyncAction, mergePendingWeights, daysAgoStr, displayToLbs, displayWeight, maxWeight, todayStr, weightError, weightShort, type WeightLog, type WeightOutboxEntry, type WeightStats, entryDay, weighInConflict, withinCap, dayToLocalDate, BODYWEIGHT_STEP, clampStep, formatDay, formatDate, formatNumber, useTranslation, type UiMessage } from '@liftjack/shared'
 import { Alert,
-  AppText, BarbellBroken, Button, Card, DateInput, EmptyState, ErrorState, Field, Label, NumberField, KeyboardDoneAccessory, RequiredLegend,
-  KEYBOARD_DONE_ID, PageHeader, Screen, scrollBleed, SegmentedControl, Skeleton, StatFailure, StepperTile, Toast,
+  AppText, BarbellBroken, Button, Card, DateInput, EmptyState, ErrorState, Field, NumberField, KeyboardDoneAccessory,
+  KEYBOARD_DONE_ID, PageHeader, Screen, scrollBleed, SegmentedControl, Skeleton, StatFailure, StatTile, StepperTile, Toast,
 } from '../../../src/components/ui'
 import { ExerciseHistoryChart, type ChartPoint } from '../../../src/components/workouts/ExerciseHistoryChart'
 import { WeightEntryRow } from '../../../src/components/weight/WeightEntryRow'
@@ -19,11 +19,11 @@ import { useMotion } from '../../../src/lib/useMotion'
 import { PendingLogRow } from '../../../src/components/uploads/PendingLogRow'
 import { WeightSkeleton } from '../../../src/components/weight/WeightSkeleton'
 import { useServerInfiniteList } from '../../../src/hooks/useServerInfiniteList'
-import { client, useAuthStore, SERVER_URL, useSettingsStore } from '../../../src/lib/lyftr'
+import { client, useAuthStore, SERVER_URL, useSettingsStore } from '../../../src/lib/liftjack'
 import { useLogUploads } from '../../../src/lib/pendingUploads'
 import { saveWeightLog } from '../../../src/lib/saveLog'
 import { weightHistory } from '../../../src/lib/weightHistory'
-import { semanticInk, trendInk } from '../../../src/theme/theme'
+import { semanticInk } from '../../../src/theme/theme'
 import { useTheme } from '../../../src/theme/useTheme'
 import { useBreakpoint } from '../../../src/lib/useBreakpoint'
 import { useSessionPillInset } from '../../../src/components/workouts/SessionPill'
@@ -49,7 +49,7 @@ export default function Weight() {
   const fetchSettings = useSettingsStore((s) => s.fetch)
   const unit = settings.weight_unit
   const wUnit = weightShort(unit)
-  const { colors, accent, brand, isDark, mode } = useTheme()
+  const { colors, accent, isDark } = useTheme()
   // Web from lg: figures and trend on the left, log and history on the right. Below lg, and on
   // every native device, the phone's single column.
   const { lg, xl } = useBreakpoint()
@@ -367,22 +367,9 @@ export default function Weight() {
   const min = displayWeight(minLbs, unit)
   const max = displayWeight(maxLbs, unit)
 
-  const TrendIcon = change === 0 ? Minus : change < 0 ? TrendingDown : TrendingUp
-  // Weight loss is framed positive (green); gain negative (red); flat is muted.
-  const trendPill =
-    change === 0
-      ? 'bg-surface-muted border-surface-border'
-      : change < 0
-        ? 'bg-success-500/10 border-success-500/20'
-        : 'bg-error-500/10 border-error-500/20'
-  const trendText = change === 0 ? colors.txMuted : trendInk(change, mode)
   const changeKey = change === 0 ? 'weight.hero.changeNone' : change < 0 ? 'weight.hero.changeLost' : 'weight.hero.changeGained'
 
-  const statCards = [
-    { id: 'avg' as const, value: avg, icon: Activity, color: accent },
-    { id: 'low' as const, value: min, icon: ArrowDown, color: brand.successSoft },
-    { id: 'high' as const, value: max, icon: ArrowUp, color: brand.errorSoft },
-  ]
+  const statCards = [{ id: 'avg', value: avg }, { id: 'low', value: min }, { id: 'high', value: max }] as const
   const periodOptions = PERIODS.map((p) => ({ value: p, label: t(`weight.period.chip.${p}`) }))
   const error = badWeight == null ? null : weightError(badWeight, unit)
 
@@ -405,26 +392,13 @@ export default function Weight() {
     )
   }
 
-  const header = (
-    <PageHeader
-      title={t('weight.title')}
-      action={
-        <View className="flex-row items-center gap-1.5 rounded-full border border-brand-500/25 bg-brand-500/10 px-3 py-1">
-          <Calendar size={12} color={accent} />
-          <AppText variant="caption" color="brand">{wUnit}</AppText>
-        </View>
-      }
-    />
-  )
+  const header = <PageHeader title={t('weight.title')} />
 
   // Quick log — kept at the top so entry is reachable on first paint.
   const logCard = (
     <Card>
       <View className="mb-3 flex-row items-center justify-between">
-        <View className="flex-row items-center gap-2">
-          <Scale size={16} color={accent} />
-          <AppText variant="bodySemibold">{t('weight.log.title')}</AppText>
-        </View>
+        <AppText variant="heading">{t('weight.log.title')}</AppText>
         {items.length > 0 ? (
           <AppText variant="caption" color="muted">
             {t('weight.log.last', { weight: displayWeight(items[0].weight, unit), unit: wUnit })}
@@ -433,11 +407,8 @@ export default function Weight() {
       </View>
 
       <View className="gap-3">
-        <RequiredLegend />
         <StepperTile
-          icon={Scale}
           label={t('common.weightWithUnit', { unit: wUnit })}
-          required
           name={t('common.weightName')}
           step={BODYWEIGHT_STEP}
           onStep={(d) => setNewWeight(String(clampStep(parseFloat(newWeight) || 0, d, { min: 0, max: maxWeight(unit) })))}
@@ -454,7 +425,7 @@ export default function Weight() {
         </StepperTile>
 
         {showNotes ? (
-          <View className="gap-2 rounded-xl border border-surface-border bg-surface-overlay p-3">
+          <View className="gap-3">
             <View className="mb-1 flex-row items-center justify-between">
               <AppText variant="caption" color="secondary">{t('weight.log.dateAndNote')}</AppText>
               <Pressable onPress={() => { setShowNotes(false); replacesRef.current = null }} hitSlop={8} className="p-1 active:opacity-60" accessibilityLabel={t('weight.log.collapse')}>
@@ -470,13 +441,7 @@ export default function Weight() {
             />
           </View>
         ) : (
-          <Pressable
-            onPress={() => setShowNotes(true)}
-            className="h-11 flex-row items-center justify-center gap-2 rounded-xl border border-surface-border bg-surface-overlay active:scale-[0.99]"
-          >
-            <Calendar size={16} color={colors.txMuted} />
-            <AppText variant="body" color="secondary">{t('weight.log.addDateAndNote')}</AppText>
-          </Pressable>
+          <Button variant="ghost" title={t('weight.log.addDateAndNote')} onPress={() => setShowNotes(true)} />
         )}
 
         {error || log.error ? (
@@ -505,17 +470,13 @@ export default function Weight() {
           loading={log.busy}
           disabled={!(parseFloat(newWeight) > 0) || log.busy}
         />
-        <View className="flex-row items-center justify-center gap-1.5">
-          <Sunrise size={14} color={brand.warningSoft} />
-          <AppText variant="caption" color="muted">{t('weight.log.tip')}</AppText>
-        </View>
       </View>
     </Card>
   )
 
   // Current-weight hero
   const hero = (
-    <Card className={`border-brand-500/20 bg-brand-500/5${figuresRow ? ' flex-1' : ''}`}>
+    <View className={figuresRow ? 'flex-1' : ''}>
       {items.length === 0 && loadFailed ? (
         // Empty and unreachable look identical from here, so the empty copy
         // cannot be the default: it told someone with years of entries they had
@@ -527,60 +488,30 @@ export default function Weight() {
           retrying={retrying}
         />
       ) : items.length === 0 ? (
-        <View>
-          <Label>{t('weight.hero.current')}</Label>
-          <EmptyState compact icon={Scale} title={t('weight.hero.empty')} />
-        </View>
+        <EmptyState compact title={t('weight.hero.empty')} />
       ) : (
         <>
-          {/* In the xl row the hero is narrow, so a long figure pushes the pill underneath. */}
-          <View className={`flex-row items-start justify-between${figuresRow ? ' flex-wrap gap-2' : ''}`}>
-            <View>
-              <Label className="mb-2">{t('weight.hero.current')}</Label>
-              <View className="flex-row items-end gap-2">
-                <AppText variant="display" style={{ fontSize: 40, lineHeight: 44, fontVariant: ['tabular-nums'] }}>{currentKnown ? current : '—'}</AppText>
-                {currentKnown ? <AppText variant="body" color="muted" className="mb-1.5">{wUnit}</AppText> : null}
-              </View>
-            </View>
-            {changeKnown ? (
-              <View className={`flex-row items-center gap-1.5 rounded-lg border px-3 py-1.5 ${trendPill}`}>
-                <TrendIcon size={16} color={trendText} />
-                <Text className="font-sans-semibold text-sm" style={{ color: trendText, fontVariant: ['tabular-nums'] }}>
-                  {Math.abs(change)} {wUnit}
-                </Text>
-              </View>
-            ) : null}
+          <View className="flex-row items-baseline gap-2">
+            <AppText variant="display" accessibilityLabel={`${t('weight.hero.current')}: ${currentKnown ? `${current} ${wUnit}` : '—'}`} style={{ fontSize: 62, lineHeight: 64, letterSpacing: -2.5, fontVariant: ['tabular-nums'] }}>{currentKnown ? current : '—'}</AppText>
+            {currentKnown ? <AppText color="muted" className="text-lg">{wUnit}</AppText> : null}
           </View>
           {changeKnown ? (
-            <AppText variant="caption" color="muted" className="mt-3">
+            <AppText color="muted" className="mt-1">
               {t(changeKey, { amount: Math.abs(change), unit: wUnit, period: t(`weight.period.span.${period}`) })}
             </AppText>
           ) : null}
         </>
       )}
-    </Card>
+    </View>
   )
 
   const statsRow = (
-    <View className={`flex-row gap-3${figuresRow ? ' flex-1' : ''}`}>
-      {statCards.map((s) => (
-        <Card key={s.id} className="flex-1" style={{ paddingHorizontal: 12 }}>
-          <View className="mb-2 flex-row items-center gap-1.5">
-            <s.icon size={14} color={s.color} />
-            <Label numberOfLines={1}>{t(`weight.stats.${s.id}.label`)}</Label>
-          </View>
-          {chartPending ? (
-            <Skeleton width={56} height={22} />
-          ) : figuresFailed ? (
-            <StatFailure label={t(`weight.stats.${s.id}.failed`)} />
-          ) : (
-            <View className="flex-row items-end gap-1">
-              <AppText variant="heading" style={{ fontVariant: ['tabular-nums'] }}>{aggregatesUnknown ? '—' : formatNumber(s.value)}</AppText>
-              {aggregatesUnknown ? null : <AppText variant="caption" color="muted" className="mb-0.5">{wUnit}</AppText>}
-            </View>
-          )}
-        </Card>
-      ))}
+    <View className={`flex-row gap-4${figuresRow ? ' flex-1' : ''}`}>
+      {statCards.map((s) => (chartPending
+        ? <View key={s.id} className="flex-1"><Skeleton width={56} height={34} /></View>
+        : figuresFailed
+          ? <View key={s.id} className="flex-1"><StatFailure label={t(`weight.stats.${s.id}.failed`)} /></View>
+          : <StatTile key={s.id} value={aggregatesUnknown ? '—' : formatNumber(s.value)} unit={aggregatesUnknown ? undefined : wUnit} label={t(`weight.stats.${s.id}.label`)} />))}
     </View>
   )
 
@@ -601,11 +532,9 @@ export default function Weight() {
   const plotBox = wide ? 'h-[280px]' : 'h-44'
   const chartCard = (
     <Card>
-      <View className="mb-3 flex-row items-center justify-between gap-2">
-        <AppText variant="bodySemibold">{t('weight.trend.title')}</AppText>
-        <View className="flex-1 max-w-[220px]">
-          <SegmentedControl size="sm" options={periodOptions} value={period} onChange={setPeriod} />
-        </View>
+      <View className="mb-3 flex-row flex-wrap items-center justify-between gap-x-4">
+        <AppText variant="heading">{t('weight.trend.title')}</AppText>
+        <SegmentedControl size="sm" options={periodOptions} value={period} onChange={setPeriod} />
       </View>
       <View onLayout={(e) => setChartWidth(e.nativeEvent.layout.width)}>
         {chartPending ? (
@@ -627,7 +556,7 @@ export default function Weight() {
     </Card>
   )
 
-  const historyLabel = rows.length > 0 ? <Label className="px-1">{t('weight.history.title')}</Label> : null
+  const historyLabel = rows.length > 0 ? <AppText variant="heading" className="border-t border-surface-border pt-5">{t('weight.history.title')}</AppText> : null
 
   const renderRow = (row: HistoryRow, index: number, closeUp = false) => {
     if (row.kind === 'pending') return <PendingLogRow entry={row.entry} onEdit={(e) => editPending(e as WeightOutboxEntry)} />
@@ -737,11 +666,11 @@ export default function Weight() {
         ListHeaderComponent={
           <View className="gap-5 py-4">
             {header}
-            {logCard}
             {hero}
+            {logCard}
+            {chartCard}
             {statsRow}
             {staleNote}
-            {chartCard}
             {historyLabel}
           </View>
         }

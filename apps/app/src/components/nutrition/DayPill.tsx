@@ -1,7 +1,5 @@
 import { View } from 'react-native'
-import { CalendarDays } from '../ui/icons'
 import { AppText, DateInput } from '../ui'
-import { useTheme } from '../../theme/useTheme'
 
 export interface DayPillProps {
   dayLabel: string
@@ -10,21 +8,16 @@ export interface DayPillProps {
   onChange: (v: string) => void
 }
 
-// The date-navigator center: a tappable pill showing the day label; tapping opens the
-// platform date picker (via the shared DateInput's own picker). We hide DateInput's
-// default field look and render our own pill so the label logic (Today/Yesterday/date)
-// matches web while still using the vetted picker + max-date behavior.
+// The day being read; tapping it opens the platform's date picker. DateInput's own field is hidden
+// so the words can say Today or Yesterday, while its picker and last day stay.
 export function DayPill({ dayLabel, yearLabel, value, onChange }: DayPillProps) {
-  const { colors } = useTheme()
   return (
     <View>
-      {/* Visible pill */}
-      <View pointerEvents="none" className="flex-row items-center justify-center gap-2 rounded-xl bg-surface-muted py-2.5">
-        <CalendarDays size={16} color={colors.txMuted} />
-        <AppText variant="bodySemibold" style={{ fontSize: 14 }}>{dayLabel}</AppText>
+      <View pointerEvents="none" className="flex-row items-center justify-center gap-2 py-2.5">
+        <AppText variant="bodySemibold">{dayLabel}</AppText>
         {yearLabel ? <AppText variant="caption" color="muted">{yearLabel}</AppText> : null}
       </View>
-      {/* Transparent picker overlay filling the pill */}
+      {/* Transparent picker overlay over the words */}
       <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, opacity: 0 }}>
         <DateInput value={value} onChange={onChange} maximumDate={new Date()} />
       </View>

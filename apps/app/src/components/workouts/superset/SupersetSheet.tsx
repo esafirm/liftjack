@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react'
 import { Pressable, ScrollView, View } from 'react-native'
-import { useTranslation } from '@lyftr/shared'
+import { useTranslation } from '@liftjack/shared'
 import { AppText } from '../../ui'
 import { Icon } from '../../ui/Icon'
 import { Link2, Repeat, Timer } from '../../ui/icons'
@@ -112,7 +112,7 @@ export function SupersetSheet({
                       accessibilityLabel={cand.name}
                       accessibilityState={{ checked: on }}
                       onPress={() => setPicked(cand.index)}
-                      className={`min-h-[64px] flex-row items-center gap-3 rounded-2xl px-3 py-2 ${interactive('hover:bg-surface-muted')}`}
+                      className={`min-h-[64px] flex-row items-center gap-3 rounded-xl px-3 py-2 ${interactive('hover:bg-surface-muted')}`}
                       style={{ borderWidth: on ? 2 : 1, borderColor: on ? accent : colors.border, backgroundColor: on ? c.tint : undefined }}
                     >
                       <ExerciseThumb url={cand.imageUrl} muscles={cand.muscles} photo={cand.photo} size={48} colorIndex={0} />
@@ -135,7 +135,7 @@ export function SupersetSheet({
         </View>
 
         {restLabel && chosen ? (
-          <View className="flex-row items-center gap-2.5 rounded-2xl bg-surface-muted px-3 py-2.5">
+          <View className="flex-row items-center gap-2.5 rounded-xl bg-surface-muted px-3 py-2.5">
             <Icon icon={Timer} size={16} color={accent} />
             <AppText variant="body" className="flex-1 text-[13px]">
               {t('workouts.superset.sheet.restNote', { rest: restLabel, name: chosen.name })}

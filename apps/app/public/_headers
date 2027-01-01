@@ -3,11 +3,11 @@
 # Content-Security-Policy, where it is looser than 'self':
 #   script-src 'wasm-unsafe-eval'  the barcode scanner is WebAssembly. The export has no inline script.
 #   style-src 'unsafe-inline'      react-native-web adds its styles as the app runs.
-#   img-src https: http:           food and exercise pictures come from other hosts.
-#   connect-src https: http:       a person can type another server's address. blob: reads back a resized photo.
+#   img-src https:                 food pictures come from Open Food Facts.
+#   connect-src jsdelivr           the scanner loads its WebAssembly from there. blob: reads back a resized photo.
 #   worker-src blob:               the scanner starts its worker from a blob.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; font-src 'self' data:; connect-src 'self' blob: https: http:; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' blob: https://fastly.jsdelivr.net; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Strict-Transport-Security: max-age=31536000
   Referrer-Policy: no-referrer

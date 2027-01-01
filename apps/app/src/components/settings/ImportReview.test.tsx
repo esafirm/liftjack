@@ -18,7 +18,7 @@ jest.mock('react-native-safe-area-context', () => ({
 }))
 jest.mock('expo-keep-awake', () => ({ activateKeepAwakeAsync: jest.fn(() => Promise.resolve()), deactivateKeepAwake: jest.fn(() => Promise.resolve()) }))
 
-import { client } from '../../lib/lyftr'
+import { client } from '../../lib/liftjack'
 import { useImportDraft } from '../../stores/importDraft'
 import { ImportReview } from './ImportReview'
 import { exercise, makePreview, matchedExercise } from './importFixtures'
@@ -43,9 +43,9 @@ describe('ImportReview', () => {
     draft(makePreview({ already_imported: 1 }))
     await render(<ImportReview />)
     expect(screen.getByText('sets.csv')).toBeTruthy()
-    expect(screen.getByLabelText('3 Workouts')).toBeTruthy()
-    expect(screen.getByLabelText('20 Sets')).toBeTruthy()
-    expect(screen.getByLabelText('1 Exercises')).toBeTruthy()
+    expect(screen.getByLabelText('Workouts: 3')).toBeTruthy()
+    expect(screen.getByLabelText('Sets: 20')).toBeTruthy()
+    expect(screen.getByLabelText('Exercises: 1')).toBeTruthy()
     expect(screen.getByText('Mar 1, 2026 to Mar 20, 2026')).toBeTruthy()
     expect(screen.getByText(/1 is already in Liftjack and will be skipped/)).toBeTruthy()
     expect(screen.getByText(/2 will be imported\./)).toBeTruthy()
@@ -101,7 +101,7 @@ describe('ImportReview', () => {
     await waitFor(() => expect(screen.getByText('→ Zottman Curl')).toBeTruthy())
 
     await fireEvent.press(screen.getByRole('radio', { name: /Month first/ }))
-    await waitFor(() => expect(screen.getByLabelText('5 Workouts')).toBeTruthy())
+    await waitFor(() => expect(screen.getByLabelText('Workouts: 5')).toBeTruthy())
     expect(previewCall).toHaveBeenCalledWith(expect.anything(), { date_order: 'mdy' })
     expect(screen.getByText('→ Zottman Curl')).toBeTruthy()
   })
@@ -114,7 +114,7 @@ describe('ImportReview', () => {
     await render(<ImportReview />)
     await fireEvent.press(screen.getByRole('radio', { name: 'lb' }))
     await fireEvent.press(screen.getByRole('radio', { name: /Day first/ }))
-    await waitFor(() => expect(screen.getByLabelText('4 Workouts')).toBeTruthy())
+    await waitFor(() => expect(screen.getByLabelText('Workouts: 4')).toBeTruthy())
     expect(screen.getByRole('radio', { name: 'lb' })).toBeTruthy()
     await fireEvent.press(importButton(4))
     await waitFor(() => expect(run).toHaveBeenCalled())
@@ -202,7 +202,7 @@ describe('ImportReview', () => {
     expect(screen.getByText('Choose the date order below to see the dates')).toBeTruthy()
     expect(screen.queryByText('Mar 1, 2026 to Mar 20, 2026')).toBeNull()
     expect(screen.queryByRole('image')).toBeNull()
-    expect(screen.getByLabelText('3 Workouts')).toBeTruthy()
+    expect(screen.getByLabelText('Workouts: 3')).toBeTruthy()
     expect(disabled(screen.getByRole('button', { name: 'Import workouts' }))).toBe(true)
     expect(screen.getByText('Choose the date order to continue.')).toBeTruthy()
     await fireEvent.press(screen.getByRole('radio', { name: /Day first/ }))
@@ -267,7 +267,7 @@ describe('ImportReview', () => {
     run.mockRejectedValueOnce({ isAxiosError: true, response: { status: 500, data: {} } }).mockResolvedValueOnce({ imported: 3, skipped_duplicates: 0, created_exercises: 0, warnings: [] })
     await render(<ImportReview />)
     await fireEvent.press(importButton(3))
-    await waitFor(() => expect(screen.getByText('Server error. Please try again shortly.')).toBeTruthy())
+    await waitFor(() => expect(screen.getByText('Something went wrong on our side. Try again in a moment.')).toBeTruthy())
     await fireEvent.press(importButton(3))
     await waitFor(() => expect(screen.getByText('Workouts imported')).toBeTruthy())
     expect(run).toHaveBeenCalledTimes(2)

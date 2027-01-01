@@ -1,7 +1,7 @@
 import { type ReactNode } from 'react'
 import { Linking, Platform, Pressable, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { useTranslation } from '@lyftr/shared'
+import { useTranslation } from '@liftjack/shared'
 import { useBreakpoint } from '../../lib/useBreakpoint'
 import { PRIVACY_URL } from '../../lib/siteLinks'
 import { AppText } from '../ui/Typography'

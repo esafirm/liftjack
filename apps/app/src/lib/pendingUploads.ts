@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
-import { apiErrorMessage, i18n, type AnyOutboxEntry, type FoodLog, type FoodOutboxEntry, type LogOutboxEntry, type OutboxEntry, type Workout, type WeightLog, type WeightOutboxEntry } from '@lyftr/shared'
-import { useAuthStore, useLogOutbox, useWorkoutOutbox } from './lyftr'
+import { apiErrorMessage, i18n, type AnyOutboxEntry, type FoodLog, type FoodOutboxEntry, type LogOutboxEntry, type OutboxEntry, type Workout, type WeightLog, type WeightOutboxEntry } from '@liftjack/shared'
+import { useAuthStore, useLogOutbox, useWorkoutOutbox } from './liftjack'
 
 // The signed-in person's queued workouts, newest start first. Another account's entries stay
 // on the device but are never shown here.

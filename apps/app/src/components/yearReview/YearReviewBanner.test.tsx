@@ -26,13 +26,13 @@ jest.mock('../../lib/storage', () => ({
 
 let mockWorkouts = 12
 const mockYear = jest.fn(async (_year?: number) => ({ workouts: mockWorkouts }))
-jest.mock('../../lib/lyftr', () => ({
-  ...jest.requireActual('../../lib/lyftr'),
+jest.mock('../../lib/liftjack', () => ({
+  ...jest.requireActual('../../lib/liftjack'),
   client: { statsAPI: { year: (y?: number) => mockYear(y) } },
 }))
 
 let mockToday = '2026-12-03'
-jest.mock('@lyftr/shared', () => ({ ...jest.requireActual('@lyftr/shared'), todayStr: () => mockToday }))
+jest.mock('@liftjack/shared', () => ({ ...jest.requireActual('@liftjack/shared'), todayStr: () => mockToday }))
 
 beforeEach(() => {
   mockPush.mockClear()

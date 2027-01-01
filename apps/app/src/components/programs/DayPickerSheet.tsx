@@ -1,8 +1,8 @@
 import { useId } from 'react'
 import { ScrollView, View } from 'react-native'
 import { Dumbbell } from '../ui/icons'
-import type { Program, ProgramDay } from '@lyftr/shared'
-import { workoutDays, dayLabel, todaysDay, useTranslation } from '@lyftr/shared'
+import type { Program, ProgramDay } from '@liftjack/shared'
+import { workoutDays, dayLabel, todaysDay, useTranslation } from '@liftjack/shared'
 import { AppText, ListRow, Sheet } from '../ui'
 import { useTheme } from '../../theme/useTheme'
 
@@ -58,7 +58,7 @@ export function DayPickerSheet({ program, onSelect, onClose }: Props) {
                 <View className="flex-row items-center gap-2">
                   <AppText variant="bodySemibold">{dayLabel(day, day.order_index)}</AppText>
                   {day.id === todayId ? (
-                    <View className="rounded-full bg-brand-500/15 px-1.5 py-0.5">
+                    <View className="">
                       <AppText variant="caption" style={{ color: accent }}>{t('common.todayChip')}</AppText>
                     </View>
                   ) : null}

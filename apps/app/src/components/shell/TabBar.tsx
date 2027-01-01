@@ -1,8 +1,9 @@
 import { Platform, Pressable, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { BottomTabBarProps } from 'expo-router/js-tabs'
-import { useTranslation } from '@lyftr/shared'
+import { useTranslation } from '@liftjack/shared'
 import { AppText, interactive, isPlainClick, type Click } from '../ui'
+import { part } from '../../lib/pageTransition'
 import { useSections } from '../../lib/sections'
 import { navLinkProps, pressTab } from './pressTab'
 
@@ -25,6 +26,7 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   return (
     <View
       role="navigation"
+      {...part('bar')}
       aria-label={t('nav.primary')}
       className="flex-row bg-surface-base px-4"
       style={{ paddingBottom: insets.bottom }}
@@ -42,7 +44,7 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
               const click = e as unknown as Click
               if (web && !isPlainClick(click)) return
               if (web) click.preventDefault?.()
-              pressTab({ emitter, navigateToTab }, route.key, current === tab.name)
+              pressTab({ emitter, navigateToTab }, route.key, current === tab.name, state.routes.indexOf(route) - state.index)
             }}
             className={`h-14 flex-1 items-center justify-center active:opacity-60 ${interactive('hover:opacity-80')}`}
             {...(web ? navLinkProps(tab.href, lit) : null)}

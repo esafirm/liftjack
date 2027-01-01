@@ -1,11 +1,5 @@
 // Day-cycle editing for the program form: add, remove, reorder and patch the days of a
-// program draft. Both apps' ProgramDaysEditor had its own copy of all five.
-//
-// Generic over the day type rather than importing a concrete draft, because the two
-// editors' *set* drafts still disagree on field names — web uses target_reps/
-// target_weight (matching the backend), mobile uses reps/weight and maps at submit.
-// None of the operations below touch sets, so the difference is irrelevant here and
-// this shares the logic without forcing that rename.
+// program draft. Generic over the day type, as none of it touches the sets.
 //
 // All five are pure: they take the current days and return the next array. The
 // component keeps its own `expanded` bookkeeping, which is UI state, not data.

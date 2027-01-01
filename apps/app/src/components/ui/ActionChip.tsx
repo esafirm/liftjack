@@ -25,9 +25,7 @@ export function ActionChip({ label, onPress, icon, tone = 'outline', accessibili
       accessibilityLabel={accessibilityLabel ?? label}
       onPress={onPress}
       style={{ minHeight: TOUCH_MIN }}
-      className={`max-w-full flex-row items-center gap-2 self-start rounded-full border px-4 ${PRESS.control} ${
-        tone === 'outline' ? 'border-surface-border bg-transparent' : 'border-surface-border bg-surface-muted'
-      } ${interactive('hover:bg-surface-muted')}`}
+      className={`max-w-full flex-row items-center gap-2 self-start rounded-xl px-4 ${PRESS.control} bg-surface-muted ${interactive('hover:bg-surface-border')}`}
     >
       {icon ? <Icon icon={icon} size={16} color={tone === 'outline' ? accent : undefined} /> : null}
       <AppText variant="bodySemibold" color={tone === 'outline' ? 'primary' : 'secondary'} className="shrink" numberOfLines={1}>{label}</AppText>

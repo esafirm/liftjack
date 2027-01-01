@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Pressable } from 'react-native'
-import { useTranslation } from '@lyftr/shared'
+import { useTranslation } from '@liftjack/shared'
 import { AppText } from '../ui'
 
 // The visible screen's main landmark. Stack and tab screens stay mounted under the one in view

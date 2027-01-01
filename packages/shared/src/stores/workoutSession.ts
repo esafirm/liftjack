@@ -9,8 +9,7 @@ import { normaliseRpe } from '../utils/workoutSets'
 import { uuidV4 } from '../utils/uuid'
 import { utcOffsetMinutes } from '../utils/dateUtils'
 
-// Same keys as the web app's localStorage — a future web migration to @lyftr/shared
-// is a drop-in. Exported so tests (and hydration seeding) can reference them.
+// Kept from Lyftr, so that a workout in progress survives the change of name. Exported for the tests.
 export const WORKOUT_SESSION_KEY = 'lyftr_active_session'
 export const GYM_UI_KEY = 'lyftr_gym_ui'
 // Sessions of accounts other than the one signed in: kept for their owner, never shown to anyone else.
@@ -606,7 +605,7 @@ export function createWorkoutSession(storage: StorageAdapter, deps: WorkoutSessi
         client_id: session.client_id,
         // Where the workout happened, captured at the start: a replay from another zone must not re-derive it.
         tz_offset_minutes: session.tz_offset_minutes ?? utcOffsetMinutes(session.started_at),
-        program_id: session.program_id ?? null, // lets the backend auto-progress the routine (#40)
+        program_id: session.program_id ?? null, // lets the server auto-progress the routine (#40)
         program_day_id: session.program_day_id ?? null, // which cycle day this was — drives the due-day tracker
         // Only ticked sets are saved (a ticked set with empty fields means "did the target").
         // A partner with no ticked sets is dropped, so groups are re-normalised afterwards.

@@ -5,10 +5,10 @@ import {
   activeSessionExercisesForDay, nextStartableDay, sessionNameForDay, STARTER_DAYS, STARTER_DEFAULTS, STARTER_EQUIPMENT,
   STARTER_EXPERIENCES, STARTER_GOALS, starterProgram, starterProgramBody, starterSlugs, uiMessage, useAsyncAction, useTranslation,
   type Exercise, type Program, type StarterAnswers, type UiMessage, type UserSettings,
-} from '@lyftr/shared'
+} from '@liftjack/shared'
 import { AppText, Button, Card, ErrorState, FormPage, IconTileGroup, Label, Loading, SegmentedControl, type TileOption } from '../ui'
 import { BicepsFlexed, Dumbbell, HeartPulse, House, Medal, PersonStanding, Star, Trophy, Weight } from '../ui/icons'
-import { client, useSettingsStore, useWorkoutSession } from '../../lib/lyftr'
+import { client, useSettingsStore, useWorkoutSession } from '../../lib/liftjack'
 import { haptic } from '../../lib/haptics'
 import { deviceWeightUnit } from '../../lib/onboarding'
 import { PlanDays } from './PlanDays'

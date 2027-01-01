@@ -1,7 +1,7 @@
 import mockAsyncStorage from '@react-native-async-storage/async-storage/jest/async-storage-mock'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native'
-import { i18n, todayStr, type WeightLog } from '@lyftr/shared'
-import { client, useAuthStore, useLogOutbox, useSettingsStore } from '../../lib/lyftr'
+import { i18n, todayStr, type WeightLog } from '@liftjack/shared'
+import { client, useAuthStore, useLogOutbox, useSettingsStore } from '../../lib/liftjack'
 import { QuickWeighInSheet } from '../dashboard/QuickWeighInSheet'
 import Weight from '../../../app/(tabs)/weight/index'
 

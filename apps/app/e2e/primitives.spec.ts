@@ -21,7 +21,7 @@ const outline = (l: Locator) =>
     return { style: s.outlineStyle, width: s.outlineWidth, color: s.outlineColor }
   })
 
-const style = (l: Locator, prop: 'backgroundColor' | 'cursor') => l.evaluate((el, p) => getComputedStyle(el)[p], prop)
+const style = (l: Locator, prop: 'backgroundColor' | 'opacity' | 'cursor') => l.evaluate((el, p) => getComputedStyle(el)[p], prop)
 
 test.beforeEach(async ({ page }) => {
   // The ring colour asserted here is the light theme's; web now defaults to dark.
@@ -49,14 +49,14 @@ test('a mouse click focuses without a ring', async ({ page }) => {
   expect((await outline(segment)).style).toBe('none')
 })
 
-test('hover changes the background and shows a pointer', async ({ page }) => {
+test('hover changes the look and shows a pointer', async ({ page }) => {
   const save = page.getByRole('button', { name: 'Save targets' })
   const row = page.getByRole('link', { name: /^Name/ })
-  for (const target of [save, row]) {
+  for (const [target, prop] of [[save, 'backgroundColor'], [row, 'opacity']] as const) {
     await page.mouse.move(0, 0)
-    const before = await style(target, 'backgroundColor')
+    const before = await style(target, prop)
     await target.hover()
-    await expect.poll(() => style(target, 'backgroundColor')).not.toBe(before)
+    await expect.poll(() => style(target, prop)).not.toBe(before)
     expect(await style(target, 'cursor')).toBe('pointer')
   }
 })

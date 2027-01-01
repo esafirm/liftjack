@@ -6,7 +6,7 @@
 jest.mock('react-native-gesture-handler', () => ({}))
 jest.mock('react-native-url-polyfill/auto', () => ({}))
 
-import { SUPPORTED_LANGUAGES } from '@lyftr/shared'
+import { SUPPORTED_LANGUAGES } from '@liftjack/shared'
 import appJson from '../../app.json'
 
 type Options = {

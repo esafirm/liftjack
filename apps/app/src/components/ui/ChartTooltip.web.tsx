@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { useTranslation } from '@lyftr/shared'
+import { useTranslation } from '@liftjack/shared'
 import { AnchoredOverlay } from './AnchoredOverlay.web'
 import type { ChartTooltipProps } from './ChartTooltip'
 import { swallowEscapeKeyup } from './overlay'

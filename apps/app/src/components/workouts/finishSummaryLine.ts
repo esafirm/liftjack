@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next'
-import { finishSummary, formatNumber, weightShort, type ActiveSession, type FinishSummary } from '@lyftr/shared'
+import { finishSummary, formatNumber, weightShort, type ActiveSession, type FinishSummary } from '@liftjack/shared'
 
 // "42 min · 12 sets · 8,450 lb": the finish sheet's line above its sentence. A session with no
 // reps x weight (cardio, bodyweight) drops the volume rather than showing "0 lb"; under a
@@ -9,7 +9,7 @@ export function finishSummaryLine(t: TFunction, s: FinishSummary, unit: string):
     s.minutes > 0 ? t('workouts.card.minutes', { minutes: s.minutes }) : '',
     t('common.count.sets', { count: s.sets }),
     s.volume > 0 ? `${formatNumber(s.volume, { grouped: true })} ${unit}` : '',
-  ].filter(Boolean).join(' · ')
+  ].filter(Boolean).join(', ')
 }
 
 // The line for a running session, or '' when no working set is done (a warm-ups-only session has

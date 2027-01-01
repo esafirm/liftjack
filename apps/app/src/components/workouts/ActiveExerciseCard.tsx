@@ -1,10 +1,9 @@
 import { memo, useRef } from 'react'
 import { Platform, Pressable, Text, TextInput, View, type LayoutChangeEvent } from 'react-native'
 import { router, type Href } from 'expo-router'
-import { CheckCircle2, ChevronLeft, ChevronRight, Flag, Link2, Plus, Sparkles, Unlink2, X } from '../ui/icons'
-import { displayToLbs, displayWeight, exerciseDone, formatRpe, lastTimeBySet, paceLabel, setOrdinals, setProgress, trackingTypeOf, useTranslation, type ActiveSessionExercise, type HistorySet, type SetUpdateField } from '@lyftr/shared'
+import { CheckCircle2, ChevronLeft, ChevronRight, Flag, Link2, Plus, Unlink2, X } from '../ui/icons'
+import { displayToLbs, displayWeight, exerciseDone, formatRpe, lastTimeBySet, paceLabel, setOrdinals, setProgress, trackingTypeOf, useTranslation, type ActiveSessionExercise, type HistorySet, type SetUpdateField } from '@liftjack/shared'
 import { AppText, Menu, KEYBOARD_DONE_ID } from '../ui'
-import { Icon } from '../ui/Icon'
 import { WEB_BUTTON, interactive, touchTarget } from '../ui/interaction'
 import { linkProps } from '../ui/link'
 import { ExerciseImage } from './ExerciseImage'
@@ -62,7 +61,6 @@ interface Props {
 // mounted so a screen reader announces the text appearing inside it (web); native speaks it
 // through announceForAccessibility from the caller.
 export function SupersetStatusToast({ message }: { message: string | null }) {
-  const { accent } = useTheme()
   return (
     <View
       pointerEvents="none"
@@ -72,8 +70,7 @@ export function SupersetStatusToast({ message }: { message: string | null }) {
       className="absolute bottom-3 left-3 right-3 z-50 items-center"
     >
       {message ? (
-        <View className="max-w-full flex-row items-center gap-2 rounded-2xl border border-surface-border bg-surface-raised px-4 py-3 shadow-lg">
-          <Icon icon={Sparkles} size={16} color={accent} />
+        <View className="max-w-full flex-row items-center gap-2 rounded-xl bg-surface-muted px-4 py-3">
           <AppText variant="bodySemibold" className="shrink">{message}</AppText>
         </View>
       ) : null}
@@ -115,8 +112,8 @@ function ActiveExerciseCardBase({
     <View
       onLayout={(e: LayoutChangeEvent) => onCardLayout(index, e.nativeEvent.layout.height)}
       className={inSuperset
-        ? `relative ${allSetsComplete ? 'bg-brand-500/5' : ''}`
-        : `relative overflow-hidden rounded-2xl border ${allSetsComplete ? 'border-brand-500/30 bg-brand-500/5' : isActive ? 'border-brand-500/40 bg-surface-base' : 'border-surface-border bg-surface-base'}`}
+        ? 'relative'
+        : 'relative border-t border-surface-border'}
     >
       {/* Header */}
       <View className="flex-row items-center gap-3 px-4 pb-3 pt-4">
@@ -130,7 +127,7 @@ function ActiveExerciseCardBase({
             <AppText variant="caption" color="muted" style={{ fontVariant: ['tabular-nums'] }}>{t('workouts.active.setProgress', { done: progress.done, total: progress.total })}</AppText>
           </View>
           {upNext ? (
-            <View className="mt-1 self-start"><UpNextPill colorIndex={supersetColorIndex} /></View>
+            <View className="mt-1 self-start"><UpNextPill /></View>
           ) : null}
         </Pressable>
         {menuItems.length > 0 ? (
@@ -180,11 +177,11 @@ function ActiveExerciseCardBase({
           const caption = [
             type === 'distance_time' ? paceLabel(set.distance ?? 0, set.duration ?? 0, wUnit) : '',
             set.rpe ? t('workouts.set.rpeValue', { value: formatRpe(set.rpe) }) : '',
-          ].filter(Boolean).join(' · ')
+          ].filter(Boolean).join(', ')
           return (
             <View
               key={setIdx}
-              className={`rounded-xl border ${set.completed ? 'border-brand-500/20 bg-brand-500/10' : isNextSet ? 'border-brand-500/35 bg-surface-muted/50' : 'border-surface-border/60 bg-surface-muted/30'}`}
+              className={`rounded-xl ${isNextSet ? 'bg-surface-muted' : ''}`}
             >
             <View className={`flex-row items-center ${narrow ? 'gap-1' : 'gap-2'}`}>
               <View className={`${narrow ? 'w-7' : 'w-8'} items-center py-3`}>
@@ -258,22 +255,22 @@ function ActiveExerciseCardBase({
         {/* Add Set / Prev / Next / Finish */}
         <View className="mt-1 flex-row gap-2">
           {isActive && index > 0 ? (
-            <Pressable onPress={() => onJumpToExercise(index - 1)} accessibilityRole={WEB_BUTTON} accessibilityLabel={t('workouts.active.previous')} className={`min-h-11 min-w-11 items-center justify-center rounded-xl border border-surface-border bg-surface-muted px-3 py-2.5 active:scale-95 ${interactive('hover:bg-surface-border')}`}>
+            <Pressable onPress={() => onJumpToExercise(index - 1)} accessibilityRole={WEB_BUTTON} accessibilityLabel={t('workouts.active.previous')} className={`min-h-11 min-w-11 items-center justify-center rounded-xl bg-surface-muted px-3 py-2.5 active:scale-95 ${interactive('hover:bg-surface-border')}`}>
               <ChevronLeft size={16} color={colors.txSecondary} />
             </Pressable>
           ) : null}
-          <Pressable onPress={() => onAddSet(index)} accessibilityRole={WEB_BUTTON} className={`min-h-11 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border border-dashed border-surface-border py-2.5 active:opacity-60 ${interactive('hover:bg-surface-muted')}`}>
+          <Pressable onPress={() => onAddSet(index)} accessibilityRole={WEB_BUTTON} className={`min-h-11 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl bg-surface-muted py-2.5 active:opacity-60 ${interactive('hover:bg-surface-muted')}`}>
             <Plus size={14} color={colors.txMuted} />
             <Text className="font-sans-semibold text-xs text-tx-muted">{t('workouts.active.addSet')}</Text>
           </Pressable>
           {isActive && !isLast ? (
-            <Pressable onPress={() => onJumpToExercise(index + 1)} accessibilityRole={WEB_BUTTON} className={`min-h-11 flex-row items-center justify-center gap-1 rounded-xl px-3 py-2.5 active:scale-95 ${allSetsComplete ? 'bg-primary' : 'border border-surface-border bg-surface-muted'} ${interactive(allSetsComplete ? 'hover:bg-primary-hover' : 'hover:bg-surface-border')}`}>
+            <Pressable onPress={() => onJumpToExercise(index + 1)} accessibilityRole={WEB_BUTTON} className={`min-h-11 flex-row items-center justify-center gap-1 rounded-xl px-3 py-2.5 active:scale-95 ${allSetsComplete ? 'bg-primary' : 'bg-surface-muted'} ${interactive(allSetsComplete ? 'hover:bg-primary-hover' : 'hover:bg-surface-border')}`}>
               <Text className={`font-sans-semibold text-xs ${allSetsComplete ? 'text-tx-inverse' : 'text-tx-secondary'}`}>{t('workouts.active.next')}</Text>
               <ChevronRight size={14} color={allSetsComplete ? colors.txInverse : colors.txSecondary} />
             </Pressable>
           ) : null}
           {isActive && isLast ? (
-            <Pressable onPress={onRequestFinish} accessibilityRole={WEB_BUTTON} className={`min-h-11 flex-row items-center justify-center gap-1 rounded-xl px-3 py-2.5 active:scale-95 ${allSetsComplete ? 'bg-primary' : 'border border-surface-border bg-surface-muted'} ${interactive(allSetsComplete ? 'hover:bg-primary-hover' : 'hover:bg-surface-border')}`}>
+            <Pressable onPress={onRequestFinish} accessibilityRole={WEB_BUTTON} className={`min-h-11 flex-row items-center justify-center gap-1 rounded-xl px-3 py-2.5 active:scale-95 ${allSetsComplete ? 'bg-primary' : 'bg-surface-muted'} ${interactive(allSetsComplete ? 'hover:bg-primary-hover' : 'hover:bg-surface-border')}`}>
               <Flag size={14} color={allSetsComplete ? colors.txInverse : colors.txSecondary} />
               <Text className={`font-sans-semibold text-xs ${allSetsComplete ? 'text-tx-inverse' : 'text-tx-secondary'}`}>{t('workouts.active.finish')}</Text>
             </Pressable>

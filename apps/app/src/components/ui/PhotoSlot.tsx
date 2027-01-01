@@ -58,7 +58,7 @@ export function PhotoSlot({ uri, filled, pending, busy, error, errorAction, labe
             focusable={false}
             disabled={busy}
             onPress={() => setSourceOpen(true)}
-            className={`w-full overflow-hidden rounded-2xl bg-surface-muted active:opacity-80 ${interactive('hover:opacity-90', { disabled: busy })}`}
+            className={`w-full overflow-hidden rounded-xl bg-surface-muted active:opacity-80 ${interactive('hover:opacity-90', { disabled: busy })}`}
             style={{ height: 200 }}
           >
             {uri ? <Image source={{ uri }} accessibilityLabel={labels.preview} resizeMode="cover" style={{ width: '100%', height: '100%' }} /> : null}
@@ -67,7 +67,7 @@ export function PhotoSlot({ uri, filled, pending, busy, error, errorAction, labe
             accessibilityRole="button"
             disabled={busy}
             onPress={() => setSourceOpen(true)}
-            className={`min-h-[44px] flex-row items-center gap-1.5 rounded-full px-4 ${busy ? 'opacity-40' : ''} ${interactive('hover:bg-surface-muted', { disabled: busy })}`}
+            className={`min-h-[44px] flex-row items-center gap-1.5 rounded-xl px-4 ${busy ? 'opacity-40' : ''} ${interactive('hover:bg-surface-muted', { disabled: busy })}`}
           >
             <Pencil size={14} color={accent} strokeWidth={2.2} />
             <AppText variant="bodySemibold" className="text-[14px]" style={{ color: accent }}>{labels.replace}</AppText>
@@ -80,12 +80,10 @@ export function PhotoSlot({ uri, filled, pending, busy, error, errorAction, labe
           accessibilityLabel={labels.add}
           disabled={busy}
           onPress={choose}
-          className={`items-center justify-center gap-1 rounded-2xl border-[1.5px] border-dashed border-accent bg-brand-500/10 px-4 py-5 active:opacity-70 ${interactive('hover:bg-brand-500/15')}`}
+          className={`items-center justify-center gap-1 rounded-xl bg-surface-muted px-4 py-5 active:opacity-70 ${interactive('hover:bg-brand-500/15')}`}
           style={{ minHeight: 132 }}
         >
-          <View className="h-11 w-11 items-center justify-center rounded-full bg-brand-500/20">
-            <Camera size={22} color={accent} strokeWidth={2.2} />
-          </View>
+          <Camera size={22} color={accent} strokeWidth={2.2} />
           <AppText variant="subheading">{labels.add}</AppText>
           <AppText variant="caption" color="muted" className="text-center">{labels.addHint}</AppText>
         </Pressable>
@@ -99,7 +97,7 @@ export function PhotoSlot({ uri, filled, pending, busy, error, errorAction, labe
         <Pressable
           accessibilityRole="button"
           onPress={errorAction.onPress}
-          className={`min-h-[44px] items-start justify-center self-start rounded-full ${interactive('hover:bg-surface-muted')}`}
+          className={`min-h-[44px] items-start justify-center self-start rounded-xl ${interactive('hover:bg-surface-muted')}`}
         >
           <AppText variant="bodySemibold" className="text-[14px]" style={{ color: accent }}>{errorAction.label}</AppText>
         </Pressable>

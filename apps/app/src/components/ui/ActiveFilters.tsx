@@ -1,7 +1,7 @@
 import { Pressable, ScrollView } from 'react-native'
 import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated'
 import { X } from './icons'
-import { type FilterGroup, type FilterValues, activeFilters, useTranslation } from '@lyftr/shared'
+import { type FilterGroup, type FilterValues, activeFilters, useTranslation } from '@liftjack/shared'
 import { useTheme } from '../../theme/useTheme'
 import { AppText } from './Typography'
 
@@ -12,8 +12,7 @@ interface Props {
 }
 
 // What is on, as removable chips under the search field, so a filter can be dropped in one
-// tap without reopening the sheet. Renders nothing when nothing is on. Mirrors web
-// ui/ActiveFilters.
+// tap without reopening the sheet. Renders nothing when nothing is on.
 export function ActiveFilters({ groups, values, onRemove }: Props) {
   const { t } = useTranslation()
   const { accent } = useTheme()
@@ -39,7 +38,7 @@ export function ActiveFilters({ groups, values, onRemove }: Props) {
             accessibilityLabel={t('filters.remove', { label: f.label })}
             onPress={() => onRemove(f.key)}
             hitSlop={6}
-            className="flex-row items-center gap-1 rounded-full border border-brand-500/40 bg-brand-500/15 py-1.5 pl-3 pr-2 active:opacity-60"
+            className="flex-row items-center gap-1 rounded-lg bg-surface-muted py-1.5 pl-3 pr-2 active:opacity-60"
           >
             <AppText variant="caption" color="brand">{f.label}</AppText>
             <X size={12} color={accent} strokeWidth={2.4} />

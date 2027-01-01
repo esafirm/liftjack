@@ -3,12 +3,12 @@ import { Platform, Pressable, ScrollView, View, type NativeScrollEvent, type Scr
 import { router } from 'expo-router'
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { recapName, useTranslation } from '@lyftr/shared'
+import { recapName, useTranslation } from '@liftjack/shared'
 import { AppText, ErrorState, Icon, Screen, SR_ONLY, Skeleton, Toast, interactive, touchTarget } from '../ui'
 import { WEB_BUTTON } from '../ui/interaction'
 import { AlertCircle, ChevronLeft, ChevronRight, Dumbbell, Share, X } from '../ui/icons'
 import { useSessionPillInset } from '../workouts/SessionPill'
-import { useSettingsStore } from '../../lib/lyftr'
+import { useSettingsStore } from '../../lib/liftjack'
 import { useBreakpoint } from '../../lib/useBreakpoint'
 import { useMotion } from '../../lib/useMotion'
 import { DURATION, EASING } from '../../theme/motion'
@@ -54,6 +54,7 @@ function Header({ year }: { year: number }) {
 function Segment({ pos }: { pos: number }) {
   // pos: -1 already seen, 0 on screen, 1 still ahead
   const state = pos
+  const { accent } = useTheme()
   const { reduced } = useMotion()
   const fill = useSharedValue(state < 0 ? 1 : 0)
   useEffect(() => {
@@ -65,7 +66,7 @@ function Segment({ pos }: { pos: number }) {
   const style = useAnimatedStyle(() => ({ width: `${fill.value * 100}%` }))
   return (
     <View className="h-1 flex-1 overflow-hidden rounded-sm bg-surface-border">
-      <Animated.View className="h-1 rounded-sm bg-accent" style={style} />
+      <Animated.View style={[{ height: 4, borderRadius: 2, backgroundColor: accent }, style]} />
     </View>
   )
 }
@@ -89,7 +90,7 @@ function NavButton({ icon, label, onPress, disabled }: { icon: typeof ChevronLef
       accessibilityLabel={label}
       accessibilityState={{ disabled }}
       role={WEB_BUTTON}
-      className={`h-[52px] w-14 items-center justify-center rounded-2xl border border-surface-border bg-surface-raised active:bg-surface-muted ${disabled ? 'opacity-40' : ''} ${interactive('hover:bg-surface-muted', { disabled })}`}
+      className={`h-[52px] w-14 items-center justify-center rounded-xl bg-surface-muted active:bg-surface-muted ${disabled ? 'opacity-40' : ''} ${interactive('hover:bg-surface-muted', { disabled })}`}
     >
       <Icon icon={icon} size={22} color={colors.txPrimary} />
     </Pressable>
@@ -176,7 +177,7 @@ export function YearReviewScreen({ year }: { year: number }) {
     return (
       <Screen maxWidth="narrow" className="gap-2.5 pt-3">
         <Header year={year} />
-        <View className="flex-1 rounded-3xl border border-surface-border bg-surface-raised p-5"><Skeletons /></View>
+        <View className="flex-1 rounded-3xl bg-surface-muted p-5"><Skeletons /></View>
         <View style={pad} />
       </Screen>
     )
@@ -196,7 +197,7 @@ export function YearReviewScreen({ year }: { year: number }) {
     return (
       <Screen maxWidth="narrow" className="gap-2.5 pt-3">
         <Header year={review.year} />
-        <View className="flex-1 rounded-3xl border border-surface-border bg-surface-raised p-5">
+        <View className="flex-1 rounded-3xl bg-surface-muted p-5">
           <LittleDataCard review={review} />
         </View>
         <View style={pad} />
@@ -209,7 +210,7 @@ export function YearReviewScreen({ year }: { year: number }) {
       <Segments index={index} />
       <Header year={review.year} />
       <View
-        className="flex-1 overflow-hidden rounded-3xl border border-surface-border bg-surface-raised"
+        className="flex-1 overflow-hidden rounded-3xl bg-surface-muted"
         style={bottomGap && !(lg && Platform.OS === 'web') ? { marginBottom: bottomGap } : undefined}
       >
         <ScrollView
@@ -252,7 +253,7 @@ export function YearReviewScreen({ year }: { year: number }) {
           onPress={() => setSharing(true)}
           accessibilityRole="button"
           role={WEB_BUTTON}
-          className={`h-[52px] flex-1 flex-row items-center justify-center gap-2 rounded-2xl bg-primary active:bg-primary-pressed ${interactive('hover:bg-primary-hover')}`}
+          className={`h-[52px] flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-primary active:bg-primary-pressed ${interactive('hover:bg-primary-hover')}`}
         >
           <Icon icon={Share} size={20} color={colors.txInverse} />
           <AppText variant="bodySemibold" color="inverse" className="text-base">{t('yearReview.share')}</AppText>

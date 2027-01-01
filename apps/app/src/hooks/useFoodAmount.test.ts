@@ -1,7 +1,7 @@
 import { renderHook, act } from '@testing-library/react-native'
-import { useFoodAmount } from '@lyftr/shared'
+import { useFoodAmount } from '@liftjack/shared'
 
-// The hook lives in @lyftr/shared, whose plain-node jest has no React renderer; the suite
+// The hook lives in @liftjack/shared, whose plain-node jest has no React renderer; the suite
 // runs here, where @testing-library/react-native provides one.
 
 const OIL = { serving_quantity: 100, serving_unit: 'ml' as const }   // figures per 100 ml

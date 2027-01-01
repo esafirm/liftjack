@@ -3,7 +3,7 @@ import { Pressable, View, type LayoutChangeEvent } from 'react-native'
 import {
   countParams, matchHowKey, semanticInk, suggestionCount, useTranslation,
   type ImportPreviewExercise, type RowChoice, type ReviewChoices, type Translate,
-} from '@lyftr/shared'
+} from '@liftjack/shared'
 import { ActionChip, AppText, Card, Tag, TOUCH_MIN } from '../ui'
 import { FoldToggle, OPTION_FOLD, useFold } from '../ui/fold'
 import { interactive, PRESS } from '../ui/interaction'
@@ -46,7 +46,7 @@ function GroupHeader({ icon: Glyph, color, title, right }: { icon: LucideIcon; c
     <View className="flex-row items-center justify-between gap-2" style={{ minHeight: TOUCH_MIN }}>
       <View className="min-w-0 flex-1 flex-row items-center gap-2">
         <View className="shrink-0"><Glyph size={16} color={color} strokeWidth={2.2} /></View>
-        <AppText variant="subheading" className="shrink" accessibilityRole="header">{title}</AppText>
+        <AppText variant="subheading" className="shrink" headingLevel={3}>{title}</AppText>
       </View>
       {right}
     </View>
@@ -95,7 +95,7 @@ function NeedsRow({ exercise, props }: { exercise: ImportPreviewExercise; props:
   const top = exercise.suggestions?.[0]
   const act = (action: string) => t('settings.data.import.exercises.row.actionFor', { action, name })
   const other = t('settings.data.import.exercises.row.other')
-  const find = t('settings.data.import.exercises.row.findInLyftr')
+  const find = t('settings.data.import.exercises.row.findInLiftjack')
   const create = t('settings.data.import.exercises.row.createNew')
   return (
     <View className="gap-2 py-3">
@@ -123,7 +123,7 @@ function CreatedRow({ exercise, choice, onPress }: { exercise: ImportPreviewExer
     <TapRow onPress={onPress}>
       <Name exercise={exercise} beside>
         <View className="mt-1 flex-row flex-wrap items-center gap-2 pb-1">
-          <MuscleBadge muscle={choice.muscle_group} pill />
+          <MuscleBadge muscle={choice.muscle_group} />
           <AppText variant="caption" color="secondary">{equipmentLabel(choice.equipment)}</AppText>
         </View>
       </Name>
@@ -134,14 +134,14 @@ function CreatedRow({ exercise, choice, onPress }: { exercise: ImportPreviewExer
 
 function MatchedRow({ exercise, choice, onPress }: { exercise: ImportPreviewExercise; choice: RowChoice; onPress: () => void }) {
   const { t } = useTranslation()
-  const lyftrName = choice.kind === 'existing' ? choice.name : exercise.match?.name ?? exercise.source_name
+  const ourName = choice.kind === 'existing' ? choice.name : exercise.match?.name ?? exercise.source_name
   const howKey = choice.kind === 'match' ? matchHowKey(exercise.match?.how) : null
   // The same name needs no arrow: it would only say the row twice.
-  const same = lyftrName.trim().toLowerCase() === exercise.source_name.trim().toLowerCase()
+  const same = ourName.trim().toLowerCase() === exercise.source_name.trim().toLowerCase()
   return (
     <TapRow onPress={onPress}>
       <Name exercise={exercise} beside>
-        {same ? null : <AppText variant="caption" color="secondary">{t('settings.data.import.exercises.row.matchedTo', { name: lyftrName })}</AppText>}
+        {same ? null : <AppText variant="caption" color="secondary">{t('settings.data.import.exercises.row.matchedTo', { name: ourName })}</AppText>}
       </Name>
       {howKey ? <Tag label={t(howKey)} /> : null}
     </TapRow>
@@ -176,7 +176,7 @@ export function ImportExerciseList(props: Props) {
       {needs.length > 0 ? (
         <View
           onLayout={atNeeds}
-          className={`rounded-xl border-[1.5px] px-4 py-2 ${flash ? 'border-accent bg-brand-500/10' : 'border-warning-500 bg-surface-raised'}`}
+          className={`rounded-xl border-[1.5px] px-4 py-2 ${flash ? 'border-accent bg-brand-500/10' : 'border-surface-border'}`}
         >
           <GroupHeader
             icon={TriangleAlert}

@@ -1,12 +1,11 @@
 import { View } from 'react-native'
-import { useTranslation } from '@lyftr/shared'
+import { useTranslation } from '@liftjack/shared'
 import { semanticInk } from '../../theme/theme'
 import { useTheme } from '../../theme/useTheme'
 import { BarbellBroken } from './BarbellBroken'
 
-// A stat tile whose figure could not be loaded. Mirrors web ui/StatFailure: the dropped
-// barbell at tile-figure size, no words — the tile's own label already says what is
-// missing, and a 0 in its place would claim a figure we never got.
+// A stat tile whose figure could not be loaded: the dropped barbell at tile-figure size, no words,
+// as the tile's own label already says what is missing and a 0 would claim a figure we never got.
 export function StatFailure({ label }: { label?: string }) {
   const { t } = useTranslation()
   const { isDark } = useTheme()

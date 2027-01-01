@@ -3,15 +3,7 @@ import { Image, Platform, Pressable, ScrollView, View } from 'react-native'
 import { router, useFocusEffect, useLocalSearchParams, type Href } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { LinearGradient } from 'expo-linear-gradient'
-import { Archive, ArchiveRestore, ArrowLeft, Camera, ChevronRight, Dumbbell, ImagePlus, Merge, MoreVertical, Trash2 } from '../ui/icons'
-import Animated, {
-  Easing,
-  cancelAnimation,
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withTiming,
-} from 'react-native-reanimated'
+import { Archive, ArchiveRestore, ArrowLeft, Camera, ImagePlus, Merge, MoreVertical, Trash2 } from '../ui/icons'
 import {
   apiErrorMessage,
   uiMessage,
@@ -19,24 +11,24 @@ import {
   trackingTypeOf,
   type Exercise,
   type UiMessage, useTranslation
-} from '@lyftr/shared'
+} from '@liftjack/shared'
 import { interactive, PRESS, TOUCH_MIN, touchTarget } from '../ui/interaction'
-import { ActionSheet, AppText, Button, CollapsibleChips, ErrorState, IconButton, Menu, Screen, scrollBleed, Toast, editAction, linkProps, type SheetAction } from '../ui'
+import { ActionSheet, AppText, Button, Card, DetailPage, ErrorState, IconButton, Menu, Screen, scrollBleed, SettingsRow, SkeletonList, Toast, editAction, linkProps, type SheetAction } from '../ui'
+import { knownExercise } from '../../lib/knownExercises'
+import { part } from '../../lib/pageTransition'
 import { clipOf } from '../../lib/clips'
 import { ClipCredit } from './ClipCredit'
 import { ExerciseClip } from './ExerciseClip'
 import { MuscleDiagram } from './MuscleDiagram'
 import { HistorySection } from './history/HistorySection'
-import { client, useSettingsStore, useWorkoutSession } from '../../lib/lyftr'
+import { client, useSettingsStore, useWorkoutSession } from '../../lib/liftjack'
 import { useBreakpoint } from '../../lib/useBreakpoint'
 import { cameraSupported, uploadPart, type PhotoSource } from '../../lib/exercisePhoto'
 import { useExercisePhoto } from '../../hooks/useExercisePhoto'
 import { usePhotoPicker } from '../../hooks/usePhotoPicker'
 import { useTheme } from '../../theme/useTheme'
-import { equipmentLabel, categoryLabel } from '../../utils/exerciseUtils'
-import { MuscleBadge } from './MuscleBadge'
+import { equipmentLabel, categoryLabel, muscleChipLabel, titleCase } from '../../utils/exerciseUtils'
 import { useSessionPillInset } from './SessionPill'
-import { CustomBadge } from './CustomBadge'
 import { ExerciseImage } from './ExerciseImage'
 import { InstructionSteps } from './InstructionSteps'
 import { MergeExerciseSheet } from './MergeExerciseSheet'
@@ -63,33 +55,12 @@ function PhotoBackButton({ label, onPress }: { label: string; onPress: () => voi
       accessibilityRole="button"
       accessibilityLabel={label}
       style={PHOTO_BACK_HIT.style}
-      className={`absolute left-4 top-3 ${PRESS.control} ${PHOTO_BACK_HIT.outer}`}
+      className={`absolute left-3.5 top-3 ${PRESS.control} ${PHOTO_BACK_HIT.outer}`}
     >
       <View className={`h-10 w-10 items-center justify-center rounded-full bg-black/40 group-active/hit:bg-black/60 ${PHOTO_BACK_HIT.inner}`}>
         <ArrowLeft size={20} color="#ffffff" />
       </View>
     </Pressable>
-  )
-}
-
-// Web's loading state: a centered pulsing Dumbbell (animate-pulse). Reanimated opacity
-// loop is the RN analog (CSS keyframes have no RN equivalent).
-function LoadingPulse() {
-  const { brand } = useTheme()
-  const o = useSharedValue(1)
-  useEffect(() => {
-    o.value = withRepeat(withTiming(0.4, { duration: 600, easing: Easing.inOut(Easing.ease) }), -1, true)
-    return () => cancelAnimation(o)
-  }, [o])
-  const style = useAnimatedStyle(() => ({ opacity: o.value }))
-  return (
-    <Screen>
-      <View className="items-center justify-center py-20">
-        <Animated.View style={style}>
-          <Dumbbell size={24} color={brand.cyan} />
-        </Animated.View>
-      </View>
-    </Screen>
   )
 }
 
@@ -111,7 +82,7 @@ export function ExerciseDetailScreen({ backFallback }: { backFallback: Href }) {
   // Deep links can land here with no history — fall back to the originating tab's root.
   const goBack = () => (router.canGoBack() ? router.back() : router.replace(backFallback))
 
-  const [exercise, setExercise] = useState<Exercise | null>(null)
+  const [exercise, setExercise] = useState<Exercise | null>(() => knownExercise(Number(exerciseId)))
   const [imgFailed, setImgFailed] = useState(false)
   const [loading, setLoading] = useState(true)
   // A UiMessage rather than a sentence, so a failure already on screen follows a language switch.
@@ -181,7 +152,7 @@ export function ExerciseDetailScreen({ backFallback }: { backFallback: Href }) {
     )
   }
 
-  if (loading || !exercise) return <LoadingPulse />
+  if (!exercise) return <DetailPage loading back={{ onPress: goBack, label: t('common.back') }} />
 
   const custom = !!exercise.is_custom
   // A merged exercise is a closed record (the merge can't be undone): it keeps its banner and link
@@ -263,9 +234,9 @@ export function ExerciseDetailScreen({ backFallback }: { backFallback: Href }) {
       : { label: t('exercises.custom.actions.archive'), icon: Archive, onPress: () => { void setArchived(true) } },
   ]
   // The ⋮ trigger: on a photo it sits on a dark scrim with a white glyph so it reads on any picture,
-  // elsewhere it is the usual bordered box. 44px either way.
+  // elsewhere it is the glyph alone. 44px either way.
   const kebab = (hero: boolean) => (
-    <View className={`h-11 w-11 items-center justify-center rounded-xl ${hero ? 'bg-black/55' : 'border border-surface-border bg-surface-muted'}`}>
+    <View className={`h-11 w-11 items-center justify-center rounded-xl ${hero ? 'bg-black/55' : ''}`}>
       <MoreVertical size={20} color={hero ? '#ffffff' : colors.txMuted} />
     </View>
   )
@@ -293,19 +264,9 @@ export function ExerciseDetailScreen({ backFallback }: { backFallback: Href }) {
   const canTrack = !custom && exercise.tracking_type !== undefined
   const trackingLabel = t(TRACKING_TYPE_OPTIONS.find((o) => o.value === trackingTypeOf(exercise))?.labelKey ?? 'exercises.tracking.option.weight_reps')
   const trackingRow = canTrack ? (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${t('exercises.tracking.label')}: ${trackingLabel}`}
-      onPress={() => setTrackingOpen(true)}
-      style={{ minHeight: TOUCH_MIN }}
-      className={`flex-row items-center justify-between gap-3 rounded-2xl border border-surface-border bg-surface-raised px-4 ${PRESS.card} ${interactive('hover:bg-surface-muted')}`}
-    >
-      <AppText variant="label" color="muted">{t('exercises.tracking.label')}</AppText>
-      <View className="flex-1 flex-row items-center justify-end gap-1.5">
-        <AppText variant="bodySemibold" numberOfLines={1} className="shrink">{trackingLabel}</AppText>
-        <ChevronRight size={16} color={colors.txMuted} />
-      </View>
-    </Pressable>
+    <View className="border-t border-surface-border">
+      <SettingsRow label={t('exercises.tracking.label')} value={trackingLabel} chevron onPress={() => setTrackingOpen(true)} />
+    </View>
   ) : null
   const trackingSheet = canTrack ? (
     <TrackingTypeSheet exercise={exercise} open={trackingOpen} onClose={() => setTrackingOpen(false)} onChanged={trackingChanged} />
@@ -348,27 +309,21 @@ export function ExerciseDetailScreen({ backFallback }: { backFallback: Href }) {
   const hasImage = hasOwnPhoto ? !heroPhoto.failed : !!exercise.image_url && !imgFailed
   const heroSource = hasOwnPhoto ? (heroPhoto.uri ? { uri: heroPhoto.uri } : undefined) : { uri: exercise.image_url }
 
-  const backButton = <IconButton icon={ArrowLeft} label={t('common.back')} variant="ghost" size="md" onPress={goBack} className="-ml-2.5" />
+  const backButton = <IconButton icon={ArrowLeft} label={t('common.back')} variant="back" size="md" onPress={goBack} />
   // Title + identity badges (muscle group + equipment + category, grouped).
   const titleBlock = (
     <View>
-      <AppText variant="title">{exercise.name}</AppText>
-      <View className="mt-2 flex-row flex-wrap items-center gap-2">
-        {custom ? <CustomBadge pill /> : null}
-        <MuscleBadge muscle={exercise.muscle_group} pill />
-        {equipLabel && exercise.equipment !== 'other' ? (
-          <View className="rounded-full border border-surface-border bg-surface-muted px-3 py-1">
-            <AppText variant="caption" color="secondary">{equipLabel}</AppText>
-          </View>
-        ) : null}
-        {exercise.category ? (
-          <View className="rounded-full border border-brand-500/20 bg-brand-500/10 px-3 py-1">
-            <AppText variant="caption" className="capitalize" style={{ color: accent }}>{categoryLabel(exercise.category)}</AppText>
-          </View>
-        ) : null}
-      </View>
+      <AppText {...part('title')} variant="page" className="self-start">{exercise.name}</AppText>
+      <AppText color="muted" className="mt-1">
+        {[
+          custom && t('exercises.custom.badge'),
+          muscleChipLabel(exercise.muscle_group),
+          equipLabel && exercise.equipment !== 'other' && equipLabel,
+          exercise.category && titleCase(categoryLabel(exercise.category)),
+        ].filter(Boolean).join(', ')}
+      </AppText>
       {custom && exercise.archived ? (
-        <View className="mt-3 rounded-xl border border-surface-border bg-surface-muted px-3 py-2.5">
+        <View className="mt-3">
           <AppText variant="caption" color="secondary">
             {exercise.merged_into_id ? t('exercises.custom.mergedNote') : t('exercises.custom.archivedNote')}
           </AppText>
@@ -400,29 +355,27 @@ export function ExerciseDetailScreen({ backFallback }: { backFallback: Href }) {
   const clip = hasClip ? (
     <View>
       <ExerciseClip exercise={exercise} height={wide ? 400 : 300} />
-      <ClipCredit slug={exercise.slug} className={wide ? 'mt-2' : 'mx-5 mt-2'} />
+      <ClipCredit slug={exercise.slug} className={wide ? 'mt-2' : 'mx-6 mt-2'} />
     </View>
   ) : null
   const musclesCard = (
-    <View className="rounded-2xl border border-surface-border bg-surface-raised p-4">
-      <AppText variant="label" color="muted" className="mb-3">{t('exercises.detail.musclesWorked')}</AppText>
+    <Card>
+      <AppText variant="heading" className="mb-3">{t('exercises.detail.musclesWorked')}</AppText>
       <MuscleDiagram exercise={exercise} />
-    </View>
+      {exercise.secondary_muscles?.length > 0 ? (
+        <AppText color="muted" className="mt-3">
+          {t('exercises.detail.alsoWorks')}: {exercise.secondary_muscles.map(muscleChipLabel).join(', ')}
+        </AppText>
+      ) : null}
+    </Card>
   )
-  const secondaryBlock = exercise.secondary_muscles?.length > 0 ? (
-    <View>
-      <AppText variant="label" color="muted" className="mb-2">{t('exercises.detail.alsoWorks')}</AppText>
-      <View className="flex-row flex-wrap items-center gap-1.5">
-        <CollapsibleChips compact items={exercise.secondary_muscles} renderChip={(m) => <MuscleBadge key={m} muscle={m} wide />} />
-      </View>
-    </View>
-  ) : null
   // After the how-to: what the exercise is comes first, then the lifter's own numbers. Being below
   // the static content, the block can load without moving anything above it.
   const historyBlock = (
     <HistorySection exercise={exercise} unit={settings.weight_unit} listHref={`${detailPath(exercise.id)}/workouts`} />
   )
-  const instructionsCard = (
+  // What a list knew of the exercise comes without the how-to.
+  const instructionsCard = loading && exerciseSteps(exercise).length === 0 ? <SkeletonList count={3} avatar={false} lines={2} trailing={false} /> : (
     <InstructionSteps
       steps={exerciseSteps(exercise)}
       numbered={!exercise.is_custom}
@@ -437,7 +390,7 @@ export function ExerciseDetailScreen({ backFallback }: { backFallback: Href }) {
     return (
       <SafeAreaView className="flex-1 bg-surface-base" edges={['top']}>
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 48 + pillInset }}>
-          <View className="mx-auto w-full max-w-6xl gap-6 px-5 py-6">
+          <View className="mx-auto w-full max-w-6xl gap-6 px-6 py-6">
             <View className="flex-row items-start gap-3">
               <View className="pt-1">{backButton}</View>
               <View className="flex-1">{titleBlock}</View>
@@ -450,17 +403,16 @@ export function ExerciseDetailScreen({ backFallback }: { backFallback: Href }) {
                     source={heroSource}
                     onError={() => setImgFailed(true)}
                     resizeMode="cover"
-                    className="h-72 w-full rounded-2xl bg-surface-muted"
+                    className="h-72 w-full rounded-xl bg-surface-muted"
                   />
                 ) : null}
                 {clip}
                 {musclesCard}
-                {secondaryBlock}
               </View>
               <View className="gap-5" style={{ flexGrow: 7, flexShrink: 1, flexBasis: 0 }}>
-                {trackingRow}
                 {instructionsCard}
                 {historyBlock}
+                {trackingRow}
               </View>
             </View>
           </View>
@@ -501,7 +453,7 @@ export function ExerciseDetailScreen({ backFallback }: { backFallback: Href }) {
           </View>
         ) : null}
 
-        <View className="gap-5 px-5 py-4">
+        <View className="gap-5 px-6 py-4">
           {/* Back row only when there's no hero image to host the button. */}
           {!hasImage && !clip ? (
             <View className="flex-row items-center justify-between">
@@ -512,15 +464,13 @@ export function ExerciseDetailScreen({ backFallback }: { backFallback: Href }) {
 
           {titleBlock}
 
-          {trackingRow}
-
           {instructionsCard}
 
           {musclesCard}
 
-          {secondaryBlock}
-
           {historyBlock}
+
+          {trackingRow}
         </View>
       </ScrollView>
       {overlays}{trackingSheet}{toastView}

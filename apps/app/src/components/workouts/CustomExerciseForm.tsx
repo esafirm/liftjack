@@ -5,13 +5,13 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import {
   CUSTOM_EXERCISE_MUSCLES, EXERCISE_SEARCH_DEBOUNCE_MS, exerciseSteps, linesToText, textLines, uiMessage, useAsyncAction, useTranslation,
   trackingTypeOf, uuidV4, type Exercise, type TrackingType, type UiMessage,
-} from '@lyftr/shared'
-import { Dumbbell, FileText, Layers, Lock, Pencil, Target, Timer } from '../ui/icons'
+} from '@liftjack/shared'
+import { Lock } from '../ui/icons'
 import {
-  AppText, Button, Card, EmptyState, ErrorState, FieldHeader, FormField, FormPage, IconTileGroup, PhotoSlot, RequiredLegend, SR_ONLY, useDiscardGuard, type PhotoSlotLabels,
+  AppText, Button, Card, ErrorState, FieldHeader, FormField, FormPage, IconTileGroup, PhotoSlot, SR_ONLY, useDiscardGuard, type PhotoSlotLabels,
 } from '../ui'
 import { interactive, TOUCH_MIN } from '../ui/interaction'
-import { client } from '../../lib/lyftr'
+import { client } from '../../lib/liftjack'
 import { uploadPart, type ExercisePhoto, type PhotoSource } from '../../lib/exercisePhoto'
 import { cancelExerciseCreate, hasExerciseCreate, resolveExerciseCreate } from '../../lib/exerciseCreateRequests'
 import { useExercisePhoto } from '../../hooks/useExercisePhoto'
@@ -257,7 +257,6 @@ function FormBody({ mode, base, exercise, initialName, request }: BodyProps) {
         accessibilityState={saved ? { disabled: true } : undefined}
         style={saved ? { opacity: 0.6 } : undefined}
       >
-      <RequiredLegend />
 
       <PhotoSlot
         filled={!!staged || !!existingPhotoId}
@@ -272,7 +271,7 @@ function FormBody({ mode, base, exercise, initialName, request }: BodyProps) {
       />
 
       <View onLayout={(ev) => { pos.current.name = ev.nativeEvent.layout.y }}>
-        <FieldHeader icon={Pencil} label={t('exercises.custom.form.name')} requiredInput />
+        <FieldHeader label={t('exercises.custom.form.name')} requiredInput />
         <FormField
           ref={nameRef}
           accessibilityLabel={t('exercises.custom.form.name')}
@@ -288,7 +287,7 @@ function FormBody({ mode, base, exercise, initialName, request }: BodyProps) {
           // Enter saves on the web; on a phone Done just puts the keyboard away.
           onSubmitEditing={() => { if (Platform.OS === 'web') submit() }}
           footer={nearMatches.length > 0 ? (
-            <View className="mt-2 gap-1 rounded-xl border border-warning-500/30 bg-warning-500/10 p-3">
+            <View className="mt-2 gap-1 rounded-xl bg-surface-muted p-3">
               <AppText variant="subheading">{t('exercises.custom.form.nearMatches')}</AppText>
               <AppText variant="caption" color="muted">{t('exercises.custom.form.nearMatchesHint')}</AppText>
               {nearMatches.map((m) => (
@@ -313,7 +312,7 @@ function FormBody({ mode, base, exercise, initialName, request }: BodyProps) {
       </View>
 
       <View onLayout={(ev) => { pos.current.steps = ev.nativeEvent.layout.y }}>
-        <FieldHeader icon={FileText} label={t('exercises.custom.form.instructions')} hint={t('exercises.custom.form.instructionsHint')} />
+        <FieldHeader label={t('exercises.custom.form.instructions')} hint={t('exercises.custom.form.instructionsHint')} />
         <FormField
           accessibilityLabel={t('exercises.custom.form.instructions')}
           value={notes}
@@ -326,7 +325,7 @@ function FormBody({ mode, base, exercise, initialName, request }: BodyProps) {
       </View>
 
       <View onLayout={(ev) => { pos.current.muscle = ev.nativeEvent.layout.y }}>
-        <FieldHeader icon={Target} label={t('exercises.custom.form.muscle')} required />
+        <FieldHeader label={t('exercises.custom.form.muscle')} required />
         <Card className="gap-3">
           <AppText variant="caption" color="muted">{t('exercises.custom.form.muscleHint')}</AppText>
           <BodyMapPicker value={muscle} secondary={secondary} onChange={pickMuscle} groups={groups} invalid={!!errors.muscle} />
@@ -335,7 +334,7 @@ function FormBody({ mode, base, exercise, initialName, request }: BodyProps) {
       </View>
 
       <View>
-        <FieldHeader icon={Target} label={t('exercises.custom.form.otherMuscles')} />
+        <FieldHeader label={t('exercises.custom.form.otherMuscles')} />
         <Card className="gap-3">
           <AppText variant="caption" color={muscle || secondary.length > 0 ? 'muted' : 'secondary'}>
             {muscle || secondary.length > 0 ? t('exercises.custom.form.otherMusclesHint', { max: MAX_SECONDARY_MUSCLES }) : t('exercises.custom.form.otherMusclesLocked')}
@@ -345,7 +344,7 @@ function FormBody({ mode, base, exercise, initialName, request }: BodyProps) {
       </View>
 
       <View>
-        <FieldHeader icon={Dumbbell} label={t('exercises.custom.form.equipment')} />
+        <FieldHeader label={t('exercises.custom.form.equipment')} />
         <IconTileGroup
           layout="tile"
           label={t('exercises.custom.form.equipment')}
@@ -356,7 +355,7 @@ function FormBody({ mode, base, exercise, initialName, request }: BodyProps) {
       </View>
 
       <View>
-        <FieldHeader icon={Layers} label={t('exercises.custom.form.category')} />
+        <FieldHeader label={t('exercises.custom.form.category')} />
         <IconTileGroup
           label={t('exercises.custom.form.category')}
           options={categoryTiles(t)}
@@ -366,7 +365,7 @@ function FormBody({ mode, base, exercise, initialName, request }: BodyProps) {
       </View>
 
       <View>
-        <FieldHeader icon={Timer} label={t('exercises.tracking.label')} />
+        <FieldHeader label={t('exercises.tracking.label')} />
         <AppText variant="caption" color="muted" className="mb-2">{t(mode === 'edit' ? 'exercises.custom.form.trackingHintEdit' : 'exercises.custom.form.trackingHint')}</AppText>
         <IconTileGroup
           label={t('exercises.tracking.label')}

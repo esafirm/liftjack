@@ -18,7 +18,7 @@ describe('Screen', () => {
     const column = root.children?.[0] as ReactTestRendererJSON
     // The exact strings, so this does not lean on a snapshot that was created from the new code.
     expect(root.props.className).toBe('flex-1 bg-surface-base')
-    expect(column.props.className).toBe('flex-1 px-5 gap-3')
+    expect(column.props.className).toBe('flex-1 px-6 gap-3')
     expect(tree.toJSON()).toMatchSnapshot()
   })
 })

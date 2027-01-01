@@ -222,7 +222,7 @@ export function scaledFigures(
   }
 }
 
-// React's key for one row of search or recent results, in both apps.
+// React's key for one row of search or recent results.
 //
 // The barcode is the only stable identity a result has. Keying on name + calories put
 // two real products under one key — OpenFoodFacts returns several "Extra Virgin Olive

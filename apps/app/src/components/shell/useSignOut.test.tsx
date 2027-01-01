@@ -1,6 +1,6 @@
 import mockAsyncStorage from '@react-native-async-storage/async-storage/jest/async-storage-mock'
 import { renderHook, act } from '@testing-library/react-native'
-import { useAuthStore, useWorkoutSession } from '../../lib/lyftr'
+import { useAuthStore, useWorkoutSession } from '../../lib/liftjack'
 import { useSignOut } from './useSignOut'
 
 jest.mock('@react-native-async-storage/async-storage', () => mockAsyncStorage)

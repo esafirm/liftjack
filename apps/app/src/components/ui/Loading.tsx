@@ -1,5 +1,5 @@
 import { View } from 'react-native'
-import { useTranslation } from '@lyftr/shared'
+import { useTranslation } from '@liftjack/shared'
 import { AppText } from './Typography'
 import { Barbell } from './Barbell'
 

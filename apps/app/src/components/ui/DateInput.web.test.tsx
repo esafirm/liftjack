@@ -1,10 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react-native'
 import { Text } from 'react-native'
-import { i18n } from '@lyftr/shared'
+import { i18n } from '@liftjack/shared'
 import mockAsyncStorage from '@react-native-async-storage/async-storage/jest/async-storage-mock'
 import { DateInput } from './DateInput.web'
 
-// useTheme reaches lib/lyftr, which needs storage and expo-router (see FoodEntryRow.test).
+// useTheme reaches lib/liftjack, which needs storage and expo-router (see FoodEntryRow.test).
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), navigate: jest.fn(), replace: jest.fn() } }))
 jest.mock('@react-native-async-storage/async-storage', () => mockAsyncStorage)
 

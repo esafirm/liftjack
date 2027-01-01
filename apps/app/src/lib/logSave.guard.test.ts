@@ -4,7 +4,7 @@ import { offenders } from '../testing/sourceScan'
 // the API itself skips it: with no signal the entry is lost, and a lost response makes a
 // duplicate. Only the outbox's own binding sends them.
 it('only the log outbox binding calls weightAPI.log and foodAPI.log', () => {
-  const allowed = (p: string) => p === 'src/lib/lyftr.ts'
+  const allowed = (p: string) => p === 'src/lib/liftjack.ts'
   expect(offenders([/weightAPI\.log\(/, /foodAPI\.log\(/]).filter((p) => !allowed(p))).toEqual([])
 })
 

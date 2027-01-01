@@ -1,6 +1,6 @@
 import { act, render, screen } from '@testing-library/react-native'
 import mockAsyncStorage from '@react-native-async-storage/async-storage/jest/async-storage-mock'
-import { i18n } from '@lyftr/shared'
+import { i18n } from '@liftjack/shared'
 import { BarcodeLookup } from './BarcodeLookup'
 
 jest.mock('expo-router', () => ({

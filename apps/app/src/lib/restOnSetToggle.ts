@@ -1,5 +1,5 @@
-import { groupOf, roundRest } from '@lyftr/shared'
-import { useSettingsStore, useWorkoutSession } from './lyftr'
+import { groupOf, roundRest } from '@liftjack/shared'
+import { useSettingsStore, useWorkoutSession } from './liftjack'
 
 // Ticks or un-ticks a set and applies the one rest-timer rule, shared by the list layout
 // and Gym Mode, and the only caller of roundRest. Ticking starts rest only once the set's

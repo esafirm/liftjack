@@ -1,5 +1,5 @@
 import type { ReactNode, Ref } from 'react'
-import { TextInput, TextInputProps, View, type TextInputInstance } from 'react-native'
+import { Platform, TextInput, TextInputProps, View, type TextInputInstance } from 'react-native'
 import { FIELD_FOCUS_RING, NO_INPUT_OUTLINE, WEB_REQUIRED } from './interaction'
 import type { LucideIcon } from './icons'
 import Reanimated, {
@@ -26,8 +26,8 @@ interface Props extends TextInputProps {
   required?: boolean
 }
 
-// Labeled text field, mirrors the web `.input` + `.label` pattern, with a focus
-// glow on the box.
+// A labeled text field: a filled box with an outline only while it is typed in (on web that is the
+// focus ring) or wrong.
 //
 // Focus styling runs through a Reanimated shared value, NOT React state: on the New
 // Architecture (Fabric), a re-render fired from a TextInput's own onFocus immediately
@@ -39,12 +39,12 @@ interface Props extends TextInputProps {
 // `multiline` is the web `textarea min-h-20 resize-none` analog: taller floor,
 // top-aligned input, same UI-thread focus glow.
 export function Field({ label, error, className = '', leftIcon: LeftIcon, rightSlot, footer, onFocus, onBlur, multiline, required, ...rest }: Props) {
-  const { colors, brand } = useTheme()
+  const { colors, brand, accent } = useTheme()
   const focus = useSharedValue(0)
   const boxStyle = useAnimatedStyle(() => ({
     borderColor: error
       ? brand.error
-      : interpolateColor(focus.value, [0, 1], [colors.border, brand.cyan]),
+      : interpolateColor(focus.value, [0, 1], ['transparent', Platform.OS === 'web' ? 'transparent' : accent]),
   }))
   // An error already draws the box in the error colour: a focus ring beside it would be a second outline.
   return (
@@ -59,7 +59,7 @@ export function Field({ label, error, className = '', leftIcon: LeftIcon, rightS
             borderWidth: 1,
             paddingHorizontal: 14,
             paddingVertical: multiline ? 10 : 0,
-            backgroundColor: colors.overlay,
+            backgroundColor: colors.muted,
             flexDirection: 'row',
             alignItems: multiline ? 'flex-start' : 'center',
           },
@@ -77,7 +77,7 @@ export function Field({ label, error, className = '', leftIcon: LeftIcon, rightS
           // the native <input>), so a frame taller than the glyph box centres the text AND
           // leaves room for descenders. Using paddingVertical instead top-aligned the text
           // (frame == line box + pad pushed from the top) — it rode too high in the box.
-          style={[multiline ? { fontSize: 16, minHeight: 60, textAlignVertical: 'top' } : { fontSize: 16, height: 46 }, NO_INPUT_OUTLINE]}
+          style={[multiline ? { fontSize: 16, lineHeight: 22, minHeight: 70, textAlignVertical: 'top' } : { fontSize: 16, height: 46 }, NO_INPUT_OUTLINE]}
           multiline={multiline}
           accessibilityLabel={label}
           placeholderTextColor={colors.txMuted}

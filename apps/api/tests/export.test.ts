@@ -180,7 +180,7 @@ test('the CSV comes back in through the import, and a second time adds nothing',
     const file = (await a.get('/export?format=csv')).body
     const send = async () => {
       const form = new FormData()
-      form.set('file', new File([file], 'lyftr.csv'))
+      form.set('file', new File([file], 'liftjack.csv'))
       const res = await s.app.request('/api/v1/import', { method: 'POST', body: form, headers: { Authorization: `Bearer ${a.token}` } })
       return ((await res.json()) as any).data
     }

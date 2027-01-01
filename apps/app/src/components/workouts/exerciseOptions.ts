@@ -3,7 +3,7 @@ import {
   StretchHorizontal, Timer, Trophy, Volleyball, Waves, Weight, Zap,
 } from '../ui/icons'
 import type { LucideIcon } from '../ui/icons'
-import { CUSTOM_EXERCISE_CATEGORIES, CUSTOM_EXERCISE_EQUIPMENT, CUSTOM_EXERCISE_MUSCLES, type TrackingType, type Translate } from '@lyftr/shared'
+import { CUSTOM_EXERCISE_CATEGORIES, CUSTOM_EXERCISE_EQUIPMENT, CUSTOM_EXERCISE_MUSCLES, type TrackingType, type Translate } from '@liftjack/shared'
 import { muscleChipLabel, titleCase } from '../../utils/exerciseUtils'
 
 // What the custom-exercise form offers. Adding an option is one line here (plus its label in the

@@ -1,9 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react-native'
-import type { Program, ProgramDay } from '@lyftr/shared'
+import type { Program, ProgramDay } from '@liftjack/shared'
 
 // expo-router can't load under bare jest (see jest.config.js note — route files are
 // never collected for the same reason); the sheet's import chain reaches it via the
-// ui barrel → useTheme → lib/lyftr, so stub just the router surface lib/lyftr touches.
+// ui barrel → useTheme → lib/liftjack, so stub just the router surface lib/liftjack touches.
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), navigate: jest.fn(), replace: jest.fn() },
 }))

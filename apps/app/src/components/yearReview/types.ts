@@ -1,4 +1,4 @@
-import type { YearReview } from '@lyftr/shared'
+import type { YearReview } from '@liftjack/shared'
 
 // The seven cards, in order. The screen pages through them; the share sheet draws the
 // same kind as a 1080x1920 image.

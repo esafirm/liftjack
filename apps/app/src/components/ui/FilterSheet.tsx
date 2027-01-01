@@ -2,7 +2,7 @@ import { useId } from 'react'
 import { Pressable, ScrollView, View, useWindowDimensions } from 'react-native'
 import { X } from './icons'
 import * as Haptics from 'expo-haptics'
-import { type FilterGroup, type FilterValues, activeFilterCount, useTranslation } from '@lyftr/shared'
+import { type FilterGroup, type FilterValues, activeFilterCount, useTranslation } from '@liftjack/shared'
 import { AppText } from './Typography'
 import { Button } from './Button'
 import { IconButton } from './IconButton'
@@ -24,7 +24,7 @@ interface Props {
 // The panel behind a FilterButton: one section per group. A long section folds by OPTION_FOLD
 // (fold.tsx), always showing the option that is on. Generic over `groups`, so a screen with other filters brings its
 // own list and nothing here changes. Changes apply as they are made (the list updates behind
-// the scrim); Done only closes. Mirrors web ui/FilterSheet.
+// the scrim); Done only closes.
 export function FilterSheet({ open, groups, values, onChange, onReset, onClose }: Props) {
   const { t } = useTranslation()
   const { height } = useWindowDimensions()
@@ -33,7 +33,7 @@ export function FilterSheet({ open, groups, values, onChange, onReset, onClose }
 
   return (
     <Sheet open={open} onClose={onClose} haptic="selection" labelledBy={titleId} width="lg">
-      <View className="flex-row items-center justify-between border-b border-surface-border px-5 pb-3 pt-1">
+      <View className="flex-row items-center justify-between border-b border-surface-border px-6 pb-3 pt-1">
         <AppText nativeID={titleId} variant="title" headingLevel={2}>{t('filters.title')}</AppText>
         <View className="flex-row items-center gap-1">
           <Pressable
@@ -54,7 +54,7 @@ export function FilterSheet({ open, groups, values, onChange, onReset, onClose }
         </View>
       </View>
 
-      <ScrollView style={{ maxHeight: height * 0.6 }} contentContainerClassName="gap-6 px-5 py-4">
+      <ScrollView style={{ maxHeight: height * 0.6 }} contentContainerClassName="gap-6 px-6 py-4">
         {groups.map((group) => (
           <View key={group.key} accessibilityLabel={group.label}>
             <View className="mb-2.5 flex-row items-baseline justify-between">
@@ -70,7 +70,7 @@ export function FilterSheet({ open, groups, values, onChange, onReset, onClose }
         ))}
       </ScrollView>
 
-      <View className="border-t border-surface-border px-5 pt-3">
+      <View className="border-t border-surface-border px-6 pt-3">
         <Button title={t('filters.done')} onPress={onClose} />
       </View>
     </Sheet>

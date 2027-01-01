@@ -9,7 +9,6 @@ import Animated, {
 } from 'react-native-reanimated'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useTheme } from '../../theme/useTheme'
-import { Card } from './Card'
 import { AMBIENT, EASING } from '../../theme/motion'
 import { useMotion } from '../../lib/useMotion'
 
@@ -93,29 +92,29 @@ function SkeletonText({ lines = 2, widths, style }: {
   )
 }
 
-// A generic list-row placeholder inside a Card: optional leading square (thumbnail),
-// text lines, optional trailing glyph — the shape of the app's card list rows.
+// A generic list-row placeholder: optional leading square (thumbnail),
+// text lines, optional trailing glyph — the shape of a ListEntry.
 function SkeletonListRow({ avatar = 44, lines = 3, trailing = true }: {
   avatar?: number | false
   lines?: number
   trailing?: boolean
 }) {
   return (
-    <Card className="flex-row items-center gap-3 rounded-2xl">
+    <View className="flex-row items-center gap-3 border-b border-surface-border py-3.5">
       {avatar !== false ? <Skeleton width={avatar} height={avatar} radius={12} /> : null}
       <SkeletonText lines={lines} style={{ flex: 1 }} />
       {trailing ? <Skeleton width={20} height={20} radius={6} /> : null}
-    </Card>
+    </View>
   )
 }
 
-// `count` list-row placeholders with the app's standard row gap — a drop-in for any
+// `count` list-row placeholders — a drop-in for any
 // paginated list's initial load. Extra props forward to each row.
 export function SkeletonList({ count = 6, ...row }: {
   count?: number
 } & Parameters<typeof SkeletonListRow>[0]) {
   return (
-    <View className="gap-3">
+    <View>
       {Array.from({ length: count }).map((_, i) => (
         <SkeletonListRow key={i} {...row} />
       ))}
@@ -123,22 +122,20 @@ export function SkeletonList({ count = 6, ...row }: {
   )
 }
 
-// A single summary-stat card placeholder (label + big value), and a row of them — the
+// A single StatTile placeholder, and a row of them — the
 // shape used by the Workouts/Weight/Dashboard stat grids.
 function SkeletonStat() {
   return (
-    <Card className="flex-1 rounded-2xl" style={{ paddingHorizontal: 12 }}>
-      <Skeleton width={40} height={10} radius={4} />
-      <View className="mt-2.5">
-        <Skeleton width={52} height={22} radius={6} />
-      </View>
-    </Card>
+    <View className="flex-1 gap-1.5">
+      <Skeleton width={64} height={30} />
+      <Skeleton width={52} height={11} radius={5} />
+    </View>
   )
 }
 
 export function SkeletonStatRow({ count = 3 }: { count?: number }) {
   return (
-    <View className="flex-row gap-3">
+    <View className="flex-row gap-4">
       {Array.from({ length: count }).map((_, i) => (
         <SkeletonStat key={i} />
       ))}

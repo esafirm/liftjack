@@ -1,5 +1,5 @@
-import type { WeightLog } from '@lyftr/shared'
-import { client } from './lyftr'
+import type { WeightLog } from '@liftjack/shared'
+import { client } from './liftjack'
 
 // The most rows the server gives at once.
 export const WEIGHT_PAGE = 1000

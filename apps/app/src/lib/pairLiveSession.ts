@@ -1,5 +1,5 @@
-import { groupOf, isLinkedToNext } from '@lyftr/shared'
-import { useWorkoutSession } from './lyftr'
+import { groupOf, isLinkedToNext } from '@liftjack/shared'
+import { useWorkoutSession } from './liftjack'
 
 type Move = { from: number; to: number }
 

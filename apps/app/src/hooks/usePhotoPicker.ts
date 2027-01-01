@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { useTranslation } from '@lyftr/shared'
+import { useTranslation } from '@liftjack/shared'
 import { pickExercisePhoto, type ExercisePhoto, type PhotoSource } from '../lib/exercisePhoto'
 
 export type PhotoPickOutcome = { photo: ExercisePhoto } | { error: string; denied?: boolean } | null

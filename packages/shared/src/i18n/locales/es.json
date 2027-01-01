@@ -1,11 +1,8 @@
 {
   "settings": {
     "title": "Ajustes",
-    "subtitle": "Preferencias y configuración de la cuenta",
-    "saved": "Ajustes guardados correctamente",
     "language": {
       "label": "Idioma",
-      "description": "Por defecto, el idioma de tu dispositivo",
       "systemChoice": "Sistema ({{name}})",
       "search": "Buscar idiomas",
       "noMatches": "Ningún idioma coincide"
@@ -14,11 +11,8 @@
       "title": "Cuenta",
       "name": {
         "label": "Nombre",
-        "description": "El nombre con el que te saluda la app. Si lo dejas vacío, usaremos tu correo.",
-        "loadFailed": "No se pudo cargar tu nombre, así que no te ofreceremos sobrescribirlo.",
         "saveFailed": "No se pudo guardar tu nombre.",
         "title": "Nombre",
-        "subtitle": "El nombre con el que te saluda la app.",
         "emptyHint": "Si lo dejas vacío, usaremos tu correo.",
         "saveFailedRetry": "No se pudo guardar tu nombre. Inténtalo de nuevo."
       },
@@ -27,29 +21,19 @@
       },
       "memberSince": {
         "label": "Miembro desde"
-      },
-      "backToSettings": "Volver a Ajustes",
-      "saving": "Guardando"
+      }
     },
     "appearance": {
       "title": "Apariencia",
-      "theme": {
-        "label": "Tema",
-        "description": "Esquema de color de la interfaz",
-        "dark": "Oscuro",
-        "light": "Claro"
-      },
       "darkMode": {
         "label": "Modo oscuro",
-        "description": "Usar el esquema de color oscuro"
+        "description": "Blanco sobre negro"
       }
     },
     "workout": {
       "title": "Entrenamiento",
-      "footnote": "El descanso predeterminado se aplica a los ejercicios nuevos · el descanso de cada ejercicio lo reemplaza.",
+      "footnote": "Los ejercicios nuevos empiezan con este descanso. Puedes cambiarlo en cada uno.",
       "layout": {
-        "label": "Diseño del entrenamiento activo",
-        "description": "Cómo se muestran los ejercicios durante un entrenamiento",
         "list": "Lista",
         "gym": "Modo gimnasio"
       },
@@ -58,13 +42,10 @@
       },
       "restTimer": {
         "label": "Temporizador de descanso",
-        "description": "Inicia automáticamente una cuenta regresiva entre series",
-        "off": "No",
-        "on": "Sí"
+        "description": "Empieza después de cada serie"
       },
       "defaultRest": {
         "label": "Descanso predeterminado",
-        "description": "Se aplica a los ejercicios nuevos · el descanso de cada ejercicio lo reemplaza",
         "preset": "{{seconds}} s",
         "customLabel": "Segundos de descanso personalizados",
         "decrease": "Reducir el descanso en 5 segundos",
@@ -74,35 +55,26 @@
     "targets": {
       "weightUnit": {
         "label": "Unidad de peso",
-        "description": "Los cambios se aplican de inmediato en toda la app",
         "changeFailed": "No se pudo cambiar la unidad de peso.",
         "changeFailedTitle": "No se pudieron cambiar las unidades",
         "changeFailedShort": "No se pudo cambiar la unidad de peso"
       },
       "calorie": {
-        "label": "Objetivo de calorías",
-        "description": "Objetivo diario de calorías"
+        "label": "Objetivo de calorías"
       },
       "protein": {
-        "label": "Objetivo de proteína",
-        "description": "Objetivo diario de proteína"
+        "label": "Objetivo de proteína"
       },
       "carb": {
-        "label": "Objetivo de carbohidratos",
-        "description": "Objetivo diario de carbohidratos"
+        "label": "Objetivo de carbohidratos"
       },
       "fat": {
-        "label": "Objetivo de grasa",
-        "description": "Objetivo diario de grasa"
+        "label": "Objetivo de grasa"
       },
-      "saveHint": "Guardar los objetivos de calorías y macros",
       "save": "Guardar objetivos",
-      "saving": "Guardando…",
       "saveFailed": "No se pudieron guardar los objetivos",
-      "titleWeb": "Objetivos y unidades",
-      "loadFailedHintWeb": "Son tus objetivos y unidades guardados, así que no los adivinaremos. Todo lo demás de esta página sigue funcionando.",
       "title": "Unidades y objetivos",
-      "footnote": "La unidad de peso se aplica al instante en toda la app. Los objetivos de nutrición determinan los anillos del panel.",
+      "footnote": "La unidad de peso cambia en toda la app al instante.",
       "loadFailedHint": "Son tus objetivos y unidades guardados, así que no los adivinaremos. Todo lo demás aquí sigue funcionando.",
       "saved": "Objetivos guardados",
       "loadFailed": "No se pudieron cargar tus objetivos"
@@ -143,20 +115,14 @@
         "failed": "No se pudo importar ese archivo. Inténtalo de nuevo.",
         "timeout": "Está tardando más de lo esperado. Puede que termine: revisa tus entrenos antes de reintentar. Importar el mismo archivo dos veces nunca duplica entrenos.",
         "previewTimeout": "No se pudo leer el archivo a tiempo. Revisa tu conexión e inténtalo de nuevo.",
-        "running": "Con un archivo grande puede tardar un minuto.",
         "page": {
           "title": "Importar entrenos"
         },
         "summary": {
-          "file": "Archivo",
-          "line": "{{workouts}}, {{sets}}",
           "range": "{{from}} a {{to}}",
           "workouts_one": "{{n}} entreno",
           "workouts_other": "{{n}} entrenos",
           "workouts_many": "{{n}} entrenos",
-          "sets_one": "{{n}} serie",
-          "sets_other": "{{n}} series",
-          "sets_many": "{{n}} series",
           "alreadyImported_one": "{{n}} ya está en Liftjack y se omitirá",
           "alreadyImported_other": "{{n}} ya están en Liftjack y se omitirán",
           "alreadyImported_many": "{{n}} ya están en Liftjack y se omitirán",
@@ -212,7 +178,7 @@
             "workouts_one": "{{n}} entreno",
             "workouts_other": "{{n}} entrenos",
             "workouts_many": "{{n}} entrenos",
-            "findInLyftr": "Buscar en Liftjack",
+            "findInLiftjack": "Buscar en Liftjack",
             "createNew": "Crear nuevo",
             "other": "Otro…",
             "actionFor": "{{action}}: {{name}}"
@@ -228,7 +194,6 @@
           }
         },
         "choice": {
-          "suggestions": "Sugerencias",
           "another": "Elegir otro ejercicio…",
           "createNew": "Crear como ejercicio nuevo",
           "match": "Coincidencia de Liftjack: {{name}}",
@@ -342,51 +307,11 @@
         }
       }
     },
-    "hosting": {
-      "title": "Alojamiento",
-      "cloudStatus": "Tu cuenta está en Liftjack Cloud.",
-      "toSelfTitle": "¿Cambiar a tu propio servidor?",
-      "toSelfMessage": "Se cerrará tu sesión en Liftjack Cloud. En la pantalla de inicio de sesión, escribe la dirección de tu servidor e inicia sesión allí. Tu cuenta de Liftjack Cloud y sus datos se quedan como están.",
-      "toCloudTitle": "¿Cambiar a Liftjack Cloud?",
-      "toCloudMessage": "Se cerrará tu sesión en {{host}}. Liftjack Cloud es una cuenta aparte; tus datos se quedan en tu servidor.",
-      "confirm": "Cambiar",
-      "failed": "No se pudo cerrar la sesión. Inténtalo de nuevo."
-    },
-    "library": {
-      "title": "Biblioteca de ejercicios",
-      "database": {
-        "label": "Base de datos de ejercicios",
-        "description": "Los ejercicios vienen de open-exercise-db. Este servidor guarda una copia de todo el catálogo y la actualiza cada día."
-      },
-      "cached_one": "{{amount}} en caché",
-      "cached_many": "{{amount}} en caché",
-      "cached_other": "{{amount}} en caché",
-      "refreshed_one": "Se actualizó {{amount}} ejercicio",
-      "refreshed_many": "Se actualizaron {{amount}} de ejercicios",
-      "refreshed_other": "Se actualizaron {{amount}} ejercicios",
-      "refresh": "Actualizar caché",
-      "refreshing": "Actualizando…",
-      "refreshFailed": "No se pudo actualizar la caché.",
-      "lastSynced": "Última sincronización: {{when}}",
-      "syncing": "Sincronizando…",
-      "syncUnreachable": "La última sincronización no pudo conectar con el catálogo de ejercicios.",
-      "syncFailed": "La última sincronización no terminó.",
-      "syncRetry": "Nuevo intento: {{when}}.",
-      "footnote": "Afecta a todas las personas de este servidor.",
-      "confirmRemovals": {
-        "title": "¿Aceptar el catálogo más pequeño?",
-        "message": "El catálogo de ejercicios lista ahora menos de la mitad de los ejercicios que tiene este servidor, así que la sincronización actualizó lo que encontró pero no ocultó nada. Si es lo esperado, sincroniza de nuevo y oculta los ejercicios que ya no lista. Los entrenamientos y programas que los usan los conservan.",
-        "confirm": "Sincronizar y ocultar"
-      }
-    },
     "danger": {
-      "title": "Zona de peligro",
       "actionsTitle": "Acciones de la cuenta"
     },
     "signOut": {
-      "label": "Cerrar sesión",
-      "description": "Cierra la sesión en este dispositivo",
-      "button": "Cerrar sesión"
+      "label": "Cerrar sesión"
     },
     "privacy": {
       "label": "Política de privacidad",
@@ -406,12 +331,11 @@
       },
       "confirmWithGoogle": "Confirma primero que eres tú con Google."
     },
-    "saveFailed": "No se pudieron guardar los ajustes",
     "sections": {
       "title": "Secciones",
       "weight": "Mostrar peso corporal",
       "food": "Mostrar comida",
-      "footnote": "Al desactivar una, desaparece de las pestañas y de Inicio. Lo que registraste se conserva.",
+      "footnote": "Al desactivar una, desaparece de las pestañas y de Hoy. Lo que registraste se conserva.",
       "changeFailed": "No se pudo cambiar lo que se muestra"
     }
   },
@@ -472,15 +396,10 @@
     "dismissKeyboard": "Cerrar teclado",
     "pickDate": "Elegir fecha",
     "selectDate": "Seleccionar fecha",
-    "capsLockOn": "Bloq Mayús está activado",
     "figureFailed": "No se pudo cargar esta cifra",
     "stepper": {
       "decrease": "Disminuir {{name}}",
       "increase": "Aumentar {{name}}"
-    },
-    "password": {
-      "show": "Mostrar {{label}}",
-      "hide": "Ocultar {{label}}"
     },
     "back": "Atrás",
     "goBack": "Volver",
@@ -505,16 +424,9 @@
     "loadingMore": "Cargando más…",
     "tryDifferentSearch": "Prueba con otra búsqueda",
     "required": "obligatorio",
-    "requiredLegend": "Obligatorio",
     "saveFailed": "No se pudo guardar",
     "todayChip": "Hoy",
-    "card": {
-      "deleteNamed": "¿Eliminar \"{{name}}\"?",
-      "cannotUndo": "Esto no se puede deshacer"
-    },
     "rest": {
-      "decrease5": "−5 segundos",
-      "increase5": "+5 segundos",
       "timerOff": "El temporizador de descanso está desactivado: actívalo en Ajustes",
       "none": "Sin descanso"
     },
@@ -548,13 +460,11 @@
   },
   "errors": {
     "api": {
-      "misconfigured": "La URL del servidor parece mal configurada — no se encontró el endpoint de la API. Revisa los ajustes del servidor.",
-      "restarting": "El servidor se está reiniciando o no está disponible. Inténtalo de nuevo en un momento.",
+      "restarting": "Liftjack se está reiniciando. Inténtalo de nuevo en un momento.",
       "rateLimitedWait_one": "Demasiados intentos. Vuelve a intentarlo en {{count}} minuto.",
       "rateLimitedWait_other": "Demasiados intentos. Vuelve a intentarlo en {{count}} minutos.",
       "rateLimitedWait_many": "Demasiados intentos. Vuelve a intentarlo en {{count}} de minutos.",
-      "notApi": "Esa dirección devolvió una página web, no la API de Liftjack. Revisa los ajustes del servidor.",
-      "serverError": "Error del servidor. Inténtalo de nuevo en breve.",
+      "serverError": "Algo falló de nuestro lado. Inténtalo de nuevo en un momento.",
       "codes": {
         "VALIDATION_FAILED": "Algunos de los datos que ingresaste no son válidos.",
         "EMAIL_TAKEN": "Ese correo ya está registrado.",
@@ -564,9 +474,7 @@
         "SESSION_INVALID": "Tu sesión no es válida. Inicia sesión de nuevo.",
         "SESSION_EXPIRED": "Tu sesión caducó. Inicia sesión de nuevo.",
         "WRONG_TOKEN_TYPE": "Ese token no se puede usar aquí.",
-        "ADMIN_REQUIRED": "Solo un administrador puede hacer eso.",
         "INTERNAL_ERROR": "Algo salió mal en el servidor.",
-        "DATABASE_BUSY": "La base de datos está ocupada. Inténtalo de nuevo en un momento.",
         "RATE_LIMITED": "Demasiadas solicitudes. Espera un momento e inténtalo de nuevo.",
         "REQUIRED": "El campo {{field}} es obligatorio.",
         "INVALID_EMAIL": "El campo {{field}} debe ser un correo electrónico válido.",
@@ -625,10 +533,6 @@
         "FOOD_DATABASE_UNREACHABLE": "No se pudo conectar con la base de datos de alimentos.",
         "FOOD_SEARCH_UNAVAILABLE": "La búsqueda de alimentos no está disponible por ahora.",
         "BARCODE_LOOKUP_UNAVAILABLE": "La búsqueda por código de barras no está disponible por ahora.",
-        "NO_EXERCISE_CATALOG": "Este servidor no tiene un catálogo de ejercicios configurado.",
-        "EXERCISE_CATALOG_UNREACHABLE": "No se pudo conectar con el catálogo de ejercicios.",
-        "EXERCISE_CATALOG_SHRANK": "El catálogo de ejercicios lista muchos menos ejercicios de los que tiene este servidor, así que no se quitó ninguno. Si es correcto, quien administre el servidor puede confirmarlo con confirm_removals=true.",
-        "EXERCISE_SYNC_RUNNING": "Ya hay una sincronización de ejercicios en curso. Inténtalo de nuevo cuando termine.",
         "DISPLAY_NAME_CONTROL_CHARS": "Un nombre no puede contener saltos de línea ni otros caracteres de control.",
         "TIMEZONE_EMPTY": "La zona horaria no puede estar vacía.",
         "UNKNOWN_TIMEZONE": "Zona horaria desconocida: {{timezone}}.",
@@ -656,8 +560,6 @@
       },
       "fields": {
         "accept": "Aceptadas",
-        "consent": "Consentimiento",
-        "invite_code": "Código de invitación",
         "barcode": "Código de barras",
         "brand": "Marca",
         "calorie_target": "Objetivo de calorías",
@@ -665,7 +567,6 @@
         "carb_target": "Objetivo de carbohidratos",
         "carbs": "Carbohidratos",
         "category": "Categoría",
-        "current_password": "Contraseña actual",
         "data": "Datos",
         "day_ids_known": "Identificadores de días",
         "days": "Días",
@@ -691,7 +592,6 @@
         "meal": "Comida",
         "muscle_group": "Grupo muscular",
         "name": "Nombre",
-        "new_password": "Contraseña nueva",
         "notes": "Notas",
         "order_index": "Orden",
         "password": "Contraseña",
@@ -727,34 +627,12 @@
       }
     },
     "network": {
-      "brief": {
-        "cleartextBlocked": "Bloqueado porque la URL del servidor usa http://. Revisa los ajustes del servidor.",
-        "certificateUntrusted": "Este dispositivo no confía en el certificado del servidor. Revisa los ajustes del servidor.",
-        "hostnameMismatch": "El certificado del servidor no cubre esta dirección. Revisa los ajustes del servidor.",
-        "timeout": "El servidor no respondió a tiempo. Inténtalo de nuevo en un momento.",
-        "unreachable": "No se pudo conectar con el servidor. Revisa que esté en marcha.",
-        "unknown": "No se puede conectar con el servidor en este momento."
-      },
-      "full": {
-        "cleartextBlocked": "Este dispositivo bloqueó la conexión porque la URL usa http:// sin cifrar. Cambia el servidor a https:// — un proxy inverso puede emitir un certificado para un nombre de host de red local sin abrir puertos.",
-        "certificateUntrusted": "Este dispositivo no confía en el certificado del servidor. La mejor solución: dale al servidor un certificado real — un proxy inverso puede emitir uno para un nombre de host de red local sin abrir puertos. O instala tu propia CA en Configuración → Seguridad → Encriptación y credenciales, con lo que todas las apps del dispositivo confiarán en ella, no solo Liftjack.",
-        "hostnameMismatch": "El certificado del servidor no cubre esta dirección. Vuelve a emitirlo con este nombre de host o esta IP en el Nombre alternativo del sujeto (SAN) del certificado.",
-        "timeout": "El servidor no respondió a tiempo. Revisa que esté en marcha y accesible desde este dispositivo.",
-        "unreachable": "No se pudo conectar con el servidor. Revisa la URL y que el backend esté en marcha.",
-        "unknownWeb": "No se puede conectar con el servidor. Revisa la URL, que el backend esté en marcha y que permita el origen de esta app (CORS).",
-        "unknownNative": "No se puede conectar con el servidor. Revisa la URL y que el backend esté en marcha y accesible desde este dispositivo.",
-        "withDetail": "{{message}} ({{detail}})"
-      }
+      "timeout": "Liftjack no respondió a tiempo. Inténtalo de nuevo en un momento.",
+      "unreachable": "No se puede conectar con Liftjack. Revisa tu conexión e inténtalo de nuevo."
     },
     "list": {
       "loadFailed": "No se pudo cargar esta lista.",
-      "unreadable": "El servidor envió algo que no pudimos leer.",
-      "title": "Error al cargar {{subject}}"
-    },
-    "boundary": {
-      "title": "Error al mostrar {{subject}}",
-      "thisPage": "esta página",
-      "message": "Algo salió mal de nuestro lado. Inténtalo de nuevo y, si sigue pasando, recarga la página."
+      "unreadable": "El servidor envió algo que no pudimos leer."
     },
     "unknown": "El servidor no indicó qué salió mal."
   },
@@ -786,10 +664,9 @@
     "bodyweightShort": "P. corp.",
     "duplicateWarning": "Ya registraste tu peso el {{date}} ({{weight}} {{unit}}). ¿Quieres reemplazarlo?",
     "title": "Peso",
-    "subtitle": "Registra la evolución de tu peso corporal",
     "loadFailed": "No se pudo cargar tu peso",
     "deleteTitle": "¿Eliminar registro?",
-    "deleteSubject": "{{date}} · {{weight}} {{unit}}",
+    "deleteSubject": "{{date}}, {{weight}} {{unit}}",
     "deleteFailed": "No se pudo eliminar el registro",
     "log": {
       "title": "Registrar peso",
@@ -797,11 +674,10 @@
       "weightField": "Peso",
       "dateAndNote": "Fecha y nota",
       "collapse": "Contraer",
-      "notePlaceholder": "Nota — p. ej., por la mañana, después de correr",
+      "notePlaceholder": "Por ejemplo: por la mañana, después de correr",
       "addDateAndNote": "Agregar fecha y nota",
       "submit": "Registrar peso",
       "submitting": "Registrando…",
-      "tip": "Mejor registrarlo por la mañana, después de ir al baño",
       "failed": "No se pudo registrar el peso"
     },
     "hero": {
@@ -809,7 +685,7 @@
       "empty": "La báscula aún no sabe que existes. Arréglalo.",
       "changeGained": "Ganaste {{amount}} {{unit}} {{period}}",
       "changeLost": "Perdiste {{amount}} {{unit}} {{period}}",
-      "changeNone": "{{amount}} {{unit}}, sin cambios {{period}}"
+      "changeNone": "Sin cambios {{period}}"
     },
     "period": {
       "chip": {
@@ -845,14 +721,12 @@
     "stale": "No se pudieron actualizar; se muestra lo último que cargamos.",
     "trend": {
       "title": "Tendencia",
-      "loading": "Cargando tu tendencia",
       "loadFailed": "No se pudo cargar tu tendencia",
       "noData": "Sin datos para este periodo",
       "needMore": "Registra otro peso para ver la tendencia"
     },
     "history": {
       "title": "Historial",
-      "subject": "tu historial de peso",
       "loadMoreFailed": "No se pudieron cargar más registros"
     },
     "detail": {
@@ -860,8 +734,6 @@
       "gone": "Ese registro ya no existe.",
       "backToWeight": "Volver a peso",
       "deleteLabel": "Eliminar registro",
-      "entryLabel": "Registro de peso",
-      "editing": "Editando…",
       "editTitle": "Editar registro",
       "date": "Fecha"
     },
@@ -879,11 +751,8 @@
       "rest": "Día de descanso",
       "numbered": "Día {{number}}"
     },
-    "createdOn": "Creado el {{date}}",
     "title": "Programas",
-    "subtitle": "Plantillas de entrenamiento reutilizables",
     "newProgram": "Nuevo programa",
-    "startWorkout": "Empezar entrenamiento",
     "deleteConfirmTitle": "¿Eliminar programa?",
     "deleteFailed": "No se pudo eliminar el programa",
     "list": {
@@ -893,31 +762,13 @@
         "title": "No se encontraron programas",
         "startHint": "Crea un programa para empezar"
       },
-      "loadFailed": "No se pudieron cargar tus programas",
-      "errorSubject": "tus programas"
-    },
-    "stats": {
-      "total": "Total",
-      "totalUnit_one": "programa",
-      "totalUnit_many": "programas",
-      "totalUnit_other": "programas",
-      "totalFailed": "No se pudo cargar el total",
-      "avgExercises": "Ejercicios",
-      "avgExercisesFailed": "No se pudo cargar el promedio de ejercicios",
-      "perProgram": "por programa"
+      "loadFailed": "No se pudieron cargar tus programas"
     },
     "card": {
-      "summary": "{{exercises}} · {{sets}}",
       "restToday": "Descanso hoy",
       "today": "Hoy: {{day}}",
       "options": "Opciones",
       "optionsNamed": "Opciones de {{name}}",
-      "menuHeading": "Programa",
-      "startTitle": "Empezar entrenamiento",
-      "restDayTitle": "Hoy es día de descanso: abrir programa",
-      "viewProgram": "Ver programa",
-      "editProgram": "Editar programa",
-      "deleteProgram": "Eliminar programa",
       "editNamed": "Editar {{name}}",
       "deleteNamed": "Eliminar {{name}}",
       "startNamed": "Empezar {{name}}"
@@ -927,7 +778,6 @@
       "gone": "Ese programa ya no existe.",
       "backToPrograms": "Volver a programas",
       "back": "Programas",
-      "restDayTitle": "Día de descanso: no hay nada que iniciar",
       "start": "Empezar",
       "startLabel": "Empezar entrenamiento",
       "editLabel": "Editar programa",
@@ -958,7 +808,7 @@
     "form": {
       "newTitle": "Nuevo programa",
       "editTitle": "Editar programa",
-      "summary": "{{days}} • {{exercises}} • {{sets}}",
+      "summary": "{{days}}, {{exercises}}, {{sets}}",
       "errors": {
         "nameRequired": "El nombre del programa es obligatorio",
         "noDays": "Agrega al menos un día",
@@ -970,16 +820,11 @@
       "namePlaceholder": "p. ej., Torso-Pierna",
       "notesPlaceholder": "Descripción u objetivos del programa…",
       "days": "Días",
-      "targetSets": "Series objetivo",
       "daysHint": "Se repiten en este orden",
       "saveProgram": "Guardar programa",
       "dayEditor": {
-        "emptyInline": "Aún no hay ejercicios: agrega uno arriba.",
         "emptyTitle": "Aún no hay ejercicios",
-        "emptySubtitle": "Agrega un ejercicio a este día",
-        "notesPlaceholder": "p. ej., Enfócate en una fase excéntrica controlada",
-        "targetReps": "Reps objetivo",
-        "targetWeight": "Peso objetivo"
+        "emptySubtitle": "Agrega un ejercicio a este día"
       },
       "daysEditor": {
         "empty": "Aún no hay días: agrega abajo un día de entrenamiento o de descanso.",
@@ -990,10 +835,8 @@
         "restPlaceholder": "Día de descanso {{number}}",
         "workout": "Entrenamiento",
         "rest": "Descanso",
-        "collapse": "Contraer día",
-        "expand": "Expandir día",
         "remove": "Quitar día",
-        "addWorkoutDay": "Día de entrenamiento",
+        "addWorkoutDay": "Día de entreno",
         "addRestDay": "Día de descanso"
       },
       "dayPicker": {
@@ -1012,8 +855,6 @@
       "removeFailed": "No se pudo quitar {{name}} de Favoritos.",
       "add": "Agregar {{name}} a favoritos",
       "remove": "Quitar {{name}} de Favoritos",
-      "subject": "tus favoritos",
-      "loadFailed": "No se pudieron cargar tus favoritos.",
       "empty": {
         "title": "Aún no hay favoritos",
         "hint": "Marca alimentos con la estrella al registrarlos para encontrarlos aquí"
@@ -1026,14 +867,8 @@
       "previousDay": "Día anterior",
       "nextDay": "Día siguiente",
       "loadFailed": "No se pudo cargar tu registro de comidas",
-      "deleteFailed": "No se pudo eliminar ese registro.",
-      "addTo": "Agregar a {{meal}}",
-      "tapToAdd": "+ Toca para agregar comida",
-      "deleteConfirm": "¿Eliminar <name>{{name}}</name>?",
-      "calories": "Calorías",
       "over": "{{amount}} de más",
       "left": "{{amount}} restantes",
-      "goal": "Objetivo: {{amount}} kcal",
       "totalsFailed": "No se pudieron cargar los totales de hoy",
       "items_one": "{{count}} registro",
       "items_many": "{{count}} de registros",
@@ -1047,7 +882,7 @@
       },
       "entryUpdated": "Registro actualizado",
       "addedTo": "Agregado a {{meal}}",
-      "totalsFailedHint": "Algo salió mal de nuestro lado."
+      "ofGoal": "de {{amount}} kcal"
     },
     "entry": {
       "logged": "Registrado",
@@ -1060,11 +895,12 @@
       "servingSize": "Tamaño de la porción",
       "amount": "Cantidad",
       "meal": "Comida",
-      "optionsNamed": "Opciones de {{name}}"
+      "optionsNamed": "Opciones de {{name}}",
+      "editNamed": "Editar {{name}}",
+      "deleteNamed": "Eliminar {{name}}"
     },
     "page": {
-      "title": "Nutrición",
-      "subtitle": "Macros y comidas"
+      "title": "Nutrición"
     },
     "meal": {
       "breakfast": "Desayuno",
@@ -1091,21 +927,20 @@
       "trends": "Tendencias"
     },
     "trends": {
-      "dailyAverage": "Promedio diario · {{period}}",
-      "averageFailed": "No se pudo cargar el promedio de {{macro}}"
+      "dailyAverage": "Promedio diario, {{period}}",
+      "averagesFailed": "No se pudieron cargar tus promedios"
     },
     "history": {
       "title": "Historial de macros",
       "loading": "Cargando…",
       "loadFailed": "No se pudo cargar tu historial",
-      "empty": "Aún no hay datos — empieza a registrar tus comidas"
+      "empty": "Aún no hay datos. Registra una comida para empezar."
     },
     "log": {
       "title": "Registrar comida",
       "editTitle": "Editar comida",
       "details": "Detalles",
       "newEntry": "Nuevo registro",
-      "backToFood": "Volver a comida",
       "submit": "Registrar comida",
       "saveChanges": "Guardar cambios",
       "editLoadFailed": "No se pudo cargar ese registro.",
@@ -1117,15 +952,13 @@
         "favorites": "Favoritos",
         "search": "Buscar"
       },
-      "rateLimited": "Demasiadas solicitudes — espera un momento e inténtalo de nuevo",
-      "searchUnavailable": "Búsqueda de alimentos no disponible — ingresa los datos manualmente",
+      "rateLimited": "Demasiadas solicitudes. Espera un momento e inténtalo de nuevo.",
+      "searchUnavailable": "La búsqueda de alimentos no está disponible. Ingresa los datos manualmente.",
       "enterManually": "Ingrésalo manualmente",
       "rereadFailed": "No se pudo volver a leer este producto.",
       "quickAdd": "Agregar rápido {{kcal}} kcal",
       "noMacroBreakdown": "Sin desglose de macros",
       "recent": {
-        "subject": "lo que registraste hoy",
-        "loadFailed": "No se pudo cargar lo que registraste hoy.",
         "empty": {
           "title": "Nada reciente hoy",
           "hint": "Busca o escanea para registrar comida"
@@ -1159,13 +992,7 @@
       "pendingGone": "Esta comida ya se subió o se eliminó de este teléfono."
     },
     "scan": {
-      "title": "Escanear código de barras",
       "close": "Cerrar escáner",
-      "httpsTitle": "La cámara requiere HTTPS",
-      "httpsBody": "Los navegadores solo permiten usar la cámara en páginas seguras. Este sitio se sirve por <mono>http://</mono> sin cifrar — ponlo detrás de un proxy inverso con HTTPS para escanear códigos de barras.",
-      "searchByName": "Buscar por nombre",
-      "unavailable": "Cámara no disponible",
-      "hint": "Apunta la cámara al código de barras — se escaneará automáticamente",
       "deniedTitle": "Acceso a la cámara denegado",
       "neededTitle": "Se necesita permiso de cámara",
       "deniedBody": "Activa el acceso a la cámara para Liftjack en los ajustes de tu dispositivo para escanear códigos de barras.",
@@ -1197,14 +1024,10 @@
   },
   "workouts": {
     "keepAwakeUnavailable": "La pantalla puede apagarse durante tu entrenamiento. Abre Liftjack por HTTPS para mantenerla encendida.",
-    "defaultName": "Entrenamiento — {{date}}",
+    "defaultName": "Entrenamiento, {{date}}",
     "stats": {
       "total": "Total",
-      "logged": "registrados",
       "thisMonth": "Este mes",
-      "sessions_one": "sesión",
-      "sessions_many": "sesiones",
-      "sessions_other": "sesiones",
       "avgTime": "Promedio",
       "min": "min",
       "totalFailed": "No se pudo cargar el total",
@@ -1213,7 +1036,6 @@
     },
     "list": {
       "title": "Entrenamientos",
-      "subtitle": "Registra y revisa tus sesiones de entrenamiento",
       "logWorkout": "Registrar entrenamiento",
       "browseExercises": "Explorar ejercicios",
       "searchPlaceholder": "Buscar entrenamientos…",
@@ -1222,8 +1044,7 @@
         "title": "No se encontraron entrenamientos",
         "startOrLogHint": "Empieza uno ahora o registra uno que ya hiciste."
       },
-      "loadFailed": "No se pudieron cargar tus entrenamientos",
-      "errorSubject": "tus entrenamientos"
+      "loadFailed": "No se pudieron cargar tus entrenamientos"
     },
     "deleteFailed": "No se pudo eliminar el entrenamiento",
     "deleteConfirmTitle": "¿Eliminar entrenamiento?",
@@ -1242,12 +1063,8 @@
       "minutes": "{{minutes}} min",
       "options": "Opciones",
       "optionsNamed": "Opciones de {{name}}",
-      "menuHeading": "Entrenamiento",
-      "editWorkout": "Editar entrenamiento",
-      "deleteWorkout": "Eliminar entrenamiento",
       "editNamed": "Editar {{name}}",
-      "deleteNamed": "Eliminar {{name}}",
-      "totalVolume": "Volumen total: {{amount}} {{unit}}"
+      "deleteNamed": "Eliminar {{name}}"
     },
     "detail": {
       "loadFailed": "No se pudo cargar este entrenamiento",
@@ -1259,8 +1076,7 @@
       "minutesUnit": "min",
       "sets": "Series",
       "volume": "Volumen",
-      "distance": "Distancia",
-      "best": "mejor"
+      "distance": "Distancia"
     },
     "start": {
       "title": "Empezar entrenamiento",
@@ -1270,7 +1086,6 @@
       "quick": "Inicio rápido",
       "quickHint": "Empieza en blanco y agrega ejercicios sobre la marcha",
       "fromProgram": "Empezar desde un programa",
-      "fromProgramHint": "Carga un día de un programa guardado",
       "loadingPrograms": "Cargando programas…",
       "noPrograms": "Aún no hay programas",
       "createFirst": "Crea tu primer programa →",
@@ -1279,8 +1094,8 @@
     "form": {
       "logTitle": "Registrar entrenamiento",
       "editTitle": "Editar entrenamiento",
-      "summary": "{{exercises}} • {{sets}}",
-      "summaryWithWeight": "{{exercises}} • {{sets}} • {{weight}} {{unit}}",
+      "summary": "{{exercises}}, {{sets}}",
+      "summaryWithWeight": "{{exercises}}, {{sets}}, {{weight}} {{unit}}",
       "errors": {
         "nameRequired": "El nombre del entrenamiento es obligatorio",
         "noExercises": "Agrega al menos un ejercicio"
@@ -1290,16 +1105,11 @@
       "name": "Nombre del entrenamiento",
       "namePlaceholder": "p. ej., Día de piernas, Día de empuje",
       "date": "Fecha",
-      "durationMinutes": "Duración (minutos)",
       "duration": "Duración",
-      "durationHm": "{{hours}} h {{minutes}} min",
       "notesPlaceholder": "¿Cómo te sentiste? ¿Algún récord?",
-      "totalUnit": "Total {{unit}}",
       "exercises": "Ejercicios",
-      "sets": "Series",
       "loadProgram": "Cargar programa",
       "addExerciseLabel": "Agregar ejercicio",
-      "removeExercise": "Quitar ejercicio",
       "removeNamed": "Quitar {{name}}",
       "exerciseFallback": "ejercicio",
       "exerciseNotesPlaceholder": "p. ej., Me sentí fuerte",
@@ -1333,12 +1143,10 @@
         "pickProgram": "Elige un programa para rellenar los ejercicios",
         "pickDay": "Elige un día para rellenar los ejercicios",
         "loadFailed": "No se pudieron cargar tus programas.",
-        "back": "← Volver a programas",
         "workoutDays_one": "{{count}} día de entrenamiento",
         "workoutDays_other": "{{count}} días de entrenamiento",
         "workoutDays_many": "{{count}} de días de entrenamiento",
         "noExercises": "Aún no hay ejercicios",
-        "restDays": "días de descanso",
         "createFirst": "Primero crea un programa",
         "close": "Cerrar selector de programas",
         "noMatches": "No hay programas que coincidan"
@@ -1352,13 +1160,6 @@
       "timeHint": "Los dígitos se rellenan desde la derecha: 130 = 1:30. También puedes pegar un reloj como 1:30 o 1:05:00."
     },
     "active": {
-      "noWorkout": {
-        "title": "No hay un entrenamiento activo",
-        "hintHome": "Inicia uno desde la página de inicio",
-        "hintTab": "Inicia uno desde la pestaña Entrenos",
-        "goHome": "Ir al inicio",
-        "goWorkouts": "Ir a Entrenos"
-      },
       "setsDone_one": "{{done}}/{{count}} serie completada",
       "setsDone_other": "{{done}}/{{count}} series completadas",
       "setsDone_many": "{{done}}/{{count}} de series completadas",
@@ -1371,21 +1172,17 @@
       "removeExercise": "Quitar ejercicio",
       "notes": {
         "placeholder": "Agrega una nota…",
-        "add": "+ Agregar nota",
         "placeholderMobile": "+ Agregar nota…",
         "label": "Notas, {{name}}"
       },
       "columns": {
         "set": "N.º",
-        "reps": "Reps",
-        "weight": "Peso",
         "done": "Listo"
       },
       "completeSet": "Completar {{set}}, {{name}}",
       "completedSet": "Completada: {{set}}, {{name}}",
       "repsLabel": "Reps, {{set}}, {{name}}",
       "weightLabel": "Peso, {{set}}, {{name}}",
-      "removeSet": "Quitar serie",
       "previous": "Ejercicio anterior",
       "addSet": "Agregar serie",
       "next": "Siguiente",
@@ -1411,7 +1208,6 @@
         "title": "¿Cancelar el entrenamiento?",
         "message": "Se perderá todo el progreso."
       },
-      "markSetDone": "Serie {{number}}, marcar como hecha",
       "timeLabel": "Tiempo, {{set}}, {{name}}",
       "distanceLabel": "Distancia, {{set}}, {{name}}"
     },
@@ -1425,16 +1221,12 @@
     },
     "superset": {
       "label": "Superserie {{letter}}",
-      "badge": "Superserie {{letter}} · {{position}} de {{total}}",
       "position": "Superserie {{letter}}, ejercicio {{position}} de {{total}}",
-      "linkNext": "Superserie de {{a}} con {{b}}",
-      "unlinkNext": "Separar {{a}} de {{b}}",
       "linkedA11y": "{{a}} y {{b}} ahora forman una superserie",
       "unlinkedA11y": "{{a}} y {{b}} ya no forman una superserie",
       "restAfterRound": "Descanso tras la ronda: {{rest}}",
-      "restAfterRoundHint": "Descanso tras la ronda",
       "movedUnlinked": "{{name}} se movió a la posición {{position}} de {{count}} y se separó de su superserie",
-      "subtitle": "Series alternadas · descanso tras cada ronda",
+      "subtitle": "Series alternadas, descanso tras cada ronda",
       "round": "Ronda {{n}} de {{total}}",
       "groupLabel": "Superserie {{letter}}, {{count}} ejercicios, ronda {{n}} de {{total}}",
       "groupLabelStatic": "Superserie {{letter}}, {{count}} ejercicios, {{rounds}}",
@@ -1454,7 +1246,7 @@
         "title": "Crear una superserie",
         "body": "Alterna una serie de cada ejercicio y descansa una vez por ronda. Ahorra tiempo entre series.",
         "pairWith": "Combinar {{name}} con",
-        "movesNextTo": "{{muscle}} · lo pasa junto a {{name}}",
+        "movesNextTo": "{{muscle}}, lo pasa junto a {{name}}",
         "moves": "Lo pasa junto a {{name}}",
         "restNote": "Descansarás {{rest}} después de {{name}} en cada ronda. Puedes cambiarlo cuando quieras.",
         "create": "Crear superserie",
@@ -1470,17 +1262,15 @@
       "secondsLabel": "Segundos de descanso",
       "secondsUnit": "s",
       "label": {
-        "ready": "Listo",
         "paused": "En pausa",
         "resting": "Descanso",
         "over": "Descanso terminado",
-        "upNext": "Sigue {{next}}",
         "setDone": "{{done}} hecha",
-        "setDonePaused": "{{done}} hecha · en pausa",
-        "setDoneNext": "{{done}} hecha · sigue {{next}}",
-        "setDoneNextExercise": "{{done}} hecha · sigue {{name}}",
-        "setDoneResting": "{{done}} hecha · descansando",
-        "overNext": "Descanso terminado · sigue {{next}}"
+        "setDonePaused": "{{done}} hecha, en pausa",
+        "setDoneNext": "{{done}} hecha, sigue {{next}}",
+        "setDoneNextExercise": "{{done}} hecha, sigue {{name}}",
+        "setDoneResting": "{{done}} hecha, descansando",
+        "overNext": "Descanso terminado, sigue {{next}}"
       },
       "pause": "Pausar temporizador de descanso",
       "resume": "Reanudar temporizador de descanso",
@@ -1531,9 +1321,7 @@
       "addExercise": "Agregar ejercicio",
       "allExercises": "Todos los ejercicios",
       "overview": "Resumen del entrenamiento",
-      "subtitle": "{{name}} · {{sets}}",
-      "supersetNext": "Superserie con el siguiente",
-      "unlinkNext": "Separar del siguiente"
+      "subtitle": "{{name}}, {{sets}}"
     },
     "exercises": {
       "title": "Ejercicios",
@@ -1543,7 +1331,6 @@
       "rowDone": "{{number}}. {{name}}, hecho, {{sets}}"
     },
     "labels": {
-      "sets": "Series",
       "reps": "Reps",
       "weight": "Peso",
       "repsName": "repeticiones",
@@ -1562,23 +1349,12 @@
       "continueWorkout": "Continuar entrenamiento"
     },
     "info": {
-      "restTitle": "Descanso entre series",
-      "restHint": "Se inicia automáticamente al completar una serie",
-      "begin": "Empezar ejercicio"
+      "restTitle": "Descanso entre series"
     },
     "set": {
       "chip": "{{set}}",
-      "chipDone": "{{set}}, hecha",
-      "chipResting": "{{set}}, en descanso",
-      "chipDoneResting": "{{set}}, hecha, en descanso"
+      "chipDone": "{{set}}, hecha"
     },
-    "target": {
-      "label": "Objetivo",
-      "repsUnknown": "— reps"
-    },
-    "supersetNext": "Siguiente: {{name}}, serie {{number}}",
-    "completeSet": "Completar serie",
-    "completed": "Completada",
     "removeExercise": "Quitar este ejercicio",
     "removeConfirm": {
       "title": "¿Quitar ejercicio?",
@@ -1587,32 +1363,27 @@
       "message_other": "Se quitarán {{name}} y sus {{count}} series completadas de este entrenamiento.",
       "confirm": "Quitar"
     },
-    "previousSet": "Serie anterior",
-    "nextSet": "Serie siguiente",
     "nav": {
-      "info": "Info",
       "finishWorkout": "Terminar",
       "nextExercise": "Siguiente"
     },
     "superset": {
-      "pill": "Superserie {{letter}} · Ronda {{n}} de {{total}}",
+      "pill": "Superserie {{letter}}, Ronda {{n}} de {{total}}",
       "then": "Después",
-      "thenRest": "Descanso de {{rest}}, luego {{name}} · {{set}}",
-      "thenStraight": "Directo a {{name}} · {{set}}, sin descanso",
+      "thenRest": "Descanso de {{rest}}, luego {{name}}, {{set}}",
+      "thenStraight": "Directo a {{name}}, {{set}}, sin descanso",
       "roundDone": "Ronda {{n}} de {{total}} completada",
       "thisRound": "Esta ronda",
       "upNext": "Sigue",
-      "upNextFinal": "Sigue · última ronda",
-      "finalRound": "Última ronda",
+      "upNextFinal": "Sigue, última ronda",
       "next": "Siguiente: {{name}}, {{set}}",
-      "upNextTitle": "{{name}} · {{set}}",
+      "upNextTitle": "{{name}}, {{set}}",
       "upNextThen": "{{detail}}, luego directo a {{name}}",
       "effort": "{{weight}} × {{reps}}"
     },
     "timer": {
       "start": "Iniciar temporizador",
       "stop": "Detener temporizador",
-      "overBy": "+{{time}}",
       "started": "Cronómetro iniciado",
       "stopped": "Cronómetro detenido en {{time}}"
     },
@@ -1636,7 +1407,6 @@
     }
   },
   "exercises": {
-    "estimated1rm": "1RM est.: {{weight}} {{unit}} · {{date}}",
     "equipment": {
       "body-only": "Peso corporal",
       "barbell": "Barra",
@@ -1689,7 +1459,6 @@
     },
     "browse": {
       "title": "Ejercicios",
-      "subtitle": "Consulta cualquier ejercicio y cómo se hace",
       "backToWorkouts": "Volver a entrenamientos",
       "muscle": "Músculo",
       "equipment": "Equipo",
@@ -1704,12 +1473,9 @@
       "title": "Agregar ejercicio",
       "search": "Buscar ejercicios…",
       "loading": "Cargando ejercicios…",
-      "loadingShort": "Cargando…",
       "loadMore": "Cargar más",
       "empty": "No se encontraron ejercicios",
-      "errorSubject": "estos ejercicios",
       "close": "Cerrar selector de ejercicios",
-      "backToWorkout": "Volver al entrenamiento",
       "loadFailed": "No se pudieron cargar los ejercicios",
       "loadMoreFailed": "No se pudieron cargar más ejercicios",
       "noMatch": "Ningún ejercicio coincide con «{{query}}»"
@@ -1720,27 +1486,16 @@
       "primary": "Principal",
       "secondary": "Secundario",
       "alsoWorks": "También trabaja",
-      "personalBest": "Mejor marca",
-      "estimated1rm": "1RM estimado",
       "weightProgression": "Progresión de peso",
       "noPeriodData": "Sin datos para este periodo",
       "maxWeight": "Peso máx.",
       "instructions": "Instrucciones",
-      "bestSet_one": "{{unit}} × {{count}} repetición",
-      "bestSet_other": "{{unit}} × {{count}} repeticiones",
-      "bestSet_many": "{{unit}} × {{count}} de repeticiones",
-      "period": {
-        "1m": "1M",
-        "3m": "3M",
-        "6m": "6M",
-        "All": "Todo"
-      },
       "noInstructions": "Este ejercicio aún no tiene instrucciones.",
       "musclesWorkedLabel": "Trabaja {{primary}}; también {{secondary}}",
       "musclesWorkedLabelOne": "Trabaja {{primary}}"
     },
     "history": {
-      "lastTime": "Última vez · {{when}}",
+      "lastTime": "Última vez, {{when}}",
       "today": "hoy",
       "yesterday": "ayer",
       "daysAgo_one": "hace {{amount}} día",
@@ -1983,9 +1738,7 @@
         "combined_other": "{{count}} días del programa incluyen los dos: en cada uno quedará «{{into}}» una sola vez, con las series de ambos.",
         "combined_many": "{{count}} días del programa incluyen los dos: en cada uno quedará «{{into}}» una sola vez, con las series de ambos."
       },
-      "addInstructions": "Añadir instrucciones",
-      "unsupportedTitle": "Este servidor no puede guardar tus propios ejercicios",
-      "unsupportedBody": "Actualiza tu servidor de Liftjack para crear ejercicios personalizados."
+      "addInstructions": "Añadir instrucciones"
     },
     "tracking": {
       "label": "Seguimiento",
@@ -2005,139 +1758,7 @@
     }
   },
   "home": {
-    "heatmap": {
-      "workouts_one": "{{date}} · {{count}} entrenamiento",
-      "workouts_many": "{{date}} · {{count}} de entrenamientos",
-      "workouts_other": "{{date}} · {{count}} entrenamientos",
-      "restDay": "{{date}} · día de descanso",
-      "less": "Menos",
-      "more": "Más"
-    },
-    "greeting": {
-      "morning": "Buenos días, {{name}}",
-      "morning_anonymous": "Buenos días",
-      "afternoon": "Buenas tardes, {{name}}",
-      "afternoon_anonymous": "Buenas tardes",
-      "evening": "Buenas noches, {{name}}",
-      "evening_anonymous": "Buenas noches"
-    },
     "loadFailed": "No se pudo cargar tu panel",
-    "header": {
-      "start": "Empezar",
-      "resume": "Continuar"
-    },
-    "upNext": {
-      "label": "A continuación · {{name}}",
-      "viewRoutine": "Ver {{name}}",
-      "start": "Empezar {{name}}"
-    },
-    "kpi": {
-      "week": "Semana",
-      "sessions": "sesiones",
-      "cals": "Cal",
-      "caloriesFailed": "No se pudieron cargar las calorías de hoy",
-      "proteinFailed": "No se pudo cargar la proteína de hoy",
-      "calories": "Calorías",
-      "protein": "Proteína"
-    },
-    "thisWeek": {
-      "title": "Esta semana",
-      "unit_one": "sesión",
-      "unit_many": "sesiones",
-      "unit_other": "sesiones"
-    },
-    "volume": {
-      "title": "Tendencia de volumen",
-      "empty": "Registra entrenamientos para ver tendencias",
-      "tooltip": "Volumen"
-    },
-    "consistency": {
-      "title": "Constancia",
-      "range": "12 semanas",
-      "empty": "Empieza a entrenar para construir tu racha"
-    },
-    "lastWorkout": {
-      "title": "Último entrenamiento",
-      "all": "Todos",
-      "minutes": "{{mins}} min",
-      "moreExercises_one": "+{{count}} ejercicio más",
-      "moreExercises_many": "+{{count}} de ejercicios más",
-      "moreExercises_other": "+{{count}} ejercicios más",
-      "setsBest_one": "{{count}} serie · mejor {{best}}",
-      "setsBest_many": "{{count}} de series · mejor {{best}}",
-      "setsBest_other": "{{count}} series · mejor {{best}}",
-      "empty": "Aún no hay entrenamientos registrados",
-      "startFirst": "Empieza tu primer entrenamiento →"
-    },
-    "nutrition": {
-      "title": "Nutrición de hoy",
-      "log": "Registrar →",
-      "loadFailed": "No se pudo cargar la comida de hoy"
-    },
-    "macro": {
-      "carbs": "Carbohidratos"
-    },
-    "muscle": {
-      "title": "Equilibrio muscular",
-      "workouts_one": "{{count}} entrenamiento",
-      "workouts_many": "{{count}} de entrenamientos",
-      "workouts_other": "{{count}} entrenamientos",
-      "empty": "Registra entrenamientos para ver qué músculos entrenas más.",
-      "noData": "Aún no hay datos de entrenamientos",
-      "top": "principal",
-      "tooltip_one": "{{count}} serie ({{percent}}%)",
-      "tooltip_many": "{{count}} de series ({{percent}}%)",
-      "tooltip_other": "{{count}} series ({{percent}}%)",
-      "donutSets": "series"
-    },
-    "weight": {
-      "title": "Peso",
-      "view": "Ver",
-      "loadFailed": "No se pudo cargar tu peso",
-      "logFirst": "Registra tu primer peso",
-      "logFirstHint": "Toca para empezar a registrar",
-      "logAria": "Registrar peso",
-      "noChange7d": "7 d · sin cambios",
-      "trendDown": "7 d · ↓{{amount}} {{unit}}",
-      "trendUp": "7 d · ↑{{amount}} {{unit}}"
-    },
-    "muscleRoast": {
-      "chest": "Todo pecho, nada de piernas. Un clásico.",
-      "back": "Con espalda de refrigerador. Respeto.",
-      "shoulders": "No cabes por las puertas. Bien.",
-      "biceps": "Cargando selfis frente al espejo…",
-      "triceps": "Tríceps de herradura. Tus apretones de manos deben dar miedo.",
-      "legs": "Entrenas piernas de verdad. Eres un unicornio.",
-      "quadriceps": "Cuádriceps de sobra. Los jeans no tienen ninguna oportunidad.",
-      "hamstrings": "Guerrero de la cadena posterior. Se viene un dios del peso muerto.",
-      "glutes": "Fan de los glúteos. Respetamos el compromiso.",
-      "calves": "Rey o reina de las pantorrillas. El levantador más raro de todos.",
-      "core": "Listo para la playa los 365 días del año.",
-      "abs": "Se viene el six pack. O ya está aquí. Da igual.",
-      "forearms": "Llamó Popeye. Quiere sus brazos de vuelta.",
-      "traps": "Sin cuello, sin problema.",
-      "lats": "Caminas como una cobra. Alas desplegadas.",
-      "full-body": "Todo un todoterreno. O solo hiciste burpees.",
-      "fallback": "Patrones de entrenamiento misteriosos. Lo respetamos."
-    },
-    "quip": {
-      "barDoesNotCare": "A la barra no le importa cómo te sientas.",
-      "progressiveOverload": "Sobrecarga progresiva: el único esquema piramidal que funciona.",
-      "warmUp": "Nadie se ha arrepentido jamás de calentar.",
-      "couch": "La repetición más difícil es la que te levanta del sofá.",
-      "formFirst": "Primero la técnica. Los levantamientos de ego son para el estacionamiento.",
-      "legs": "Las piernas no son opcionales. Solo son impopulares.",
-      "chalk": "La magnesia no es una personalidad. Aunque ayuda.",
-      "unfilledLog": "No hay entrenamiento que compense un registro que nunca llenas.",
-      "deload": "Las semanas de descarga cuentan. A regañadientes.",
-      "mirror": "El espejo, después. La barra, ahora.",
-      "halfReps": "Medias repeticiones, mentiras enteras.",
-      "badSet": "La única serie mala es la que te convenciste de no hacer.",
-      "squatRack": "En algún lugar, un rack de sentadillas está sosteniendo un abrigo. No el tuyo.",
-      "showingUp": "Presentarse es la parte que la mayoría se salta.",
-      "proteinSleep": "La proteína no es opcional. El sueño tampoco.",
-      "rest": "El descanso es parte del plan, no un hueco en él."
-    },
     "quickWeighIn": {
       "title": "Registrar peso",
       "weight": "Peso",
@@ -2146,21 +1767,7 @@
       "note": "Nota"
     },
     "getStarted": {
-      "title": "Empieza aquí",
-      "subtitle": "Tres formas rápidas de empezar.",
-      "workout": {
-        "title": "Empieza tu primer entrenamiento",
-        "hint": "En blanco o desde un programa"
-      },
-      "program": {
-        "title": "Elige un programa",
-        "hint": "Planifica tu semana una vez y solo aparece"
-      },
-      "weight": {
-        "title": "Registra tu peso de hoy",
-        "hint": "Un número, diez segundos"
-      },
-      "subtitleTwo": "Dos formas rápidas de empezar."
+      "title": "Empieza aquí"
     }
   },
   "yearReview": {
@@ -2178,7 +1785,6 @@
     "hello": {
       "title": "Tu {{year}}, {{name}}",
       "titleNoName": "Tu {{year}}",
-      "body": "Un año de entrenamiento en siete tarjetas. Toca siguiente o comparte la que quieras.",
       "shareBody": "Mi año de entrenamiento, en números.",
       "label": "Una mirada atrás",
       "greeting": "Tu año, {{name}}",
@@ -2289,11 +1895,9 @@
     "hoursValue": "{{value}} h"
   },
   "nav": {
-    "home": "Inicio",
     "workouts": "Entrenos",
     "programs": "Programas",
     "food": "Comida",
-    "nutrition": "Nutrición",
     "weight": "Peso",
     "primary": "Principal",
     "skipToContent": "Saltar al contenido",
@@ -2303,14 +1907,11 @@
     "lightMode": "Modo claro",
     "darkMode": "Modo oscuro",
     "signOut": "Cerrar sesión",
-    "session": {
-      "rest": "Descanso"
-    },
     "today": "Hoy",
     "progress": "Progreso"
   },
   "app": {
-    "documentTitle": "Liftjack — Registro de entrenamiento y nutrición",
+    "documentTitle": "Liftjack, registro de entrenamientos y comidas",
     "pageTitle": "{{page}} · Liftjack"
   },
   "outbox": {
@@ -2319,7 +1920,6 @@
     "notUploaded": "Sin subir",
     "needsFix": "No aceptado",
     "uploadNow": "Subir ahora",
-    "uploading": "Subiendo",
     "stillOffline": "Tu servidor aún no responde. Seguirá intentándolo.",
     "deleteFromPhone": "Eliminar de este teléfono",
     "deleteTitle": "¿Eliminar este entreno?",

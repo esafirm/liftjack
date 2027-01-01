@@ -1,7 +1,7 @@
 import { act, render, screen } from '@testing-library/react-native'
 import mockAsyncStorage from '@react-native-async-storage/async-storage/jest/async-storage-mock'
-import { i18n } from '@lyftr/shared'
-import { client, useSettingsStore } from './lyftr'
+import { i18n } from '@liftjack/shared'
+import { client, useSettingsStore } from './liftjack'
 import EditProgram from '../../app/(tabs)/programs/[id]/edit'
 
 jest.mock('expo-router', () => ({

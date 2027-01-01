@@ -1,6 +1,6 @@
 import { Platform } from 'react-native'
 import { File } from 'expo-file-system'
-import { IMPORT_MAX_BYTES, importFileTooLarge } from '@lyftr/shared'
+import { IMPORT_MAX_BYTES, importFileTooLarge } from '@liftjack/shared'
 import { loadDocumentPicker } from './documentModules'
 import type { ImportFile } from './importFile'
 

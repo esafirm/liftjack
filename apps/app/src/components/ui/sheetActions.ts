@@ -1,5 +1,5 @@
 import { Edit2, Trash2 } from './icons'
-import { i18n } from '@lyftr/shared'
+import { i18n } from '@liftjack/shared'
 import type { SheetAction } from './ActionSheet'
 import type { ConfirmSheetProps } from './ConfirmSheet'
 
@@ -17,7 +17,7 @@ export function deleteAction(onPress: () => void, label = i18n.t('common.delete'
   return { label, icon: Trash2, destructive: true, onPress }
 }
 
-// The static half of a delete ConfirmSheet — red trash badge, "Delete" / "Deleting…"
+// The static half of a delete ConfirmSheet — "Delete" / "Deleting…"
 // labels, and the standard "<subject> will be permanently deleted." message (pass a
 // `name` instead of a `subject` and the catalog puts the quotes around it). Spread it
 // and add the stateful props (open / busy / onConfirm / onCancel):
@@ -25,7 +25,7 @@ export function deleteAction(onPress: () => void, label = i18n.t('common.delete'
 //     open={confirming} busy={deleting} onConfirm={handleDelete} onCancel={close} />
 export function deleteConfirmProps(
   { title, ...who }: { title: string } & ({ subject: string } | { name: string }),
-): Pick<ConfirmSheetProps, 'title' | 'message' | 'confirmLabel' | 'busyLabel' | 'destructive' | 'icon'> {
+): Pick<ConfirmSheetProps, 'title' | 'message' | 'confirmLabel' | 'busyLabel' | 'destructive'> {
   return {
     title,
     message: 'name' in who
@@ -34,6 +34,5 @@ export function deleteConfirmProps(
     confirmLabel: i18n.t('common.delete'),
     busyLabel: i18n.t('common.deleting'),
     destructive: true,
-    icon: Trash2,
   }
 }

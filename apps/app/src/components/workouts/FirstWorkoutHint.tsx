@@ -1,10 +1,10 @@
 import { useEffect } from 'react'
 import { View } from 'react-native'
-import { sessionProgress, useTranslation } from '@lyftr/shared'
+import { sessionProgress, useTranslation } from '@liftjack/shared'
 import { AppText, IconButton } from '../ui'
 import { Info, X } from '../ui/icons'
 import { useTheme } from '../../theme/useTheme'
-import { useWorkoutSession } from '../../lib/lyftr'
+import { useWorkoutSession } from '../../lib/liftjack'
 import { useFirstWorkoutGuide, type GuideStep } from '../../lib/firstWorkout'
 
 // One hint at a time during the first workout: how to log a set until one is logged, the rest
@@ -43,7 +43,7 @@ export function FirstWorkoutHint({ gym = false, onSets = true }: { gym?: boolean
   return (
     <View role="status" accessibilityLiveRegion="polite">
       {step ? (
-        <View className="my-2 flex-row items-center gap-2 rounded-xl border border-brand-500/20 bg-brand-500/10 py-1 pl-3">
+        <View className="my-2 flex-row items-center gap-2 rounded-xl bg-surface-muted py-1 pl-3">
           <Info size={16} color={accent} />
           <AppText variant="caption" color="secondary" className="min-w-0 flex-1 py-1">
             {t(step === 'set' && gym ? 'workouts.firstWorkout.setGym' : `workouts.firstWorkout.${step}`)}

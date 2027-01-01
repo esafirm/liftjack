@@ -44,7 +44,7 @@ async function open(page: Page, path: string, width: number, height = 800) {
 
 // The list orders by meal, so the first row on screen is whichever seeded entry is breakfast.
 const firstRow = (page: Page) => page.locator('a[href^="/nutrition/"]').locator('visible=true').first()
-const calories = (page: Page) => page.getByText('Calories', { exact: true }).locator('visible=true')
+const calories = (page: Page) => page.getByText(/of [\d,]+ kcal/).locator('visible=true').first()
 const pickDate = (page: Page) => page.getByLabel('Pick date').locator('visible=true')
 const noHorizontalScroll = (page: Page) => page.evaluate(() =>
   document.documentElement.scrollWidth <= document.documentElement.clientWidth)
@@ -94,7 +94,7 @@ test('at 390 the totals sit above the list in one column @mobile', async ({ page
   const totals = (await calories(page).boundingBox())!
   const first = (await firstRow(page).boundingBox())!
   expect(first.y).toBeGreaterThan(totals.y)
-  expect(Math.abs(first.x - totals.x)).toBeLessThan(40)
+  expect(first.x).toBeLessThan(40)
 })
 
 test('the log flow is a centred narrow column at 1280', async ({ page }) => {
@@ -110,7 +110,8 @@ test('food rows are links to the entry', async ({ page }) => {
   await open(page, '/nutrition', 1280)
   await expect(firstRow(page)).toHaveAttribute('href', /^\/nutrition\/\d+$/)
   const name = await firstRow(page).getAttribute('aria-label')
-  await page.getByRole('button', { name: `${name} options` }).click()
+  await firstRow(page).hover()
+  await page.getByRole('button', { name: `Delete ${name}`, exact: true }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toHaveCount(0)

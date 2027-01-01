@@ -1,10 +1,10 @@
 import { Pressable, Text, View } from 'react-native'
-import { fmtClock, useTranslation } from '@lyftr/shared'
+import { fmtClock, useTranslation } from '@liftjack/shared'
 import { AppText } from '../../ui'
 import { HeroButton } from '../../ui/HeroButton'
 import { WEB_BUTTON, interactive } from '../../ui/interaction'
 import { useRestTimer } from '../../../hooks/useRestTimer'
-import { useWorkoutSession } from '../../../lib/lyftr'
+import { useWorkoutSession } from '../../../lib/liftjack'
 import { useBigSize } from './BigEffort'
 
 // The countdown between sets. Its own component, so a tick draws this and not the whole screen.

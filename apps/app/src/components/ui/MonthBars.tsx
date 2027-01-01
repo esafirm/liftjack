@@ -1,5 +1,5 @@
 import { Platform, View } from 'react-native'
-import { palette } from '@lyftr/shared'
+import { palette } from '@liftjack/shared'
 import { AppText } from './Typography'
 import { useTheme } from '../../theme/useTheme'
 

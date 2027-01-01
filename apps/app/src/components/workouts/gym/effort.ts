@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next'
-import { formatDuration, formatNumber, metersToDisplay, setInputs, type TrackingType } from '@lyftr/shared'
+import { formatDuration, formatNumber, metersToDisplay, setInputs, type TrackingType } from '@liftjack/shared'
 
 export interface Effort {
   /** In the display unit. */

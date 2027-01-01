@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import { Platform, Pressable, type PressableProps, View } from 'react-native'
 import type { LucideIcon } from './icons'
-import { Check } from './icons'
 import { AppText } from './Typography'
 import { interactive, TOUCH_MIN, webToggle } from './interaction'
 import { useTheme } from '../../theme/useTheme'
@@ -13,7 +12,7 @@ export interface TileOption<T extends string> {
   label: string
   icon?: LucideIcon
   /** Set elsewhere, so not choosable here, but still worth reading (the body map's main muscle
-   * among the others): drawn at full contrast with a dashed edge and this colour's swatch, never
+   * among the others): drawn at full contrast with this colour's swatch, never
    * dimmed like an option the cap has closed. */
   locked?: { swatch: string }
 }
@@ -39,7 +38,7 @@ const NO_WORD_BREAK = { maxWidth: '100%', fontSize: 12, ...(Platform.OS === 'web
 // folds by OPTION_FOLD (fold.tsx), always showing what is chosen.
 export function IconTileGroup<T extends string>(props: Props<T>) {
   const { options, label, layout = 'chip', columns = 3 } = props
-  const { accent, colors } = useTheme()
+  const { colors } = useTheme()
   const isOn = (v: T) => (props.multiple ? props.value.includes(v) : props.value === v)
   const press = (v: T) => {
     if (props.multiple) props.onChange(props.value.includes(v) ? props.value.filter((x) => x !== v) : [...props.value, v])
@@ -72,16 +71,11 @@ export function IconTileGroup<T extends string>(props: Props<T>) {
               {...common}
               style={tileStyle}
               className={`items-center justify-center gap-1.5 rounded-xl px-0.5 py-2 active:opacity-70 ${
-                on ? 'border-2 border-accent bg-brand-500/25' : 'border border-surface-border bg-surface-muted'
-              } ${locked ? 'border-dashed' : interactive('hover:bg-surface-border')} ${off && !locked ? 'opacity-40' : ''}`}
+                on ? 'bg-primary' : 'bg-surface-muted'
+              } ${locked || on ? '' : interactive('hover:bg-surface-border')} ${off && !locked ? 'opacity-40' : ''}`}
             >
-              {on ? (
-                <View className="absolute right-1.5 top-1.5 h-4 w-4 items-center justify-center rounded-full bg-primary">
-                  <Check size={10} color={colors.txInverse} strokeWidth={3.5} />
-                </View>
-              ) : null}
-              {lead ?? (Icon ? <Icon size={26} color={on ? accent : colors.txMuted} strokeWidth={on ? 2.4 : 2} /> : null)}
-              <AppText variant={on ? 'bodySemibold' : 'caption'} color={on ? 'primary' : 'secondary'} className="text-center text-[12px]" style={NO_WORD_BREAK} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{o.label}</AppText>
+              {lead ?? (Icon ? <Icon size={26} color={on ? colors.txInverse : colors.txMuted} strokeWidth={on ? 2.4 : 2} /> : null)}
+              <AppText variant={on ? 'bodySemibold' : 'caption'} color={on ? 'inverse' : 'secondary'} className="text-center text-[12px]" style={NO_WORD_BREAK} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{o.label}</AppText>
             </Pressable>
           )
         }
@@ -99,7 +93,7 @@ type OptionChipProps = Omit<PressableProps, 'children'> & {
   on: boolean
   /** Closed by a cap: drawn faded. */
   dim?: boolean
-  /** Set elsewhere: dashed edge, no hover, full contrast. */
+  /** Set elsewhere: no hover, full contrast. */
   locked?: boolean
   icon?: LucideIcon
   /** Drawn in place of the icon (a swatch). */
@@ -109,17 +103,17 @@ type OptionChipProps = Omit<PressableProps, 'children'> & {
 // One option pill: the chip look of IconTileGroup, also used where the semantics differ (the
 // filter sheet's toggle buttons), so every option chip has one size, ink and 44px target.
 export function OptionChip({ label, on, dim, locked, icon: Icon, lead, ...pressable }: OptionChipProps) {
-  const { accent, colors } = useTheme()
+  const { colors } = useTheme()
   return (
     <Pressable
       {...pressable}
       style={{ minHeight: TOUCH_MIN }}
-      className={`flex-row items-center justify-center gap-1.5 rounded-full border px-3.5 active:opacity-70 ${
-        on ? 'border-accent bg-brand-500/15' : 'border-surface-border bg-surface-muted'
-      } ${locked ? 'border-dashed' : interactive('hover:bg-surface-border')} ${dim ? 'opacity-40' : ''}`}
+      className={`flex-row items-center justify-center gap-1.5 rounded-xl px-3.5 active:opacity-70 ${
+        on ? 'bg-primary' : 'bg-surface-muted'
+      } ${locked || on ? '' : interactive('hover:bg-surface-border')} ${dim ? 'opacity-40' : ''}`}
     >
-      {lead ?? (Icon ? <Icon size={14} color={on ? accent : colors.txMuted} strokeWidth={2.2} /> : on ? <Check size={14} color={accent} strokeWidth={3} /> : null)}
-      <AppText variant="bodySemibold" color={on ? 'primary' : 'secondary'} className="text-[13px]">{label}</AppText>
+      {lead ?? (Icon ? <Icon size={14} color={on ? colors.txInverse : colors.txMuted} strokeWidth={2.2} /> : null)}
+      <AppText variant="bodySemibold" color={on ? 'inverse' : 'secondary'} className="text-[13px]">{label}</AppText>
     </Pressable>
   )
 }

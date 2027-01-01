@@ -2,9 +2,8 @@ import { useEffect, useState } from 'react'
 
 // One 429 or a dropped packet used to leave the fallback glyph up for the rest of the
 // session, because "failed" outlived the load that failed. So a failure belongs to one
-// url, and earns exactly one retry. The retry waits and is jittered: a list that hit
-// oedb's per-IP image limit (600/min) fails all at once, and must not come back all at
-// once either.
+// url, and earns exactly one retry. The retry waits and is jittered: a list that hit a
+// limit fails all at once, and must not come back all at once either.
 export const IMAGE_RETRY_DELAY_MS = 3000
 export const IMAGE_RETRY_JITTER_MS = 2000
 

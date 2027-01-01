@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from 'react'
 import { Pressable, ScrollView, Text, View, useWindowDimensions, type ScrollViewInstance } from 'react-native'
-import { useTranslation } from '@lyftr/shared'
+import { useTranslation } from '@liftjack/shared'
 import { ArrowUpDown, CheckCircle2, Circle, CircleDot } from '../ui/icons'
 import { AppText, Sheet, SheetButton } from '../ui'
 import { currentStep, interactive } from '../ui/interaction'
@@ -105,7 +105,7 @@ function Body({
             onPress={toggle}
             accessibilityRole="button"
             accessibilityLabel={reorder ? t('common.done') : t('workouts.reorder.title')}
-            className={`h-11 flex-row items-center gap-1.5 rounded-xl px-4 active:scale-95 ${reorder ? 'bg-primary' : 'border border-surface-border bg-surface-muted'} ${interactive(reorder ? 'hover:bg-primary-hover' : 'hover:bg-surface-border')}`}
+            className={`h-11 flex-row items-center gap-1.5 rounded-xl px-4 active:scale-95 ${reorder ? 'bg-primary' : 'bg-surface-muted'} ${interactive(reorder ? 'hover:bg-primary-hover' : 'hover:bg-surface-border')}`}
           >
             {reorder ? null : <ArrowUpDown size={14} color={colors.txSecondary} />}
             <Text className={`font-sans-semibold text-sm ${reorder ? 'text-tx-inverse' : 'text-tx-secondary'}`} numberOfLines={1}>
@@ -147,7 +147,7 @@ function Body({
                   accessibilityLabel={[t(ROW_LABEL[status], { number: i + 1, name: e.name, sets }), ...(e.superset ? [t('workouts.superset.position', e.superset)] : [])].join(', ')}
                   {...currentStep(here)}
                   style={{ height: ROW_H, marginBottom: GAP }}
-                  className={`flex-row items-center gap-3 rounded-xl border px-3 active:opacity-70 ${here ? 'border-brand-500/50 bg-brand-500/10' : 'border-surface-border bg-surface-muted'} ${interactive(here ? 'hover:bg-brand-500/20' : 'hover:bg-surface-border', { inset: true })}`}
+                  className={`flex-row items-center gap-3 rounded-xl px-3 active:opacity-70 ${here ? 'bg-surface-muted' : ''} ${interactive(here ? 'hover:bg-brand-500/20' : 'hover:bg-surface-border', { inset: true })}`}
                 >
                   <Text className="font-sans-bold text-sm" style={{ color: here ? accent : colors.txMuted, fontVariant: ['tabular-nums'], minWidth: 18 }}>{i + 1}</Text>
                   <ExerciseThumb

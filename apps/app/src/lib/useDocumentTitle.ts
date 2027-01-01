@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Platform } from 'react-native'
-import { useTranslation } from '@lyftr/shared'
+import { useTranslation } from '@liftjack/shared'
 
 // Section titles by the first route segment under its group. Sub-screens (a workout, a
 // settings page) share their section's title.

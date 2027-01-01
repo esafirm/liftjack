@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { View } from 'react-native'
-import { useTranslation } from '@lyftr/shared'
+import { useTranslation } from '@liftjack/shared'
 import { useMotion } from '../../lib/useMotion'
+import { part } from '../../lib/pageTransition'
 import { clipOf } from '../../lib/clips'
 import { Pause, Play } from '../ui/icons'
 import { ExerciseFigure, PictureButton, type ClipProps } from './ExerciseFigure'
@@ -30,7 +31,7 @@ export function ExerciseClip(props: ClipProps) {
   if (!src || failed === src) return <ExerciseFigure {...props} />
   const toggle = () => (video.current?.paused ? video.current.play().catch(() => {}) : video.current?.pause())
   return (
-    <View className="w-full overflow-hidden" style={{ height: props.height, backgroundColor: '#111111' }}>
+    <View {...part('figure')} className="w-full overflow-hidden" style={{ height: props.height, backgroundColor: '#111111' }}>
       <video
         ref={video}
         src={src}

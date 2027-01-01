@@ -5,7 +5,8 @@ import { useTheme } from '../../theme/useTheme'
 import { Icon, type IconSize } from './Icon'
 import { PRESS, touchTarget } from './interaction'
 
-type IconButtonVariant = 'brand' | 'danger' | 'ghost' | 'secondary' | 'solid'
+// `back` is a ghost whose glyph, not its box, sits on the page's margin.
+type IconButtonVariant = 'brand' | 'danger' | 'ghost' | 'secondary' | 'solid' | 'back'
 
 interface Props {
   icon: LucideIcon
@@ -27,16 +28,15 @@ const BOX: Record<IconSize, { px: number; cls: string }> = {
 }
 
 const VARIANT: Record<IconButtonVariant, { bg: string; hover: string }> = {
-  brand: { bg: 'bg-brand-500/10 border border-brand-500/20', hover: 'group-hover/hit:bg-brand-500/20' },
+  brand: { bg: 'bg-surface-muted', hover: 'group-hover/hit:bg-surface-border' },
   danger: { bg: '', hover: 'group-hover/hit:bg-error-500/10' },
   ghost: { bg: '', hover: 'group-hover/hit:bg-surface-muted' },
-  secondary: { bg: 'bg-surface-muted border border-surface-border', hover: 'group-hover/hit:bg-surface-border' },
+  secondary: { bg: 'bg-surface-muted', hover: 'group-hover/hit:bg-surface-border' },
   solid: { bg: 'bg-primary', hover: 'group-hover/hit:bg-primary-hover' },
+  back: { bg: '', hover: 'group-hover/hit:bg-surface-muted' },
 }
 
-// Mirrors web ui/IconButton (same variants/sizes; onPress + accessibilityLabel
-// instead of onClick + aria-label). Container styling is className; the icon's
-// stroke is an SVG prop, so its color resolves from the theme.
+// A button that is only a glyph. Deleting is grey like the rest: the question it asks is what warns.
 export function IconButton({
   icon,
   label,
@@ -47,14 +47,14 @@ export function IconButton({
   className = '',
   ref,
 }: Props) {
-  const { colors, brand, accent, isDark } = useTheme()
+  const { colors, accent } = useTheme()
   const iconColor: Record<IconButtonVariant, string> = {
     brand: accent,
-    // errorSoft reads well on dark but washes out on light — same split as AuthError.
-    danger: isDark ? brand.errorSoft : brand.error,
+    danger: colors.txMuted,
     ghost: colors.txMuted,
     secondary: colors.txPrimary,
     solid: colors.txInverse,
+    back: colors.txPrimary,
   }
   const box = BOX[size]
   const hit = touchTarget(box.px, box.px, { disabled })
@@ -65,8 +65,9 @@ export function IconButton({
       accessibilityLabel={label}
       onPress={onPress}
       disabled={disabled}
-      style={hit.style}
-      className={`items-center justify-center ${PRESS.control} ${disabled ? 'opacity-40' : ''} ${hit.outer} ${className}`}
+      // The arrow itself, not its box, sits on the page's margin.
+      style={variant === 'back' ? [hit.style, { marginLeft: -15 }] : hit.style}
+      className={`items-center justify-center ${PRESS.control} ${disabled ? 'opacity-40' : ''} ${hit.outer} ${variant === 'back' ? 'self-start' : ''} ${className}`}
     >
       <View className={`items-center justify-center ${box.cls} ${VARIANT[variant].bg} ${disabled ? '' : VARIANT[variant].hover} ${hit.inner}`}>
         <Icon icon={icon} size={size} color={iconColor[variant]} />

@@ -1,5 +1,5 @@
-import { useThemeStore } from '../lib/lyftr'
-import { brands, palettes } from './theme'
+import { useThemeStore } from '../lib/liftjack'
+import { brands, INK, palettes } from './theme'
 
 // One hook for all theming: current mode, the resolved color palette (for inline styles
 // and gradients), brand tokens and the accent ink.
@@ -13,7 +13,7 @@ export function useTheme() {
     isDark,
     colors: palettes[mode],
     brand: brands[mode],
-    accent: brands[mode].cyan,
+    accent: INK[mode],
     toggle,
     setMode,
   }

@@ -10,7 +10,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated'
 import { Barcode } from '../ui/icons'
-import { eanModules, formatBarcode, useTranslation } from '@lyftr/shared'
+import { eanModules, formatBarcode, useTranslation } from '@liftjack/shared'
 import { AppText, Card } from '../ui'
 import { useTheme } from '../../theme/useTheme'
 
@@ -49,7 +49,7 @@ function Bars({ code, color }: { code: string; color: string }) {
 }
 
 // Shown in place of the results while a scanned code is looked up: the barcode and its
-// digits, as printed on the pack, so the scan visibly landed. Mirrors web BarcodeLookup.
+// digits, as printed on the pack, so the scan visibly landed.
 export function BarcodeLookup({ code }: { code: string }) {
   const { t } = useTranslation()
   const { colors, accent } = useTheme()

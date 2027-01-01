@@ -1,8 +1,8 @@
 import { Pressable, View } from 'react-native'
-import { useTranslation } from '@lyftr/shared'
+import { useTranslation } from '@liftjack/shared'
 import { AppText, interactive, linkProps } from '../ui'
 
-// The instructions card, on an exercise's page and in gym mode, catalog and custom alike. The
+// The instructions, on an exercise's page and in gym mode, catalog and custom alike. The
 // catalog's steps are numbered; a custom exercise's lines show as its owner typed them (other apps
 // show a user's own instructions as written, and a one-line cue reads oddly as "1."). With none
 // written, a catalog exercise says so; the owner of a custom one gets a link to add them.
@@ -11,15 +11,15 @@ export function InstructionSteps({ steps, numbered = true, addHref, onAdd, headi
   numbered?: boolean
   addHref?: string
   onAdd?: () => void
-  /** A heading on its own page; gym mode's card sits inside a screen that has one. */
+  /** A heading on its own page; gym mode's sit inside a screen that has one. */
   heading?: boolean
 }) {
   const { t } = useTranslation()
   return (
-    <View className="rounded-2xl border border-surface-border bg-surface-raised p-4">
-      <AppText variant="label" color="muted" className="mb-3" headingLevel={heading ? 2 : undefined}>{t('exercises.detail.instructions')}</AppText>
+    <View className={heading ? 'border-t border-surface-border pt-5' : ''}>
+      <AppText variant="heading" className="mb-3">{t('exercises.detail.instructions')}</AppText>
       {steps.length > 0 ? (
-        <View className="gap-2.5">
+        <View className="gap-3">
           {steps.map((step, i) => (
             <AppText key={i} variant="body" color="secondary">
               {numbered ? <AppText variant="bodySemibold" color="primary">{i + 1}. </AppText> : null}

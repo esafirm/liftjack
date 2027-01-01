@@ -1,4 +1,4 @@
-import { IMPORT_MAX_BYTES, importFileTooLarge } from '@lyftr/shared'
+import { IMPORT_MAX_BYTES, importFileTooLarge } from '@liftjack/shared'
 import type { ImportFile } from './importFile'
 
 export type { ImportFile } from './importFile'

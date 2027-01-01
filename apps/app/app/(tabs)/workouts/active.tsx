@@ -1,9 +1,9 @@
 import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { AccessibilityInfo, Keyboard, Platform, Pressable, ScrollView, Text, View, type ScrollViewInstance } from 'react-native'
-import { router } from 'expo-router'
-import { CheckCircle2, Dumbbell, Flag, Plus, Timer, Trash2, X } from '../../../src/components/ui/icons'
-import { currentRound, exerciseDone, sessionProgress, groupColorIndex, groupOf, isLinkedToNext, nextSupersetTarget, restLabel, roundRest, totalRounds, useAsyncAction, weightShort, type Exercise, formatElapsed, occurrenceKeys, remapIndex, useElapsedSeconds, useTranslation, type HistorySet } from '@lyftr/shared'
-import { AppText, ConfirmSheet, KeyboardDoneAccessory, Screen, scrollBleed } from '../../../src/components/ui'
+import { router, useFocusEffect } from 'expo-router'
+import { CheckCircle2, Dumbbell, Flag, Plus, Timer } from '../../../src/components/ui/icons'
+import { currentRound, exerciseDone, sessionProgress, groupColorIndex, groupOf, isLinkedToNext, nextSupersetTarget, restLabel, roundRest, totalRounds, useAsyncAction, weightShort, type Exercise, formatElapsed, occurrenceKeys, remapIndex, useElapsedSeconds, useTranslation, type HistorySet } from '@liftjack/shared'
+import { AppText, Button, ConfirmSheet, KeyboardDoneAccessory, Screen, scrollBleed } from '../../../src/components/ui'
 import { WEB_BUTTON, currentStep, interactive, touchTarget } from '../../../src/components/ui/interaction'
 import { KeyboardAvoid, useKeyboardUp } from '../../../src/components/ui/KeyboardAvoid'
 import { sessionFinishLine } from '../../../src/components/workouts/finishSummaryLine'
@@ -17,7 +17,7 @@ import { GymModeWorkout } from '../../../src/components/workouts/GymModeWorkout'
 import { ReorderButton, ReorderExercisesSheet } from '../../../src/components/workouts/ReorderExercisesSheet'
 import { useLastTime } from '../../../src/hooks/useLastTime'
 import { useStableCallback } from '../../../src/hooks/useStableCallback'
-import { useSettingsStore, useWorkoutSession } from '../../../src/lib/lyftr'
+import { useSettingsStore, useWorkoutSession } from '../../../src/lib/liftjack'
 import { muscleLabel } from '../../../src/utils/exerciseUtils'
 import { pairLive } from '../../../src/lib/pairLiveSession'
 import { finishConfirmCopy } from '../../../src/lib/finishConfirm'
@@ -100,7 +100,10 @@ export default function ActiveWorkout() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const goHome = () => router.replace('/workouts')
+  // Nothing to show without a workout: a bookmark, or one finished or discarded somewhere else.
+  useFocusEffect(useCallback(() => {
+    if (!useWorkoutSession.getState().session) router.replace('/')
+  }, []))
 
   // The sheet stays OPEN when this fails. The session is intact and the server may
   // be reachable again in a moment, so the retry belongs under the finger that just
@@ -218,22 +221,7 @@ export default function ActiveWorkout() {
   // one never slides out during the transition.
   if (settings.workout_layout === 'gym') return session ? <GymModeWorkout /> : <View className="flex-1 bg-surface-base" />
 
-  if (!session) {
-    return (
-      <Screen maxWidth="medium">
-        <View className="flex-1 items-center justify-center gap-3 py-20">
-          <View className="h-12 w-12 items-center justify-center rounded-xl border border-surface-border bg-surface-muted">
-            <Dumbbell size={24} color={colors.txMuted} />
-          </View>
-          <AppText variant="bodySemibold">{t('workouts.active.noWorkout.title')}</AppText>
-          <AppText variant="caption" color="muted">{t('workouts.active.noWorkout.hintTab')}</AppText>
-          <Pressable onPress={goHome} accessibilityRole={WEB_BUTTON} className={`mt-2 rounded-xl bg-primary px-4 py-2.5 active:scale-95 ${interactive('hover:bg-primary-hover')}`}>
-            <AppText variant="bodySemibold" color="inverse">{t('workouts.active.noWorkout.goWorkouts')}</AppText>
-          </Pressable>
-        </View>
-      </Screen>
-    )
-  }
+  if (!session) return <View className="flex-1 bg-surface-base" />
 
   const { done: completedSets, total: totalSets } = sessionProgress(session.exercises)
   const allComplete = totalSets > 0 && completedSets === totalSets
@@ -245,7 +233,7 @@ export default function ActiveWorkout() {
   return (
     <Screen maxWidth="medium">
       {/* Sticky-ish header */}
-      <View className="-mx-5 border-b border-surface-border bg-surface-base px-5 pb-2 pt-3">
+      <View className="-mx-6 border-b border-surface-border bg-surface-base px-6 pb-2 pt-3">
         <View className="flex-row items-center justify-between gap-3 pb-2.5">
           <View className="min-w-0 flex-1">
             <AppText variant="heading" headingLevel={1} numberOfLines={1}>{session.name}</AppText>
@@ -260,7 +248,7 @@ export default function ActiveWorkout() {
           <Pressable
             onPress={() => setConfirmFinish(true)}
             accessibilityRole={WEB_BUTTON}
-            className={`min-h-11 flex-shrink-0 flex-row items-center gap-2 rounded-xl px-4 py-2.5 active:scale-95 ${allComplete ? 'bg-primary' : 'border border-brand-500/30 bg-brand-500/10'} ${interactive(allComplete ? 'hover:bg-primary-hover' : 'hover:bg-brand-500/20')}`}
+            className={`min-h-11 flex-shrink-0 flex-row items-center gap-2 rounded-xl px-4 py-2.5 active:scale-95 ${allComplete ? 'bg-primary' : 'bg-surface-muted'} ${interactive(allComplete ? 'hover:bg-primary-hover' : 'hover:bg-brand-500/20')}`}
           >
             <Flag size={16} color={allComplete ? colors.txInverse : accent} />
             <Text className={`font-sans-bold text-sm ${allComplete ? 'text-tx-inverse' : ''}`} style={allComplete ? undefined : { color: accent }}>{t('workouts.active.finish')}</Text>
@@ -272,7 +260,7 @@ export default function ActiveWorkout() {
         </View>
         {/* Exercise pills */}
         {session.exercises.length > 1 ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} className="py-3" contentContainerStyle={{ gap: 6 }}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} className="py-3" contentContainerStyle={{ gap: 20 }}>
             {session.exercises.map((ex, i) => {
               const done = exerciseDone(ex.sets)
               const active = i === activeExIdx
@@ -285,17 +273,9 @@ export default function ActiveWorkout() {
                   style={chipHit.style}
                   className={chipHit.outer}
                 >
-                  <View className={`flex-row items-center gap-1.5 rounded-full border px-2.5 py-1 ${
-                    done ? 'border-brand-500/30 bg-brand-500/15' : active ? 'border-brand-500/40 bg-brand-500/10' : 'border-surface-border bg-surface-muted'
-                  } ${chipHit.inner}`}>
-                  {done ? (
-                    <CheckCircle2 size={12} color={accent} />
-                  ) : (
-                    <View className={`h-3.5 w-3.5 items-center justify-center rounded-full ${active ? 'bg-primary' : 'bg-surface-border'}`}>
-                      <Text className="text-[9px] font-sans-bold" style={{ color: active ? colors.txInverse : colors.txMuted }}>{i + 1}</Text>
-                    </View>
-                  )}
-                  <AppText variant="caption" color={done || active ? 'brand' : 'muted'} numberOfLines={1} className="max-w-[88px]">{ex.exercise.name}</AppText>
+                  <View className={`flex-row items-center gap-1.5 py-1 ${chipHit.inner}`}>
+                    {done ? <CheckCircle2 size={14} color={accent} /> : null}
+                    <AppText variant={active ? 'bodySemibold' : 'body'} color={active ? 'primary' : 'muted'} numberOfLines={1} className="max-w-[140px]">{ex.exercise.name}</AppText>
                   </View>
                 </Pressable>
               )
@@ -384,7 +364,6 @@ export default function ActiveWorkout() {
                       rest={restLabel(seconds)}
                       afterName={src.exercise.name}
                       nextRound={shown + 1 < total ? shown + 2 : null}
-                      colorIndex={groupColorIndex(rows, g.start)}
                     />
                   )
                 }
@@ -400,7 +379,7 @@ export default function ActiveWorkout() {
                   >
                     {members.map((_, k) => (
                       <Fragment key={rowKeys[g.start + k]}>
-                        {k > 0 ? <SupersetConnector nextName={rows[g.start + k].exercise.name} colorIndex={groupColorIndex(rows, g.start)} /> : null}
+                        {k > 0 ? <SupersetConnector nextName={rows[g.start + k].exercise.name} /> : null}
                         {card(g.start + k, g, k === upNextIdx)}
                       </Fragment>
                     ))}
@@ -426,11 +405,8 @@ export default function ActiveWorkout() {
         {/* Footer */}
         <View className="mt-2 gap-2">
           <View className="flex-row gap-2">
-            <Pressable onPress={() => setShowPicker(true)} accessibilityRole={WEB_BUTTON} className={`min-w-0 flex-1 flex-row items-center justify-center gap-2 rounded-2xl border border-surface-border bg-surface-muted px-3 py-3.5 active:scale-95 ${interactive('hover:bg-surface-border')}`}>
-              <Plus size={16} color={colors.txSecondary} />
-              <Text className="flex-shrink text-center font-sans-semibold text-sm text-tx-secondary">{t('workouts.active.addExercise')}</Text>
-            </Pressable>
-            {session.exercises.length > 1 ? <ReorderButton onPress={openReorder} size="footer" /> : null}
+            <Button variant="secondary" icon={Plus} title={t('workouts.active.addExercise')} onPress={() => setShowPicker(true)} className="min-w-0 flex-1" />
+            {session.exercises.length > 1 ? <ReorderButton onPress={openReorder} size="md" /> : null}
           </View>
           <Pressable onPress={() => setConfirmCancel(true)} accessibilityRole={WEB_BUTTON} className={`min-h-11 items-center justify-center py-2.5 active:opacity-60 ${interactive('rounded-lg hover:bg-surface-muted')}`}>
             <Text className="font-sans text-xs text-tx-muted">{t('workouts.active.cancelWorkout')}</Text>
@@ -442,7 +418,7 @@ export default function ActiveWorkout() {
           edge like the header. Hidden while the keyboard is up so the list keeps its room; rest
           keeps running in the store. */}
       {keyboardUp ? null : (
-        <View className="-mx-5">
+        <View className="-mx-6">
           <RestTimerBanner bottomInset={false} />
         </View>
       )}
@@ -451,7 +427,6 @@ export default function ActiveWorkout() {
       {/* Finish confirm */}
       <ConfirmSheet
         open={confirmFinish}
-        icon={finishCopy.nothingToSave ? Trash2 : Flag}
         destructive={finishCopy.nothingToSave}
         title={finishCopy.title}
         summary={summaryLine || undefined}
@@ -470,7 +445,6 @@ export default function ActiveWorkout() {
       {/* Cancel confirm */}
       <ConfirmSheet
         open={confirmCancel}
-        icon={X}
         destructive
         title={t('workouts.active.cancelConfirm.title')}
         message={t('workouts.active.cancelConfirm.message')}

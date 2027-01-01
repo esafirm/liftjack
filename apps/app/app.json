@@ -1,9 +1,9 @@
 {
   "expo": {
     "name": "Liftjack",
-    "slug": "lyftr",
-    "scheme": "lyftr",
-    "version": "0.0.0-dev",
+    "slug": "liftjack",
+    "scheme": "liftjack",
+    "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#000000",
@@ -13,18 +13,14 @@
     ],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "local.lyftr.app",
+      "bundleIdentifier": "fyi.menolakngantor.liftjack",
       "infoPlist": {
         "NSCameraUsageDescription": "Liftjack uses the camera to scan food barcodes and to take a picture for an exercise you created.",
-        "NSPhotoLibraryUsageDescription": "Liftjack uses your photos to add a picture to an exercise you created.",
-        "NSLocalNetworkUsageDescription": "Liftjack connects to your self-hosted Liftjack server on your local network.",
-        "NSAppTransportSecurity": {
-          "NSAllowsLocalNetworking": true
-        }
+        "NSPhotoLibraryUsageDescription": "Liftjack uses your photos to add a picture to an exercise you created."
       }
     },
     "android": {
-      "package": "local.lyftr.app",
+      "package": "fyi.menolakngantor.liftjack",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#000000"
@@ -76,26 +72,21 @@
         "expo-localization",
         {
           "allowDynamicLocaleChangesAndroid": true,
-          "supportedLocales": { "ios": ["en", "es"], "android": ["en", "es"] }
-        }
-      ],
-      [
-        "expo-network-security-config",
-        {
-          "enable": true,
-          "networkSecurityConfig": "./network_security_config.xml"
+          "supportedLocales": {
+            "ios": [
+              "en",
+              "es"
+            ],
+            "android": [
+              "en",
+              "es"
+            ]
+          }
         }
       ]
     ],
     "experiments": {
       "typedRoutes": true
-    },
-    "extra": {
-      "router": {},
-      "eas": {
-        "projectId": "0025f81b-fbc5-4bd1-8b12-521725e1425a"
-      }
-    },
-    "owner": "cwlumm"
+    }
   }
 }

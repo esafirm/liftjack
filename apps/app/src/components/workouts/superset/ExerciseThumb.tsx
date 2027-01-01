@@ -35,7 +35,7 @@ export function ExerciseThumb({ url, tag, colorIndex = 0, size = 48, photo, musc
     <View style={{ width: size, height: size }}>
       {/* The tile is always underneath, so a slow or missing image shows the dumbbell instead of a
           blank square; a loaded image simply paints over it. */}
-      <View testID="thumb-fallback" className="items-center justify-center overflow-hidden" style={[box, { backgroundColor: c.tint, borderWidth: 1, borderColor: c.border }]}>
+      <View testID="thumb-fallback" className="items-center justify-center overflow-hidden" style={box}>
         {figure ? <MuscleThumb figure={figure} /> : <Icon icon={Dumbbell} size={Math.round(size / 2)} color={c.ink} strokeWidth={1.8} />}
       </View>
       {own.uri ? (
@@ -47,7 +47,7 @@ export function ExerciseThumb({ url, tag, colorIndex = 0, size = 48, photo, musc
       {tag ? (
         <View
           className="absolute -left-1.5 -top-1.5 rounded-lg px-1.5 py-0.5"
-          style={{ backgroundColor: c.solid, borderWidth: 2, borderColor: colors.raised }}
+          style={{ backgroundColor: c.solid, borderWidth: 2, borderColor: colors.base }}
         >
           <AppText variant="label" color="white" className="text-[11px] tracking-normal">{tag}</AppText>
         </View>

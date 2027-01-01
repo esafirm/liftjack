@@ -1,16 +1,16 @@
 import { createAuthStore } from './auth'
 import { createMemoryStorage } from '../testing/memoryStorage'
 import { STORAGE_KEYS } from '../storage'
-import type { LyftrClient } from '../client'
+import type { LiftjackClient } from '../client'
 import type { AuthResponse } from '../types'
 
 const fakeAuthResponse: AuthResponse = {
   token: 'access-123',
   refresh_token: 'refresh-456',
-  user: { id: 1, email: 'demo@lyftr.local', created_at: '2026-01-01T00:00:00Z' },
+  user: { id: 1, email: 'demo@liftjack.local', created_at: '2026-01-01T00:00:00Z' },
 }
 
-const fakeClient = () => ({ authAPI: { google: async () => fakeAuthResponse } }) as unknown as LyftrClient
+const fakeClient = () => ({ authAPI: { google: async () => fakeAuthResponse } }) as unknown as LiftjackClient
 
 describe('auth store (storage-adapter DI)', () => {
   it('logout clears storage and state', async () => {
@@ -38,7 +38,7 @@ describe('auth store (storage-adapter DI)', () => {
     const state = useAuth.getState()
     expect(state.isHydrated).toBe(true)
     expect(state.isAuthenticated).toBe(true)
-    expect(state.user?.email).toBe('demo@lyftr.local')
+    expect(state.user?.email).toBe('demo@liftjack.local')
   })
 })
 
@@ -50,7 +50,7 @@ describe('auth store logout and the server', () => {
       [STORAGE_KEYS.user]: JSON.stringify(fakeAuthResponse.user),
     })
   const withLogout = (logout: (t: string) => unknown, me?: () => Promise<unknown>) =>
-    ({ authAPI: { logout }, userAPI: { me } }) as unknown as LyftrClient
+    ({ authAPI: { logout }, userAPI: { me } }) as unknown as LiftjackClient
 
   it('tells the server which refresh token to retire', async () => {
     const logout = jest.fn(async () => ({}))
@@ -114,7 +114,7 @@ describe('auth store google', () => {
 
   it('a refused google leaves the person signed out and throws', async () => {
     const storage = createMemoryStorage()
-    const client = { authAPI: { google: async () => { throw new Error('refused') } } } as unknown as LyftrClient
+    const client = { authAPI: { google: async () => { throw new Error('refused') } } } as unknown as LiftjackClient
     const useAuth = createAuthStore(client, storage)
     await expect(useAuth.getState().google()).rejects.toThrow('refused')
     expect(useAuth.getState()).toMatchObject({ isAuthenticated: false })

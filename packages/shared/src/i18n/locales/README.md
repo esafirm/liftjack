@@ -12,10 +12,10 @@ The languages the app ships are listed here.
 `../catalog.test.ts` fails when a supported language has no row here, or a row's name differs
 from `LANGUAGE_NAMES`.
 
-How to add a language, and the key-naming rules: see the "Translations" section of
-[CONTRIBUTING.md](../../../../../CONTRIBUTING.md).
+How to add a language, and the key-naming rules: see
+[UI Strings](../../../../../docs/guides/ui-strings.md).
 
-`errors.api.codes` keys are the API's error codes (UPPER_SNAKE, an exception to the camelCase key rule because they are wire identifiers), and `errors.api.fields` keys are API field names. `backend/utils/codes_test.go` fails when they disagree with the server.
+`errors.api.codes` keys are the API's error codes (UPPER_SNAKE, an exception to the camelCase key rule because they are wire identifiers), and `errors.api.fields` keys are API field names. The codes are made in `apps/api/src/errors.ts`.
 
 ## Spanish: voice and glossary
 

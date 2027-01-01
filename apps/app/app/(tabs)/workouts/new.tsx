@@ -1,13 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Platform, Pressable, ScrollView, Text, View, type ScrollViewInstance } from 'react-native'
+import { Platform, ScrollView, View, type ScrollViewInstance } from 'react-native'
 import { router } from 'expo-router'
 import {
-  AlertCircle, BookOpen, CalendarDays, Clock, Dumbbell, FileText, Plus, Zap,
+  BookOpen, Plus,
 } from '../../../src/components/ui/icons'
-import { useAsyncAction, formatNumber, moveItem, normaliseSupersets, occurrenceKeys, weightShort, apiSetToForm, formSetToReq, formSummary, newFormSet, removeFormSet, setFormSetRpe, setFormSetWarmup, type FormSet, type Exercise, type Program, type ProgramDay, dayToInstant, todayStr, uiMessage, useTranslation, type UiMessage } from '@lyftr/shared'
-import { AppText, Button, DateInput, EmptyState, Field, PageHeader, Screen, scrollBleed } from '../../../src/components/ui'
-import { FieldHeader, FieldTitle, RequiredLegend } from '../../../src/components/ui/FieldHeader'
-import { interactive } from '../../../src/components/ui/interaction'
+import { useAsyncAction, formatNumber, moveItem, normaliseSupersets, occurrenceKeys, weightShort, apiSetToForm, formSetToReq, formSummary, newFormSet, removeFormSet, setFormSetRpe, setFormSetWarmup, type FormSet, type Exercise, type Program, type ProgramDay, dayToInstant, todayStr, uiMessage, useTranslation, type UiMessage } from '@liftjack/shared'
+import { Alert, Button, DateInput, EmptyState, Field, PageHeader, Screen, scrollBleed } from '../../../src/components/ui'
+import { FieldHeader, FieldTitle } from '../../../src/components/ui/FieldHeader'
 
 import { ExerciseFormList } from '../../../src/components/workouts/ExerciseFormCard'
 import { useNarrow } from '../../../src/components/workouts/SetFields'
@@ -16,10 +15,9 @@ import { ExercisePicker } from '../../../src/components/workouts/ExercisePicker'
 import { ReorderButton, ReorderExercisesSheet } from '../../../src/components/workouts/ReorderExercisesSheet'
 import { KeyboardDoneAccessory } from '../../../src/components/ui/KeyboardDoneAccessory'
 import { ProgramPicker } from '../../../src/components/workouts/ProgramPicker'
-import { client, useSettingsStore } from '../../../src/lib/lyftr'
+import { client, useSettingsStore } from '../../../src/lib/liftjack'
 import { useBreakpoint } from '../../../src/lib/useBreakpoint'
 import { useMotion } from '../../../src/lib/useMotion'
-import { useTheme } from '../../../src/theme/useTheme'
 
 // Same shape as web's WorkoutFormData: weights/duration in DISPLAY units here;
 // converted to lbs/seconds only in the submit payload.
@@ -46,7 +44,6 @@ export default function AddWorkout() {
   const settings = useSettingsStore((s) => s.settings)
   const fetchSettings = useSettingsStore((s) => s.fetch)
   const wUnit = weightShort(settings.weight_unit)
-  const { colors, brand, accent, isDark } = useTheme()
   const { lg } = useBreakpoint()
   // Below 360 the half-width duration stepper has no room for three digits and "min": stack Date and Duration.
   const narrow = useNarrow()
@@ -189,7 +186,7 @@ export default function AddWorkout() {
   }, [])
 
   const save = useAsyncAction(async () => {
-    // Exact web payload (the spread leaks `date` — backend ignores it; keep it).
+    // The spread leaks `date`, which the server ignores.
     const payload = {
     ...formData,
     duration: formData.duration * 60,
@@ -248,19 +245,14 @@ export default function AddWorkout() {
           {/* Back + title */}
           <PageHeader back={{ onPress: goBack, label: t('common.goBack') }} title={t('workouts.form.logTitle')} subtitle={summary} />
 
-          <RequiredLegend />
-
           {/* Form/request error — boxed alert (authui AuthError pattern) */}
           {error || save.error ? (
-            <View role={Platform.OS === 'web' ? 'alert' : undefined} className="flex-row items-center gap-2 rounded-xl border border-error-500/20 bg-error-500/10 p-4">
-              <AlertCircle size={16} color={isDark ? brand.errorSoft : brand.error} />
-              <AppText variant="body" color="error" className="flex-1">{error ? uiMessage(error) : save.error}</AppText>
-            </View>
+            <Alert variant="error">{error ? uiMessage(error) : save.error}</Alert>
           ) : null}
 
           <View className={wide ? 'flex-row gap-4' : 'gap-6'}>
             <View className={wide ? 'flex-1' : ''}>
-              <FieldHeader icon={Dumbbell} label={t('workouts.form.name')} requiredInput />
+              <FieldHeader label={t('workouts.form.name')} requiredInput />
               <Field
                 // The header above is not tied to the input in the DOM, so web names it here.
                 accessibilityLabel={Platform.OS === 'web' ? t('workouts.form.name') : undefined}
@@ -277,7 +269,7 @@ export default function AddWorkout() {
                 half-width trigger doesn't crush the calendar. */}
             <View className={narrow ? 'gap-3' : 'flex-row gap-3'}>
               <View className={wide ? 'w-44' : narrow ? '' : 'flex-[2]'}>
-                <FieldHeader icon={CalendarDays} label={t('workouts.form.date')} />
+                <FieldHeader label={t('workouts.form.date')} />
                 <DateInput
                   value={formData.date}
                   onChange={(d) => setFormData((prev) => ({ ...prev, date: d }))}
@@ -286,7 +278,7 @@ export default function AddWorkout() {
               </View>
               <View className={wide ? 'w-36' : narrow ? '' : 'flex-1'}>
                 {/* "min" already rides the value, so the label stays just "Duration". */}
-                <FieldHeader icon={Clock} label={t('workouts.form.duration')} />
+                <FieldHeader label={t('workouts.form.duration')} />
                 <DurationField
                   value={formData.duration}
                   onChange={(m) => setFormData((prev) => ({ ...prev, duration: m }))}
@@ -297,7 +289,7 @@ export default function AddWorkout() {
           </View>
 
           <View>
-            <FieldHeader icon={FileText} label={t('common.notes')} />
+            <FieldHeader label={t('common.notes')} />
             <Field
               accessibilityLabel={Platform.OS === 'web' ? t('common.notes') : undefined}
               value={formData.notes}
@@ -315,9 +307,9 @@ export default function AddWorkout() {
                 buttons make friendlier touch targets anyway. */}
             <View className={wide ? 'mb-3 flex-row items-center justify-between' : 'mb-3'}>
               <View className={`${wide ? '' : 'mb-2.5 '}flex-row items-center gap-2`}>
-                <FieldTitle icon={Zap} label={t('workouts.form.exercises')} required />
+                <FieldTitle label={t('workouts.form.exercises')} required />
                 {/* Phone: the button row is full; the label row has the room. */}
-                {!wide && canReorder ? <ReorderButton onPress={openReorder} size="compact" className="ml-auto" /> : null}
+                {!wide && canReorder ? <ReorderButton onPress={openReorder} className="ml-auto" /> : null}
               </View>
               <View className="flex-row items-center gap-2">
                 {wide && canReorder ? <ReorderButton onPress={openReorder} /> : null}
@@ -327,14 +319,11 @@ export default function AddWorkout() {
             </View>
 
             {formData.exercises.length === 0 && (
-              <View className="rounded-2xl border border-dashed border-surface-border">
-                <EmptyState
-                  compact
-                  icon={Dumbbell}
-                  title={t('workouts.form.empty.createTitle')}
-                  subtitle={t('workouts.form.empty.createHint')}
-                />
-              </View>
+              <EmptyState
+                compact
+                title={t('workouts.form.empty.createTitle')}
+                subtitle={t('workouts.form.empty.createHint')}
+              />
             )}
 
             <View className="gap-4">
@@ -359,15 +348,13 @@ export default function AddWorkout() {
                   as cards stack up, so the "next exercise" tap lands where the thumb
                   already is (right after the last card) — no scroll-to-top round trip. */}
               {formData.exercises.length > 0 && (
-                <Pressable
-                  accessibilityRole="button"
+                <Button
+                  variant="secondary"
+                  icon={Plus}
+                  title={t('common.addExercise')}
                   accessibilityLabel={t('workouts.form.addExerciseLabel')}
                   onPress={() => setShowPicker(true)}
-                  className={`h-11 flex-row items-center justify-center gap-1.5 rounded-2xl border border-dashed border-surface-border active:opacity-60 ${interactive('hover:border-brand-500/40 hover:bg-brand-500/5')}`}
-                >
-                  <Plus size={14} color={accent} />
-                  <Text className="font-sans-semibold text-xs" style={{ color: accent }}>{t('common.addExercise')}</Text>
-                </Pressable>
+                />
               )}
             </View>
           </View>
@@ -376,8 +363,8 @@ export default function AddWorkout() {
       </ScrollView>
 
       {/* Sticky footer actions — Save stays reachable however long the form grows.
-          -mx-5 lets the divider span edge-to-edge past Screen's px-5. */}
-      <View className={`-mx-5 flex-row gap-3 border-t border-surface-border bg-surface-base px-5 pb-2 pt-3 ${wide ? 'justify-end' : ''}`}>
+          -mx-6 lets the divider span edge-to-edge past Screen's px-6. */}
+      <View className={`-mx-6 flex-row gap-3 bg-surface-base px-6 pb-2 pt-3 ${wide ? 'justify-end' : ''}`}>
         <Button title={t('common.cancel')} variant="secondary" className={wide ? 'min-w-32' : 'flex-1'} onPress={goBack} />
         <Button title={t('workouts.form.saveWorkout')} className={wide ? 'min-w-40' : 'flex-1'} onPress={handleSubmit} loading={save.busy} />
       </View>

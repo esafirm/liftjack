@@ -107,8 +107,8 @@ export const dayToLocalDate = (yyyyMmDd: string): Date => {
 // and date-fns `format` throws RangeError on one rather than rendering a placeholder.
 // Every display site is the idiom `format(dayToLocalDate(x), pattern)`, so an unknown
 // day throws where it is drawn. That is contained by the route ErrorBoundary today; the
-// real repair is one guarded day-formatter shared by both apps, which needs date-fns in
-// @lyftr/shared and so is its own change.
+// real repair is one guarded day-formatter, which needs date-fns in
+// @liftjack/shared and so is its own change.
 /**
  * The local calendar day `n` days before today.
  *
@@ -251,15 +251,13 @@ export const otherYear = (day: string): string => (DAY_RE.test(day) && day.slice
  * to show.
  *
  * A present-but-meaningless timestamp has to read as unknown rather than be formatted
- * anyway. Go's zero time serialises as "0001-01-01T00:00:00Z", which is truthy and parses
- * fine, so a plain `created_at ? format(...) : '—'` rendered it — web showed "December 1"
- * and mobile "January 1" for a brand new account. The backend no longer sends it, but an
- * older server still can, and no real account predates Liftjack.
+ * anyway. A zero time ("0001-01-01T00:00:00Z") is truthy and parses
+ * fine, so a plain `created_at ? format(...) : '—'` rendered it.
  *
  * Read in UTC on purpose. Unlike the day-scoped rows above, `created_at` is a bare
  * instant with no stored offset, so deriving the month from the reader's clock would move
  * someone's join date across a month boundary purely by travelling. The month name comes
- * from date-fns, so both apps render identically regardless of the Intl data the runtime
+ * from date-fns, so it reads the same regardless of the Intl data the runtime
  * happens to ship.
  */
 export const memberSince = (iso?: string): string => {
@@ -279,6 +277,6 @@ export const relativeDayLabel = (day: string): string => {
   return formatDay(day, 'weekdayMonthDay')
 }
 
-/** The name a quick-start workout gets: "Workout — Oct 10". Stored, so never re-translated. */
+/** The name a quick-start workout gets: "Workout, Oct 10". Stored, so never re-translated. */
 export const defaultWorkoutName = (now: Date = new Date()): string =>
   i18n.t('workouts.defaultName', { date: formatDate(now, 'monthDay') })

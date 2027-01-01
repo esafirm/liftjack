@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { ScrollView, useWindowDimensions, View } from 'react-native'
-import { useTranslation, type ImportNewExercise, type ImportPreviewExercise } from '@lyftr/shared'
+import { useTranslation, type ImportNewExercise, type ImportPreviewExercise } from '@liftjack/shared'
 import { AppText, Card, FieldHeader, IconTileGroup, Sheet, SheetButton } from '../ui'
-import { Dumbbell, Layers, Pencil, Target } from '../ui/icons'
 import { categoryTiles, equipmentTiles, muscleGroupsFor, startCategory, startEquipment, startMuscle } from '../workouts/exerciseOptions'
 import { BodyMapPicker } from '../workouts/BodyMapPicker'
 
@@ -39,18 +38,18 @@ function Body({ exercise, current, onSave }: { exercise: ImportPreviewExercise; 
       <ScrollView style={{ maxHeight: Math.max(240, height - SHEET_CHROME) }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View className="gap-4 pb-20">
           <View>
-            <FieldHeader icon={Pencil} label={t('settings.data.import.newExercise.name')} />
+            <FieldHeader label={t('settings.data.import.newExercise.name')} />
             <Card><AppText variant="bodySemibold">{exercise.source_name}</AppText></Card>
           </View>
           <View>
-            <FieldHeader icon={Target} label={t('settings.data.import.newExercise.muscle')} required />
+            <FieldHeader label={t('settings.data.import.newExercise.muscle')} required />
             <Card className="gap-3">
               <BodyMapPicker value={muscle} onChange={(m) => { setMuscle(m); setMissing(false) }} groups={groups} invalid={missing} />
               {missing ? <AppText variant="caption" color="error">{t('settings.data.import.newExercise.muscleRequired')}</AppText> : null}
             </Card>
           </View>
           <View>
-            <FieldHeader icon={Dumbbell} label={t('settings.data.import.newExercise.equipment')} />
+            <FieldHeader label={t('settings.data.import.newExercise.equipment')} />
             <IconTileGroup
               layout="tile"
               label={t('settings.data.import.newExercise.equipment')}
@@ -60,7 +59,7 @@ function Body({ exercise, current, onSave }: { exercise: ImportPreviewExercise; 
             />
           </View>
           <View>
-            <FieldHeader icon={Layers} label={t('settings.data.import.newExercise.category')} />
+            <FieldHeader label={t('settings.data.import.newExercise.category')} />
             <IconTileGroup
               label={t('settings.data.import.newExercise.category')}
               options={categoryTiles(t)}

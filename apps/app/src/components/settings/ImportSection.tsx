@@ -1,9 +1,8 @@
 import { ActivityIndicator, View } from 'react-native'
 import { router } from 'expo-router'
-import { useAsyncAction, useTranslation } from '@lyftr/shared'
+import { useAsyncAction, useTranslation } from '@liftjack/shared'
 import { Alert, SettingsGroup, SettingsRow } from '../ui'
-import { FileSpreadsheet } from '../ui/icons'
-import { client } from '../../lib/lyftr'
+import { client } from '../../lib/liftjack'
 import { pickImportFile } from '../../lib/pickImportFile'
 import { useImportDraft } from '../../stores/importDraft'
 import { useTheme } from '../../theme/useTheme'
@@ -31,7 +30,6 @@ export function ImportSection() {
     <View className="gap-3">
       <SettingsGroup title={t('settings.data.import.section.title')} footnote={t('settings.data.import.section.footnote')}>
         <SettingsRow
-          icon={FileSpreadsheet}
           label={t('settings.data.import.section.label')}
           description={t('settings.data.import.section.description')}
           right={start.busy ? <ActivityIndicator color={accent} accessibilityLabel={t('settings.data.import.busy')} /> : undefined}

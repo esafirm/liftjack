@@ -1,17 +1,15 @@
 import { useState } from 'react'
 import { View } from 'react-native'
-import { displayWeight, formatDay, formatNumber, idempotentLogs, useAsyncAction, useTranslation, weightShort, type LogOutboxEntry } from '@lyftr/shared'
+import { displayWeight, formatDay, formatNumber, idempotentLogs, useAsyncAction, useTranslation, weightShort, type LogOutboxEntry } from '@liftjack/shared'
 import { ActionSheet, AppText, Alert, ConfirmSheet, type UploadStatus } from '../ui'
 import { CloudUpload, RotateCcw, Trash2 } from '../ui/icons'
 import { FoodEntryRow } from '../nutrition/FoodEntryRow'
 import { WeightEntryRow } from '../weight/WeightEntryRow'
-import { useServerInfo, useLogOutbox, useSettingsStore } from '../../lib/lyftr'
+import { useServerInfo, useLogOutbox, useSettingsStore } from '../../lib/liftjack'
 import { outboxReason, pendingAsFoodLog, pendingAsWeightLog } from '../../lib/pendingUploads'
 
 interface Props {
   entry: LogOutboxEntry
-  /** First row of a food list has no top divider. */
-  first?: boolean
   /** Reopens the log form prefilled from the entry; saving it there replaces this one. */
   onEdit: (entry: LogOutboxEntry) => void
 }
@@ -20,7 +18,7 @@ interface Props {
 // list's own row with a status icon. Not counted in charts, history or stats until it uploads.
 // Tapping it opens what can be done with it: upload now or delete while it waits, edit and
 // retry once the server has refused it.
-export function PendingLogRow({ entry, first = true, onEdit }: Props) {
+export function PendingLogRow({ entry, onEdit }: Props) {
   const { t } = useTranslation()
   const info = useServerInfo()
   const unit = useSettingsStore((s) => s.settings.weight_unit)
@@ -38,7 +36,7 @@ export function PendingLogRow({ entry, first = true, onEdit }: Props) {
   // A retry that gets no answer is not a failure of the row: the entry stays, and this says so.
   const upload = useAsyncAction(async () => {
     const r = await useLogOutbox.getState().attempt(entry.client_id)
-    if (r.outcome === 'retry' || r.outcome === 'auth' || r.outcome === 'lapsed') throw r.error
+    if (r.outcome === 'retry' || r.outcome === 'auth') throw r.error
   }, t('outbox.stillOffline'))
 
   const remove = useAsyncAction(async () => {
@@ -64,7 +62,7 @@ export function PendingLogRow({ entry, first = true, onEdit }: Props) {
   }
 
   const row = entry.kind === 'food.log'
-    ? <FoodEntryRow entry={pendingAsFoodLog(entry)} first={first} onPress={status.onPress} onEdit={status.onPress} onDeleted={() => {}} status={status} />
+    ? <FoodEntryRow entry={pendingAsFoodLog(entry)} onPress={status.onPress} onEdit={status.onPress} onDeleted={() => {}} status={status} />
     : <WeightEntryRow item={pendingAsWeightLog(entry)} unit={unit} onDeleted={() => {}} status={status} />
 
   return (
@@ -85,7 +83,6 @@ export function PendingLogRow({ entry, first = true, onEdit }: Props) {
       />
       <ConfirmSheet
         open={confirming}
-        icon={Trash2}
         destructive
         title={entry.kind === 'food.log' ? t('outbox.deleteTitleFood') : t('outbox.deleteTitleWeight')}
         message={t('outbox.deleteMessage', { name })}

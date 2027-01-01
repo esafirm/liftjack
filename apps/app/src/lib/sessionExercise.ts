@@ -1,4 +1,4 @@
-import { blankSessionSet, type ActiveSessionExercise, type Exercise } from '@lyftr/shared'
+import { blankSessionSet, type ActiveSessionExercise, type Exercise } from '@liftjack/shared'
 
 // The row an exercise becomes when it joins a workout in progress: one blank set, nothing targeted.
 export const newSessionExercise = (exercise: Exercise): ActiveSessionExercise => ({

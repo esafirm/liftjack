@@ -1,22 +1,18 @@
 import { memo, useCallback, useEffect, useRef, useState, type ComponentProps } from 'react'
 import { ActivityIndicator, FlatList, RefreshControl, View } from 'react-native'
 import { router, useFocusEffect } from 'expo-router'
-import { BookOpen, Plus } from '../../../src/components/ui/icons'
-import type { Program } from '@lyftr/shared'
-import { programExerciseCount, useTranslation } from '@lyftr/shared'
-import { AppText, Button, Card, EmptyState, ErrorState, IconButton, Label, PageHeader, Screen, scrollBleed, SearchField, StatFailure, linkProps, useCardGrid } from '../../../src/components/ui'
+import { Plus } from '../../../src/components/ui/icons'
+import type { Program } from '@liftjack/shared'
+import { useTranslation } from '@liftjack/shared'
+import { Button, EmptyState, ErrorState, IconButton, PageHeader, Screen, scrollBleed, SearchField, linkProps, useCardGrid } from '../../../src/components/ui'
 import { ProgramCard } from '../../../src/components/programs/ProgramCard'
 import { ProgramsSkeleton } from '../../../src/components/programs/ProgramsSkeleton'
 import { useServerInfiniteList } from '../../../src/hooks/useServerInfiniteList'
-import { client } from '../../../src/lib/lyftr'
+import { client } from '../../../src/lib/liftjack'
 import { useTheme } from '../../../src/theme/useTheme'
 import { useSessionPillInset } from '../../../src/components/workouts/SessionPill'
 import { useStableCallback } from '../../../src/hooks/useStableCallback'
 
-// Module-level so a render does not make a new component type (an inline one rebuilt every gap).
-const CardGap = memo(function CardGap() {
-  return <View className="h-3" />
-})
 
 // Memoised with stable callbacks: typing in the search box re-rendered every card before.
 const ProgramRow = memo(function ProgramRow({ program, dim, cellStyle, onOpen, onDeleted }: {
@@ -127,26 +123,6 @@ export default function Programs() {
   // is excluded so appending a page doesn't dim the whole list.
   const dim = refreshing
 
-  // Nothing loaded and the read failed: "0+ programs" is true of every account there
-  // has ever been. Reached with a search on screen; otherwise the page error owns this.
-  const countsUnknown = listError != null && (programs.length === 0 || !queryAnswered)
-  // `programs` is what has loaded, not how many exist: while pages remain it is a lower
-  // bound. A failed page is also "pages remain" — the hook drops hasMore on error.
-  const totalIsBound = hasMore || listError != null
-  const stats = [
-    // A lower bound ("1+") reads as plural.
-    { label: t('programs.stats.total'), failed: t('programs.stats.totalFailed'), value: totalIsBound ? `${programs.length}+` : String(programs.length), unit: t('programs.stats.totalUnit', { count: totalIsBound ? Math.max(programs.length, 2) : programs.length }) },
-    {
-      label: t('programs.stats.avgExercises'),
-      failed: t('programs.stats.avgExercisesFailed'),
-      value:
-        programs.length > 0
-          ? String(Math.round(programs.reduce((s, p) => s + programExerciseCount(p), 0) / programs.length))
-          : '—',
-      unit: t('programs.stats.perProgram'),
-    },
-  ]
-
   return (
     <Screen maxWidth={grid.wide ? 'wide' : undefined}>
       <FlatList
@@ -164,7 +140,6 @@ export default function Programs() {
         refreshControl={
           <RefreshControl refreshing={pulling} onRefresh={onPullRefresh} tintColor={accent} colors={[accent]} />
         }
-        ItemSeparatorComponent={CardGap}
         ListHeaderComponent={
           <View className="gap-5 py-4">
             <PageHeader
@@ -179,23 +154,6 @@ export default function Programs() {
                 />
               }
             />
-
-            {/* Summary — web's 2-card grid, grayed out during a full (re)load. */}
-            <View className="flex-row gap-3" style={{ opacity: dim ? 0.5 : 1 }}>
-              {stats.map((s) => (
-                <Card key={s.label} className="flex-1 rounded-2xl">
-                  <Label className="mb-2" numberOfLines={1}>{s.label}</Label>
-                  {countsUnknown ? (
-                    <StatFailure label={s.failed} />
-                  ) : (
-                  <View className="flex-row items-end gap-1">
-                    <AppText variant="heading" style={{ fontVariant: ['tabular-nums'] }}>{s.value}</AppText>
-                    <AppText variant="caption" color="muted" className="mb-0.5" numberOfLines={1}>{s.unit}</AppText>
-                  </View>
-                  )}
-                </Card>
-              ))}
-            </View>
 
             <View>
               <SearchField
@@ -215,7 +173,6 @@ export default function Programs() {
             <ErrorState title={t('programs.list.loadFailed')} message={listError} onRetry={retryList} retrying={loading} />
           ) : (
             <EmptyState
-              icon={BookOpen}
               title={t(debouncedSearch ? 'programs.list.empty.title' : 'programs.list.empty.titleNone')}
               subtitle={debouncedSearch ? t('common.tryDifferentSearch') : t('programs.list.empty.startHint')}
               action={debouncedSearch ? undefined : <Button title={t('programs.newProgram')} link={linkProps('/programs/new', () => router.push('/programs/new'))} />}

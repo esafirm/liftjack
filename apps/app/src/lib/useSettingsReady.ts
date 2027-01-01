@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useSettingsStore } from './lyftr'
+import { useSettingsStore } from './liftjack'
 
 // A form that seeds from API data converts weights with the user's unit, so it must not seed from
 // the store's defaults. `fetch` marks a failed read as loaded-on-defaults, hence `!loadFailed`.

@@ -1,4 +1,4 @@
-import { useTranslation } from '@lyftr/shared'
+import { useTranslation } from '@liftjack/shared'
 import { CLIP_AUTHOR, clipOf } from '../../lib/clips'
 import { AppText } from '../ui'
 

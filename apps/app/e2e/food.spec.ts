@@ -93,8 +93,8 @@ test.describe('Food', () => {
   })
 
   test('the totals card shows the calorie and macro labels', async ({ page }) => {
-    await expect(page.getByText('Calories', { exact: true }).locator('visible=true')).toBeVisible()
-    // Each ring's caption reads "60g Protein / 150g", so match the word, not the whole text.
+    await expect(page.getByText(/of [\d,]+ kcal/).locator('visible=true').first()).toBeVisible()
+    // Each macro reads "60 / 150 g Protein", so match the word, not the whole text.
     for (const macro of ['Protein', 'Carbs', 'Fat']) {
       await expect(page.getByText(macro).locator('visible=true').first()).toBeVisible()
     }
@@ -273,8 +273,8 @@ test.describe('Food', () => {
   // --- Delete -------------------------------------------------------------------------
 
   const openDelete = async (page: Page, name: string) => {
-    await page.getByRole('button', { name: `${name} options` }).locator('visible=true').click()
-    await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click()
+    await diaryRow(page, name).hover()
+    await page.getByRole('button', { name: `Delete ${name}`, exact: true }).click()
   }
 
   test('delete: the confirm dialog can be cancelled and keeps the entry', async ({ page }) => {

@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Merge } from '../ui/icons'
 import {
   apiErrorMessage, useTranslation,
   type Exercise, type ExerciseMergeResult, type ExerciseUsage,
-} from '@lyftr/shared'
+} from '@liftjack/shared'
 import { ConfirmSheet } from '../ui'
-import { client } from '../../lib/lyftr'
+import { client } from '../../lib/liftjack'
 import { ExercisePicker } from './ExercisePicker'
 
 interface Props {
@@ -94,7 +93,6 @@ export function MergeExerciseSheet({ source, open, onClose, onMerged }: Props) {
     <ConfirmSheet
       open
       destructive
-      icon={Merge}
       title={t('exercises.custom.merge.confirmTitle', { name: target.name })}
       message={message}
       confirmLabel={countsFailed ? t('common.tryAgain') : t('exercises.custom.merge.confirm')}

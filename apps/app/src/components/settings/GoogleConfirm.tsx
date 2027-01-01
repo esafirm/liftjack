@@ -1,6 +1,6 @@
 import { View } from 'react-native'
 import { router } from 'expo-router'
-import { apiErrorCode, useTranslation } from '@lyftr/shared'
+import { apiErrorCode, useTranslation } from '@liftjack/shared'
 import { Alert, AppText } from '../ui'
 import { GoogleButton } from '../auth/GoogleButton'
 import { useGoogleOutcome } from '../../lib/google'

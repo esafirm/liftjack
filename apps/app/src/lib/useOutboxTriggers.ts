@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
-import { outboxBackoffMs, reconcileSessionWithOutbox } from '@lyftr/shared'
-import { flushOutbox, useAuthStore, useLogOutbox, useWorkoutOutbox, useWorkoutSession } from './lyftr'
+import { outboxBackoffMs, reconcileSessionWithOutbox } from '@liftjack/shared'
+import { flushOutbox, useAuthStore, useLogOutbox, useWorkoutOutbox, useWorkoutSession } from './liftjack'
 import { useUploadCounts } from './pendingUploads'
 import { isForeground, onForeground } from './outboxTriggers'
 

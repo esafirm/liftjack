@@ -1,4 +1,4 @@
-import { i18n } from '@lyftr/shared'
+import { i18n } from '@liftjack/shared'
 import { finishConfirmCopy } from './finishConfirm'
 
 beforeEach(async () => { await i18n.changeLanguage('en') })

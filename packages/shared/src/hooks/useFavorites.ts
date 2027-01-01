@@ -4,7 +4,7 @@ import { useTranslation } from '../i18n'
 import type { FoodSearchResult, SavedFood } from '../types'
 import { findSavedFood, normaliseFoodKey } from '../utils/food'
 
-/** The slice of the saved-foods API a toggle needs; both apps pass their client's. */
+/** The slice of the saved-foods API a toggle needs. */
 export interface SavedFoodsApi {
   create: (data: Record<string, unknown>) => Promise<SavedFood>
   delete: (id: number) => Promise<unknown>

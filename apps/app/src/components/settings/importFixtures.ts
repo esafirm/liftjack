@@ -1,4 +1,4 @@
-import type { ImportPreview, ImportPreviewExercise } from '@lyftr/shared'
+import type { ImportPreview, ImportPreviewExercise } from '@liftjack/shared'
 
 export const exercise = (over: Partial<ImportPreviewExercise> & { source_name: string }): ImportPreviewExercise => ({
   count: 6, workouts: 2, match: null, suggestions: [], new_guess: null, ...over,

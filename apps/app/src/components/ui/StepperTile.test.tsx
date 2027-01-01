@@ -1,8 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native'
 import mockAsyncStorage from '@react-native-async-storage/async-storage/jest/async-storage-mock'
 import { Text } from 'react-native'
-import { Scale } from './icons'
-import { i18n } from '@lyftr/shared'
+import { i18n } from '@liftjack/shared'
 import { StepperTile } from './StepperTile'
 
 jest.mock('expo-router', () => ({
@@ -14,12 +13,11 @@ jest.mock('react-native-safe-area-context', () => ({
 }))
 
 // The +/- half of every prominent numeric input: bodyweight and gym mode both render
-// through here, so the button wiring is tested once rather than per screen. Mirrors web's
-// StepperTile.test.tsx; its `step` attribute cases are HTML-only and have no native twin.
+// through here, so the button wiring is tested once rather than per screen.
 const renderTile = async (props: Partial<React.ComponentProps<typeof StepperTile>> = {}) => {
   const onStep = jest.fn()
   await render(
-    <StepperTile icon={Scale} label="Weight (lbs)" name="weight" step={0.1} onStep={onStep} {...props}>
+    <StepperTile label="Weight (lbs)" name="weight" step={0.1} onStep={onStep} {...props}>
       <Text>183.6</Text>
     </StepperTile>,
   )

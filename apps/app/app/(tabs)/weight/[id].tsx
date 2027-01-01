@@ -1,20 +1,18 @@
 import { useEffect, useState } from 'react'
-import { Platform, ScrollView, View } from 'react-native'
+import { Platform, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
 import * as Haptics from 'expo-haptics'
-import { Pencil, Scale, Trash2 } from '../../../src/components/ui/icons'
-import { useAsyncAction, uiMessage, isNotFound, dayToInstant, displayWeight, maxWeight, resolveWeightLbs, weightError, weightShort, withinCap, type WeightLog, entryDay, BODYWEIGHT_STEP, clampStep, formatDay, useTranslation, type UiMessage } from '@lyftr/shared'
+import { Pencil, Trash2 } from '../../../src/components/ui/icons'
+import { useAsyncAction, uiMessage, isNotFound, dayToInstant, displayWeight, maxWeight, resolveWeightLbs, weightError, weightShort, withinCap, type WeightLog, entryDay, BODYWEIGHT_STEP, clampStep, formatDay, useTranslation, type UiMessage } from '@liftjack/shared'
 import { Alert,
-  AppText, Button, Card, ConfirmSheet, DateInput, ErrorState, Field, IconButton, Label, Loading, NumberField, PageHeader, RequiredLegend,
-  KeyboardDoneAccessory, KEYBOARD_DONE_ID, Screen, scrollBleed, StepperTile, deleteConfirmProps,
+  AppText, Button, Card, ConfirmSheet, DateInput, ErrorState, Field, IconButton, DetailPage, NumberField,
+  KeyboardDoneAccessory, KEYBOARD_DONE_ID, Screen, StepperTile, deleteConfirmProps,
 } from '../../../src/components/ui'
-import { client, useSettingsStore } from '../../../src/lib/lyftr'
-import { useTheme } from '../../../src/theme/useTheme'
+import { client, useSettingsStore } from '../../../src/lib/liftjack'
 import { useSessionPillInset } from '../../../src/components/workouts/SessionPill'
 
 // Web centres the entry in a narrower column than the screen default: a single entry at
 // the list's width is a stretched phone card. Native keeps the full width.
-const COLUMN = Platform.OS === 'web' ? 'mx-auto w-full max-w-2xl ' : ''
 
 export default function WeightDetail() {
   const pillInset = useSessionPillInset()
@@ -24,7 +22,6 @@ export default function WeightDetail() {
   const fetchSettings = useSettingsStore((s) => s.fetch)
   const unit = settings.weight_unit
   const wUnit = weightShort(unit)
-  const { accent } = useTheme()
 
   const [log, setLog] = useState<WeightLog | null>(null)
   const [loading, setLoading] = useState(true)
@@ -112,12 +109,12 @@ export default function WeightDetail() {
 
   const editError = badWeight == null ? '' : weightError(badWeight, unit) ?? ''
 
-  if (loading) return <Loading />
+  if (loading) return <DetailPage loading back={{ onPress: goBack, label: t('weight.detail.backToWeight') }} />
 
   if (error || !log) {
     return (
       <Screen maxWidth="medium">
-        <View className={`${COLUMN}flex-1 py-4`}>
+        <View className="flex-1 py-4">
           <ErrorState
             size="page"
             title={t('weight.detail.loadFailed')}
@@ -131,113 +128,90 @@ export default function WeightDetail() {
   }
 
   return (
-    <Screen maxWidth="medium">
-      <ScrollView style={scrollBleed} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 32 + pillInset }}>
-        <View className={`${COLUMN}gap-5 py-4`}>
-          <PageHeader
-            back={{ onPress: goBack, label: t('weight.detail.backToWeight') }}
-            action={!editing ? (
-              <View className="flex-row items-center gap-2">
-                <Button size="sm" variant="secondary" icon={Pencil} title={t('common.edit')} onPress={startEdit} />
-                <IconButton icon={Trash2} variant="danger" size="sm" label={t('weight.detail.deleteLabel')} onPress={() => setConfirming(true)} disabled={remove.busy} />
-              </View>
-            ) : undefined}
-          />
+    <DetailPage
+      inset={pillInset}
+      back={{ onPress: goBack, label: t('weight.detail.backToWeight') }}
+      action={!editing ? (
+        <View className="flex-row items-center gap-2">
+          <Button size="sm" variant="secondary" icon={Pencil} title={t('common.edit')} onPress={startEdit} />
+          <IconButton icon={Trash2} variant="danger" size="sm" label={t('weight.detail.deleteLabel')} onPress={() => setConfirming(true)} disabled={remove.busy} />
+        </View>
+      ) : undefined}
+      overlay={<>
+        <ConfirmSheet
+          {...deleteConfirmProps({
+            title: t('weight.deleteTitle'),
+            subject: t('weight.deleteSubject', { date: formatDay(entryDay(log), 'longDate'), weight: displayWeight(log.weight, unit), unit: wUnit }),
+          })}
+          open={confirming}
+          busy={remove.busy}
+          error={remove.error}
+          onConfirm={() => { void remove.run() }}
+          onCancel={() => { setConfirming(false); remove.reset() }}
+        />
+        {/* iOS Done bar above the numeric keyboard (the edit weight NumberField links it). */}
+        <KeyboardDoneAccessory />
+      </>}
+    >
+      {editing ? null : (
+        <View>
+          <AppText color="muted" headingLevel={Platform.OS === 'web' ? 1 : undefined}>{formatDay(entryDay(log), 'weekdayDate')}</AppText>
+          <View className="mt-1 flex-row items-baseline gap-2">
+            <AppText variant="display" style={{ fontSize: 62, lineHeight: 64, letterSpacing: -2.5, fontVariant: ['tabular-nums'] }}>{displayWeight(log.weight, unit)}</AppText>
+            <AppText color="muted" className="text-lg">{wUnit}</AppText>
+          </View>
+          {log.notes ? <AppText color="secondary" className="mt-3">{log.notes}</AppText> : null}
+        </View>
+      )}
 
-          {/* Hero card */}
-          <Card>
-            <View className="flex-row items-start gap-4">
-              <View className="h-14 w-14 items-center justify-center rounded-xl border border-brand-500/20 bg-brand-500/10">
-                <Scale size={28} color={accent} />
+      {/* Edit form */}
+      {editing ? (
+        <Card>
+          <AppText variant="heading" className="mb-4">{t('weight.detail.editTitle')}</AppText>
+          <View className="gap-4">
+            {editError || saveEdit.error ? (
+              <Alert variant="error" size="compact">{editError || saveEdit.error}</Alert>
+            ) : null}
+
+            <StepperTile
+              label={t('common.weightWithUnit', { unit: wUnit })}
+              required
+              name={t('common.weightName')}
+              step={BODYWEIGHT_STEP}
+              onStep={(d) => setEditWeight(String(clampStep(parseFloat(editWeight) || 0, d, { min: 0, max: maxWeight(unit) })))}
+            >
+              <NumberField
+                inputMode="decimal"
+                value={editWeight}
+                required
+                onChange={(v) => withinCap(v, maxWeight(unit), editWeight) && setEditWeight(v)}
+                placeholder="0"
+                accessibilityLabel={t('weight.log.weightField')}
+                inputAccessoryViewID={KEYBOARD_DONE_ID}
+              />
+            </StepperTile>
+
+            <DateInput label={t('weight.detail.date')} value={editDate} onChange={setEditDate} maximumDate={new Date()} />
+
+            <Field
+              label={t('common.notes')}
+              value={editNotes}
+              onChangeText={setEditNotes}
+              placeholder={t('weight.notePlaceholder')}
+              maxLength={200}
+            />
+
+            <View className="flex-row items-center gap-2 pt-1">
+              <View className="flex-1">
+                <Button title={t('common.cancel')} variant="secondary" onPress={() => { setEditing(false); setBadWeight(null) }} />
               </View>
-              <View className="min-w-0 flex-1">
-                <Label className="mb-1" headingLevel={Platform.OS === 'web' ? 1 : undefined}>{t('weight.detail.entryLabel')}</Label>
-                {editing ? (
-                  <AppText variant="bodySemibold" color="brand">{t('weight.detail.editing')}</AppText>
-                ) : (
-                  <>
-                    <View className="flex-row items-end gap-2">
-                      <AppText variant="display" style={{ fontSize: 40, lineHeight: 44, fontVariant: ['tabular-nums'] }}>{displayWeight(log.weight, unit)}</AppText>
-                      <AppText variant="body" color="muted" className="mb-1.5">{wUnit}</AppText>
-                    </View>
-                    <AppText variant="body" color="muted" className="mt-1">
-                      {formatDay(entryDay(log), 'weekdayDate')}
-                    </AppText>
-                    {log.notes ? (
-                      <AppText variant="body" color="secondary" className="mt-2 italic">"{log.notes}"</AppText>
-                    ) : null}
-                  </>
-                )}
+              <View className="flex-1">
+                <Button title={saveEdit.busy ? t('common.saving') : t('common.save')} onPress={handleSave} loading={saveEdit.busy} disabled={!(parseFloat(editWeight) > 0) || saveEdit.busy} />
               </View>
             </View>
-          </Card>
-
-          {/* Edit form */}
-          {editing ? (
-            <Card>
-              <AppText variant="heading" className="mb-4">{t('weight.detail.editTitle')}</AppText>
-              <View className="gap-4">
-                <RequiredLegend />
-                {editError || saveEdit.error ? (
-                  <Alert variant="error" size="compact">{editError || saveEdit.error}</Alert>
-                ) : null}
-
-                <StepperTile
-                  icon={Scale}
-                  label={t('common.weightWithUnit', { unit: wUnit })}
-                  required
-                  name={t('common.weightName')}
-                  step={BODYWEIGHT_STEP}
-                  onStep={(d) => setEditWeight(String(clampStep(parseFloat(editWeight) || 0, d, { min: 0, max: maxWeight(unit) })))}
-                >
-                  <NumberField
-                    inputMode="decimal"
-                    value={editWeight}
-                    required
-                    onChange={(v) => withinCap(v, maxWeight(unit), editWeight) && setEditWeight(v)}
-                    placeholder="0"
-                    accessibilityLabel={t('weight.log.weightField')}
-                    inputAccessoryViewID={KEYBOARD_DONE_ID}
-                  />
-                </StepperTile>
-
-                <DateInput label={t('weight.detail.date')} value={editDate} onChange={setEditDate} maximumDate={new Date()} />
-
-                <Field
-                  label={t('common.notes')}
-                  value={editNotes}
-                  onChangeText={setEditNotes}
-                  placeholder={t('weight.notePlaceholder')}
-                  maxLength={200}
-                />
-
-                <View className="flex-row items-center gap-2 pt-1">
-                  <View className="flex-1">
-                    <Button title={t('common.cancel')} variant="secondary" onPress={() => { setEditing(false); setBadWeight(null) }} />
-                  </View>
-                  <View className="flex-1">
-                    <Button title={saveEdit.busy ? t('common.saving') : t('common.save')} onPress={handleSave} loading={saveEdit.busy} disabled={!(parseFloat(editWeight) > 0) || saveEdit.busy} />
-                  </View>
-                </View>
-              </View>
-            </Card>
-          ) : null}
-        </View>
-      </ScrollView>
-
-      <ConfirmSheet
-        {...deleteConfirmProps({
-          title: t('weight.deleteTitle'),
-          subject: t('weight.deleteSubject', { date: formatDay(entryDay(log), 'longDate'), weight: displayWeight(log.weight, unit), unit: wUnit }),
-        })}
-        open={confirming}
-        busy={remove.busy}
-        error={remove.error}
-        onConfirm={() => { void remove.run() }}
-        onCancel={() => { setConfirming(false); remove.reset() }}
-      />
-      {/* iOS Done bar above the numeric keyboard (the edit weight NumberField links it). */}
-      <KeyboardDoneAccessory />
-    </Screen>
+          </View>
+        </Card>
+      ) : null}
+    </DetailPage>
   )
 }

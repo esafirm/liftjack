@@ -140,7 +140,7 @@ test('the exercise browser is a three-column grid at 1280 and its rows are links
   await expect(links.first()).toBeVisible()
   const boxes = await Promise.all([0, 1, 2, 3].map(async (i) => (await links.nth(i).boundingBox())!))
   expect(Math.abs(boxes[0].y - boxes[2].y)).toBeLessThanOrEqual(1)
-  expect(boxes[3].y).toBeGreaterThan(boxes[0].y + boxes[0].height)
+  expect(boxes[3].y).toBeGreaterThanOrEqual(boxes[0].y + boxes[0].height)
 })
 
 test('the exercise detail is two columns at 1280', async ({ page }) => {

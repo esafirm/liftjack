@@ -1,8 +1,7 @@
 import { useState } from 'react'
-import { useTranslation } from '@lyftr/shared'
+import { useTranslation } from '@liftjack/shared'
 import { ConfirmSheet } from '../ui'
-import { LogOut } from '../ui/icons'
-import { useAuthStore, useWorkoutSession } from '../../lib/lyftr'
+import { useAuthStore, useWorkoutSession } from '../../lib/liftjack'
 import { useUploadCounts } from '../../lib/pendingUploads'
 
 // Sign out, with a warning first when a workout is in progress or a finished one has not uploaded: it stays on the
@@ -26,7 +25,6 @@ export function useSignOut() {
   const sheet = (
     <ConfirmSheet
       open={open}
-      icon={LogOut}
       title={t('outbox.signOutTitle')}
       message={message}
       confirmLabel={t('outbox.signOutConfirm')}

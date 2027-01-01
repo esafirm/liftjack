@@ -16,7 +16,7 @@ import {
   i18n,
   probeServer,
   useServerInfoFrom,
-} from '@lyftr/shared'
+} from '@liftjack/shared'
 import { storage } from './storage'
 import { useWorkoutOutcome } from './workoutOutcome'
 
@@ -58,8 +58,7 @@ useAuthStore.subscribe((now, before) => {
   const switched = !!before.user && !!now.user && before.user.id !== now.user.id
   if (left || switched) useSettingsStore.getState().reset()
 })
-// Light-first on mobile, dark-first on web (per product; the old web app defaulted to dark, and
-// index.html paints that dark surface before JS runs). The stored 'theme' key wins on both.
+// Light-first on mobile, dark-first on web (index.html paints the dark surface before JS runs). The stored 'theme' key wins on both.
 export const useThemeStore = createThemeStore(storage, Platform.OS === 'web' ? 'dark' : 'light')
 // Raw device tags only; shared resolveLanguage() decides which supported language they mean.
 const detectLanguages = () => Localization.getLocales().map((l) => l.languageTag)
@@ -85,7 +84,7 @@ useAuthStore.subscribe((now, before) => {
   if (now.isHydrated !== before.isHydrated || now.isAuthenticated !== before.isAuthenticated || now.user?.id !== before.user?.id) followAccount()
 })
 
-// Rest-timer state derived from the session store above. Logic in @lyftr/shared.
+// Rest-timer state derived from the session store above. Logic in @liftjack/shared.
 export const useRestTimer = createUseRestTimer(useWorkoutSession)
 
 export const useDisplayName = createUseDisplayName(useSettingsStore, useAuthStore)

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { fireEvent, render, screen } from '@testing-library/react-native'
 import mockAsyncStorage from '@react-native-async-storage/async-storage/jest/async-storage-mock'
-import { moveItem, occurrenceKeys } from '@lyftr/shared'
+import { moveItem, occurrenceKeys } from '@liftjack/shared'
 import { GymExercisesSheet, rowStatus, type ExerciseProgress, type ExercisesSheetMode } from './GymExercisesSheet'
 
 jest.mock('@react-native-async-storage/async-storage', () => mockAsyncStorage)

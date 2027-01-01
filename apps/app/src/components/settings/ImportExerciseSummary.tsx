@@ -1,12 +1,12 @@
 import { Pressable, View } from 'react-native'
-import { formatNumber, reviewCounts, useTranslation, type ReviewChoices } from '@lyftr/shared'
+import { formatNumber, reviewCounts, useTranslation, type ReviewChoices } from '@liftjack/shared'
 import { AppText, Card, ProportionBar, TOUCH_MIN } from '../ui'
 import { interactive, PRESS } from '../ui/interaction'
 
 export type ExerciseGroup = 'needs' | 'created' | 'matched'
 
 // Literal class strings so Tailwind sees them.
-const DOT: Record<ExerciseGroup, string> = { matched: 'bg-success-500', created: 'bg-accent', needs: 'bg-warning-500' }
+const DOT: Record<ExerciseGroup, string> = { matched: 'bg-tx-muted/50', created: 'bg-tx-muted', needs: 'bg-primary' }
 const TONE = { matched: 'success', created: 'info', needs: 'warning' } as const
 
 // How the file's exercise names split: one bar for the proportions and three counts under it,

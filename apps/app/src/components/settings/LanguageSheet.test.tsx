@@ -10,7 +10,7 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }))
 
-import { LANGUAGE_ORDER, LANGUAGE_NAMES } from '@lyftr/shared'
+import { LANGUAGE_ORDER, LANGUAGE_NAMES } from '@liftjack/shared'
 import { LanguageSheet, filterLanguages } from './LanguageSheet'
 
 const setup = async (value: 'system' | 'en' | 'es' = 'system') => {

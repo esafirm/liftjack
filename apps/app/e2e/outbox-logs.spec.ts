@@ -87,7 +87,7 @@ test.describe('Saving food and weight without signal', () => {
     await expect(page.getByText(FOOD, { exact: true }).locator('visible=true')).toBeVisible()
     await expect(page.getByText('Saved on this phone')).toBeVisible({ timeout: 10000 })
     // Counted in the day while it waits.
-    await expect(page.getByText(String(Math.round(before + FOOD_KCAL)), { exact: true }).locator('visible=true').first()).toBeVisible()
+    await expect(page.getByText(Math.round(before + FOOD_KCAL).toLocaleString('en-US'), { exact: true }).locator('visible=true').first()).toBeVisible()
 
     // Still silent after a reload: the row is still there, and the server has nothing.
     await page.reload()

@@ -1,5 +1,5 @@
 // Flat-config ESLint (v9) for the Expo app, extending Expo's shared config
-// (eslint-config-expo, SDK-54-matched v57). The `lint` script blocks on errors.
+// (eslint-config-expo). The `lint` script blocks on errors.
 const expoConfig = require('eslint-config-expo/flat')
 const i18next = require('eslint-plugin-i18next')
 const i18nLint = require('../../packages/shared/i18n-lint.cjs')
@@ -18,7 +18,7 @@ module.exports = [
       'react-hooks/static-components': 'off',
       'react-hooks/purity': 'off',
       'react-hooks/preserve-manual-memoization': 'off',
-      // Noise in RN JSX — apostrophes in copy render fine; web doesn't gate on it either.
+      // Noise in RN JSX — apostrophes in copy render fine.
       'react/no-unescaped-entities': 'off',
       // Advisory (surfaced, non-blocking) for the first pass; tighten after a cleanup.
       'react-hooks/exhaustive-deps': 'warn',
@@ -26,7 +26,7 @@ module.exports = [
   },
   {
     // The i18n guard: new screen copy goes through t() (CLAUDE.md, "UI Strings"). The
-    // rule data lives in packages/shared/i18n-lint.cjs, shared with web.
+    // rule data lives in packages/shared/i18n-lint.cjs.
     files: ['app/**/*.{ts,tsx}', 'src/**/*.{ts,tsx}'],
     ignores: ['**/*.test.{ts,tsx}', 'src/testing/**'],
     plugins: { i18next },

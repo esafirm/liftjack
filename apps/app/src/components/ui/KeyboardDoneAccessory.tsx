@@ -1,5 +1,5 @@
 import { InputAccessoryView, Keyboard, Platform, Pressable, View } from 'react-native'
-import { useTranslation } from '@lyftr/shared'
+import { useTranslation } from '@liftjack/shared'
 import { AppText } from './Typography'
 
 // iOS number-pad / decimal-pad keyboards have NO return key, and a multiline field's return key
@@ -9,7 +9,7 @@ import { AppText } from './Typography'
 // A screen that stays mounted under another with its own bar passes a unique `nativeID` to both
 // sides. Android keyboards already dismiss on back/return, and InputAccessoryView is iOS-only,
 // so this is a no-op off iOS.
-export const KEYBOARD_DONE_ID = 'lyftr-keyboard-done'
+export const KEYBOARD_DONE_ID = 'liftjack-keyboard-done'
 
 export function KeyboardDoneAccessory({ nativeID = KEYBOARD_DONE_ID }: { nativeID?: string }) {
   const { t } = useTranslation()

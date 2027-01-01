@@ -1,16 +1,16 @@
 import { memo, useCallback, useMemo, useEffect, useRef, useState, type ComponentProps } from 'react'
-import { AccessibilityInfo, ActivityIndicator, FlatList, Platform, Pressable, RefreshControl, View } from 'react-native'
+import { AccessibilityInfo, ActivityIndicator, FlatList, Platform, RefreshControl, View } from 'react-native'
 import { router, useFocusEffect, type Href } from 'expo-router'
-import { Award, CheckCircle2, ChevronRight, Dumbbell, Library, Plus, RotateCcw, Smartphone, TrendingUp } from '../../../src/components/ui/icons'
+import { Award, CheckCircle2, Plus, RotateCcw, Smartphone, TrendingUp } from '../../../src/components/ui/icons'
 import { format } from 'date-fns'
-import { weightShort, workoutDay, useTranslation, type OutboxEntry, type Workout } from '@lyftr/shared'
-import { AppText, Button, Card, EmptyState, ErrorState, IconButton, StatFailure, Label, PageHeader, Screen, scrollBleed, SearchField, Toast, interactive, linkProps, useCardGrid } from '../../../src/components/ui'
-import { PRESS } from '../../../src/components/ui/interaction'
+import { weightShort, workoutDay, useTranslation, type OutboxEntry, type Workout } from '@liftjack/shared'
+import { Button, EmptyState, ErrorState, IconButton, PageHeader, Screen, scrollBleed, SearchField, StatFailure, StatTile, Toast, linkProps, useCardGrid } from '../../../src/components/ui'
+import { PlainRow } from '../../../src/components/ui/PlainRow'
 import { PendingWorkoutRow, PendingWorkouts } from '../../../src/components/workouts/PendingWorkoutRow'
 import { WorkoutCard } from '../../../src/components/workouts/WorkoutCard'
 import { WorkoutsSkeleton } from '../../../src/components/workouts/WorkoutsSkeleton'
 import { useServerInfiniteList } from '../../../src/hooks/useServerInfiniteList'
-import { client, flushOutbox, useSettingsStore, useWorkoutSession } from '../../../src/lib/lyftr'
+import { client, flushOutbox, useSettingsStore, useWorkoutSession } from '../../../src/lib/liftjack'
 import { usePendingUploads } from '../../../src/lib/pendingUploads'
 import { useWorkoutOutcome } from '../../../src/lib/workoutOutcome'
 import { useTheme } from '../../../src/theme/useTheme'
@@ -22,11 +22,6 @@ type ListItem = { kind: 'workout'; workout: Workout } | { kind: 'pending'; entry
 // Cross-tab jump (workouts → programs): router.navigate, not push (push stacks a second copy on a
 // tab mid-task); lib/tabStacks decides what the target tab's stack becomes.
 const programHref = (id: number) => `/programs/${id}` as unknown as Href
-
-// Module-level so a render does not make a new component type (an inline one rebuilt every gap).
-const CardGap = memo(function CardGap() {
-  return <View className="h-3" />
-})
 
 // Memoised with stable callbacks: typing in the search box re-rendered every card before.
 // Fade the stale rows while a new search revalidates (they swap in place when the fresh page
@@ -52,7 +47,7 @@ export default function Workouts() {
   const settings = useSettingsStore((s) => s.settings)
   const fetchSettings = useSettingsStore((s) => s.fetch)
   const unit = weightShort(settings.weight_unit)
-  const { accent, colors } = useTheme()
+  const { accent } = useTheme()
   const grid = useCardGrid({ lg: 2 })
 
   const [search, setSearch] = useState('')
@@ -244,11 +239,11 @@ export default function Workouts() {
   const thisMonth = workouts.filter((w) => workoutDay(w).startsWith(month)).length
   const oldestLoadedDay = workouts.length > 0 ? workoutDay(workouts[workouts.length - 1]) : null
   const monthCountKnown = !mayHaveMore || (oldestLoadedDay != null && oldestLoadedDay < `${month}-01`)
-  const stats = [
+  const stats: { label: string; failed: string; value: string; unit?: string }[] = [
     // These summarize the *loaded* items; while pages remain, the total is a lower bound.
     // A failed page counts as "pages remain": the hook drops hasMore on error, and
     // without listError here a dropped connection made the count look more certain.
-    { label: t('workouts.stats.total'), failed: t('workouts.stats.totalFailed'), value: mayHaveMore ? `${workouts.length}+` : String(workouts.length), unit: t('workouts.stats.logged') },
+    { label: t('workouts.stats.total'), failed: t('workouts.stats.totalFailed'), value: mayHaveMore ? `${workouts.length}+` : String(workouts.length) },
     {
       label: t('workouts.stats.thisMonth'),
       failed: t('workouts.stats.thisMonthFailed'),
@@ -257,8 +252,6 @@ export default function Workouts() {
       // Newest-first paging means we have seen the whole month only once a loaded row
       // predates it; until then the count is a lower bound and says so, like Total.
       value: monthCountKnown ? String(thisMonth) : `${thisMonth}+`,
-      // A lower bound ("1+") reads as plural.
-      unit: t('workouts.stats.sessions', { count: monthCountKnown ? thisMonth : Math.max(thisMonth, 2) }),
     },
     {
       label: t('workouts.stats.avgTime'),
@@ -271,44 +264,9 @@ export default function Workouts() {
     },
   ]
 
-  const browseRow = (
-    <Pressable
-      {...linkProps('/workouts/exercises', () => router.push('/workouts/exercises'))}
-      accessibilityLabel={t('workouts.list.browseExercises')}
-      className={`flex-row items-center gap-3 rounded-xl border border-surface-border bg-surface-raised p-3.5 ${PRESS.card} ${grid.wide ? 'flex-1' : ''} ${interactive('hover:border-brand-500/40')}`}
-    >
-      <View className="h-10 w-10 items-center justify-center rounded-xl border border-brand-500/20 bg-brand-500/10">
-        <Library size={20} color={accent} strokeWidth={2} />
-      </View>
-      <View className="flex-1">
-        <AppText variant="bodySemibold">{t('workouts.list.browseExercises')}</AppText>
-        <AppText variant="caption" color="muted" numberOfLines={1}>{t('exercises.browse.subtitle')}</AppText>
-      </View>
-      <ChevronRight size={16} color={colors.txMuted} />
-    </Pressable>
-  )
-
-  // Summary — web's 3-card grid. Dimmed while a new search revalidates: the stats summarize
-  // the loaded items, so they're stale mid-search — fading them (and the rows below) signals
-  // "updating" without a blank flash. Tighter horizontal padding than Card's default:
-  // three-up columns are narrow and the uppercase wide-tracked label truncates at p-4.
-  const statTiles = stats.map((s) => (
-    <Card key={s.label} className="flex-1 rounded-2xl" style={{ paddingHorizontal: 12 }}>
-      <Label className="mb-2" numberOfLines={1}>{s.label}</Label>
-      {countsUnknown ? (
-        <StatFailure label={s.failed} />
-      ) : (
-      <View className="flex-row items-end gap-1">
-        <AppText variant="heading" style={{ fontVariant: ['tabular-nums'] }}>
-          {s.value}
-        </AppText>
-        <AppText variant="caption" color="muted" className="mb-0.5" numberOfLines={1}>
-          {s.unit}
-        </AppText>
-      </View>
-      )}
-    </Card>
-  ))
+  const statTiles = stats.map((s) => (countsUnknown
+    ? <View key={s.label} className="flex-1"><StatFailure label={s.failed} /></View>
+    : <StatTile key={s.label} value={s.value} unit={s.unit} label={s.label} />))
 
   return (
     <Screen maxWidth={grid.wide ? 'wide' : undefined}>
@@ -329,7 +287,6 @@ export default function Workouts() {
         refreshControl={
           <RefreshControl refreshing={pulling} onRefresh={onPullRefresh} tintColor={accent} colors={[accent]} />
         }
-        ItemSeparatorComponent={CardGap}
         ListHeaderComponent={
           <View className="gap-5 py-4">
             <PageHeader
@@ -345,28 +302,10 @@ export default function Workouts() {
               }
             />
 
-            {/* A labelled row, not a header icon: the exercise library is a place to go, and an
-                unlabelled glyph beside the plus did not say where. On a wide screen it takes the
-                first of four columns beside the stat tiles. */}
-            {grid.wide ? (
-              <View className="flex-row gap-3">
-                {browseRow}
-                <View className="flex-row gap-3" style={{ flex: 3, opacity: refreshing ? 0.5 : 1 }}>
-                  {statTiles}
-                </View>
-              </View>
-            ) : (
-              <>
-                {browseRow}
-                <View className="flex-row gap-3" style={{ opacity: refreshing ? 0.5 : 1 }}>
-                  {statTiles}
-                </View>
-              </>
-            )}
+            {/* Faded while a new search is read: they count the rows that are loaded. */}
+            <View className="flex-row gap-4" style={{ opacity: refreshing ? 0.5 : 1 }}>{statTiles}</View>
+            <PlainRow label={t('workouts.list.browseExercises')} href="/workouts/exercises" />
 
-            {/* Reusable SearchField: leading search icon + a trailing slot that is a
-                spinner while a new query fetches (previous results stay on screen and
-                swap in place — no flash-to-zero) or a clear (×) button once there's text. */}
             <View>
               <SearchField
                 value={search}
@@ -385,7 +324,6 @@ export default function Workouts() {
             <ErrorState title={t('workouts.list.loadFailed')} message={listError} onRetry={retryList} retrying={loading} />
           ) : (
             <EmptyState
-              icon={Dumbbell}
               title={t(debouncedSearch ? 'workouts.list.empty.title' : 'workouts.list.empty.titleNone')}
               subtitle={debouncedSearch ? t('common.tryDifferentSearch') : t('workouts.list.empty.startOrLogHint')}
               action={debouncedSearch ? undefined : <Button title={t('workouts.start.title')} link={linkProps('/workouts/start', () => router.push('/workouts/start'))} />}

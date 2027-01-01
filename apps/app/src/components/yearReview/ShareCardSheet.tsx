@@ -1,6 +1,6 @@
 import { useCallback, type ComponentRef, useEffect, useId, useRef, useState } from 'react'
 import { Platform, View } from 'react-native'
-import { useTranslation } from '@lyftr/shared'
+import { useTranslation } from '@liftjack/shared'
 import { Alert } from '../ui/Alert'
 import { Sheet } from '../ui/Sheet'
 import { SheetButton } from '../ui/SheetButton'

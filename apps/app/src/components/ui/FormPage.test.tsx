@@ -77,7 +77,7 @@ describe('FormPage', () => {
     await render(<Page />)
     const id = screen.getByLabelText('Thing').props.inputAccessoryViewID
     expect(id).toMatch(/^form-done-/)
-    expect(id).not.toBe('lyftr-keyboard-done')
+    expect(id).not.toBe('liftjack-keyboard-done')
   })
 
   it('shows a secondary action beside the primary', async () => {
@@ -171,7 +171,7 @@ describe('FormPage', () => {
     await render(<Page destructive={{ label: 'Delete', confirmTitle: 'Delete it?', confirmMessage: 'Gone.', confirmLabel: 'Yes, delete', onConfirm, failedMessage: 'Could not delete' }} />)
     await fireEvent.press(screen.getByRole('button', { name: 'Delete' }))
     await fireEvent.press(await screen.findByRole('button', { name: 'Yes, delete' }))
-    expect(await screen.findByText(/Could not delete|reach the server/)).toBeTruthy()
+    expect(await screen.findByText(/Could not delete|reach Liftjack/)).toBeTruthy()
     expect(screen.getByText('Delete it?')).toBeTruthy()
   })
 })

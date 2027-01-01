@@ -2,7 +2,7 @@ import { Platform, Text } from 'react-native'
 import { router, Slot } from 'expo-router'
 import { act, renderRouter, screen } from 'expo-router/testing-library'
 import TabsLayout from '../../app/(tabs)/_layout'
-import { useSettingsStore } from '../lib/lyftr'
+import { useSettingsStore } from '../lib/liftjack'
 
 // The sidebar is web-only. A native tablet is as wide as a desktop window, so this renders the
 // real (tabs) layout on iOS with the lg breakpoint met and checks the bottom tab bar is still

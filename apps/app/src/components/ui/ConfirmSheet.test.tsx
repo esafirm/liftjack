@@ -21,14 +21,13 @@ const props = {
 
 // The sheet is the only place a failed confirmation has to report itself: the row it came
 // from is still on screen unchanged, so a sheet that dismisses on failure says nothing at
-// all. Mirrors web's ConfirmSheet.test.tsx; Escape has no native twin (Sheet routes the
-// Android back button through the same onClose, which the busy guard covers).
+// all.
 describe('ConfirmSheet', () => {
   it('shows an optional summary above the message, and nothing when absent', async () => {
     const { rerender } = await render(<ConfirmSheet {...props} onConfirm={jest.fn()} onCancel={jest.fn()} />)
-    expect(screen.queryByText('42 min · 12 sets')).toBeNull()
-    await rerender(<ConfirmSheet {...props} summary="42 min · 12 sets" onConfirm={jest.fn()} onCancel={jest.fn()} />)
-    expect(screen.getByText('42 min · 12 sets')).toBeTruthy()
+    expect(screen.queryByText('42 min, 12 sets')).toBeNull()
+    await rerender(<ConfirmSheet {...props} summary="42 min, 12 sets" onConfirm={jest.fn()} onCancel={jest.fn()} />)
+    expect(screen.getByText('42 min, 12 sets')).toBeTruthy()
     expect(screen.getByText('"PPL" will be permanently deleted.')).toBeTruthy()
   })
 

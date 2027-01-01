@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react-native'
-import { i18n } from '@lyftr/shared'
-import type { Program, ProgramDay } from '@lyftr/shared'
+import { i18n } from '@liftjack/shared'
+import type { Program, ProgramDay } from '@liftjack/shared'
 
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), navigate: jest.fn(), replace: jest.fn() },
@@ -13,11 +13,9 @@ jest.mock('react-native-safe-area-context', () => ({
   SafeAreaProvider: ({ children }: { children: unknown }) => children,
 }))
 
-import { client } from '../../lib/lyftr'
+import { client } from '../../lib/liftjack'
 import { ProgramPicker } from './ProgramPicker'
 
-// Ported from web/src/components/ProgramPicker.test.tsx. Not carried over: the web "back
-// to programs" text link - on mobile the header close button steps back from the day list.
 const day = (overrides: Partial<ProgramDay> = {}): ProgramDay => ({
   id: 1,
   order_index: 0,

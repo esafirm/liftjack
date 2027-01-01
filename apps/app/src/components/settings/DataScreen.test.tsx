@@ -14,7 +14,7 @@ jest.mock('react-native-safe-area-context', () => {
 })
 jest.mock('../../lib/saveExport', () => ({ saveExport: jest.fn() }))
 
-import { client } from '../../lib/lyftr'
+import { client } from '../../lib/liftjack'
 import { saveExport } from '../../lib/saveExport'
 import DataScreen from '../../../app/(tabs)/settings/data'
 

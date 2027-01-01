@@ -16,7 +16,7 @@ const stack = (names: string[], index = names.length - 1) => ({
 })
 const marked = (s: ReturnType<typeof stack>) => ({ ...s, __internal__routerActionState: true })
 // A stack a cross-tab link left behind carries the module's tag; a cold deep link's does not.
-const linked = (s: ReturnType<typeof stack>) => ({ ...s, lyftrOpenedByLink: true }) as ReturnType<typeof stack>
+const linked = (s: ReturnType<typeof stack>) => ({ ...s, openedByLink: true }) as ReturnType<typeof stack>
 
 type Nested = ReturnType<typeof stack>
 function tabsState(focus: string, nestedByTab: Record<string, Nested | undefined> = {}, visited = [focus]) {
@@ -64,11 +64,11 @@ describe.each(['firstRoute', 'fullHistory'] as const)('tabRouterOverride (%s)', 
   it('tags the stack a link opens, and the tag survives a push on the real StackRouter', () => {
     const next = run(from({}, ['index']), link('workouts', marked(stack(['index', 'x']))))
     const opened = nestedOf(next, 'workouts')
-    expect(opened.lyftrOpenedByLink).toBe(true)
+    expect(opened.openedByLink).toBe(true)
     const stackRouter = StackRouter({})
     const pushed = stackRouter.getStateForAction(opened, { type: 'PUSH', payload: { name: 'y' } } as never, { routeNames: ['index', 'x', 'y'], routeParamList: {}, routeGetIdList: {} } as never) as any
     expect(names(pushed.state ?? pushed)).toEqual(['x', 'y'])
-    expect((pushed.state ?? pushed).lyftrOpenedByLink).toBe(true)
+    expect((pushed.state ?? pushed).openedByLink).toBe(true)
   })
 
   it('a link into a mid-task tab pushes on top and keeps the stack', () => {

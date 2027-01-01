@@ -1,8 +1,8 @@
 import { renderHook, act, waitFor } from '@testing-library/react-native'
 import { useEffect } from 'react'
-import { i18n, useAsyncAction } from '@lyftr/shared'
+import { i18n, useAsyncAction } from '@liftjack/shared'
 
-// The hook lives in @lyftr/shared, but its test lives here: `packages/shared` is plain
+// The hook lives in @liftjack/shared, but its test lives here: `packages/shared` is plain
 // ts-jest with no renderer, and adding one for this would be a dependency the repo does
 // not need. Mobile already has @testing-library/react-native, and mobile is where the
 // forty call sites this replaces mostly are.
@@ -78,7 +78,7 @@ describe('useAsyncAction', () => {
     await act(async () => { await result.current.run() })
 
     expect(result.current.error).not.toBe('Failed to save')
-    expect(result.current.error).toMatch(/server/i)
+    expect(result.current.error).toMatch(/Liftjack/)
   })
 
   it('falls back only when the error says nothing useful', async () => {

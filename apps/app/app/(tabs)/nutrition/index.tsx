@@ -1,17 +1,18 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ActivityIndicator, FlatList, Platform, Pressable, RefreshControl, ScrollView, useWindowDimensions, View, type ViewStyle } from 'react-native'
+import { ActivityIndicator, Platform, Pressable, RefreshControl, ScrollView, useWindowDimensions, View, type ViewStyle } from 'react-native'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import Animated, { LinearTransition } from 'react-native-reanimated'
 import { haptic } from '../../../src/lib/haptics'
 import { format, subDays, addDays } from 'date-fns'
 import {
-  CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, CloudOff, Copy, Flame, Plus, Utensils,
+  CheckCircle2, ChevronLeft, ChevronRight, CloudOff, Copy, Plus,
 } from '../../../src/components/ui/icons'
-import { isDailyStats, mergePendingFood, todayStr, type DailyStats, type FoodLog, type FoodOutboxEntry, dayToLocalDate, formatDate, relativeDayLabel, uiMessage, useTranslation, type UiMessage } from '@lyftr/shared'
+import { isDailyStats, mergePendingFood, todayStr, type DailyStats, type FoodLog, type FoodOutboxEntry, dayToLocalDate, formatDate, formatNumber, relativeDayLabel, uiMessage, useTranslation, type UiMessage } from '@liftjack/shared'
 import {
-  ActionChip, AppText, Button, Card, EmptyState, ErrorState, IconButton, interactive, Label, PageHeader, Screen, scrollBleed, SearchField, SectionHeader, SegmentedControl, Skeleton, SkeletonList, StatFailure, Toast,
+  ActionChip, AppText, Button, Card, EmptyState, ErrorState, IconButton, interactive, PageHeader, Screen, scrollBleed, SearchField, SectionHeader, SegmentedControl, Skeleton, SkeletonList, SkeletonStatRow, StatFailure, Toast,
 } from '../../../src/components/ui'
-import { MacroRing, MacroHistoryChart, type MacroHistoryPoint } from '../../../src/components/nutrition/NutritionCharts'
+import { MacroHistoryChart, type MacroHistoryPoint } from '../../../src/components/nutrition/NutritionCharts'
+import { MacroFigures } from '../../../src/components/nutrition/MacroFigures'
 import { FoodEntryRow } from '../../../src/components/nutrition/FoodEntryRow'
 import { RemovableRow, useRemoval } from '../../../src/components/ui/RemovableRow'
 import { useMotion } from '../../../src/lib/useMotion'
@@ -19,11 +20,10 @@ import { NutritionSkeleton } from '../../../src/components/nutrition/NutritionSk
 import { CopyDaySheet } from '../../../src/components/nutrition/CopyDaySheet'
 import { DayPill } from '../../../src/components/nutrition/DayPill'
 import { MACRO_COLORS, MEALS, mealMessage, type Meal } from '../../../src/components/nutrition/nutritionMeta'
-import { client, useAuthStore, SERVER_URL, useSettingsStore } from '../../../src/lib/lyftr'
+import { client, useAuthStore, SERVER_URL, useSettingsStore } from '../../../src/lib/liftjack'
 import { useLogUploads } from '../../../src/lib/pendingUploads'
 import { PendingLogRow } from '../../../src/components/uploads/PendingLogRow'
 import { useTheme } from '../../../src/theme/useTheme'
-import { semanticInk } from '../../../src/theme/theme'
 import { useBreakpoint } from '../../../src/lib/useBreakpoint'
 import { useSessionPillInset } from '../../../src/components/workouts/SessionPill'
 
@@ -55,11 +55,8 @@ type DiaryItem =
 const VIEW_VALUES = ['diary', 'trends'] as const
 type NutritionView = typeof VIEW_VALUES[number]
 
-// Port of web/pages/Food.tsx — the daily Nutrition dashboard, mobile-polished: date
-// navigator + haptics, calorie hero + macro rings, four meal cards with entries whose
-// delete routes through the native ConfirmSheet (not web's inline row), the macro-
-// history chart, and a success Toast on arrival back from a log. Calorie/macro targets
-// come from the settings store (the mobile equivalent of web's userAPI.getSettings).
+// The day in food: a date navigator, calories and macros, the meals with their entries, and the
+// macro history. The targets come from the settings store.
 
 // With per-meal add gone, the single Log Food button seeds the meal from the time of day
 // (still changeable in the log flow's meal picker).
@@ -71,7 +68,7 @@ const mealForNow = (): Meal => {
 export default function Nutrition() {
   const pillInset = useSessionPillInset()
   const { t } = useTranslation()
-  const { colors, brand, accent, isDark, mode } = useTheme()
+  const { colors, accent, mode } = useTheme()
   const { width: windowWidth } = useWindowDimensions()
   // Web from lg: the day's food on the left, its totals in a sticky column on the right.
   // Below lg, and on every native device, the phone's single column.
@@ -306,8 +303,8 @@ export default function Nutrition() {
           <PageHeader title={t('nav.food')} />
           {/* Local, so they never wait for the server: what was saved here shows even when the list cannot load. */}
           {pendingFood.length ? (
-            <View className="overflow-hidden rounded-xl border border-surface-border bg-surface-raised">
-              {pendingFood.map((e, i) => <PendingLogRow key={e.client_id} entry={e} first={i === 0} onEdit={editPending} />)}
+            <View>
+              {pendingFood.map((e) => <PendingLogRow key={e.client_id} entry={e} onEdit={editPending} />)}
             </View>
           ) : null}
           <ErrorState
@@ -329,10 +326,6 @@ export default function Nutrition() {
   const calTarget = settings.calorie_target || 2000
   const remaining = calTarget - totalCals
   const isOver = remaining < 0
-  // The soft amber/emerald read on dark but measure under 2:1 on the light pill; web uses the
-  // AA ink there. Native keeps the literals.
-  const lightWeb = Platform.OS === 'web' && !isDark
-  const kcalInk = isOver ? (lightWeb ? semanticInk.light.warning : '#fbbf24') : (lightWeb ? semanticInk.light.success : '#34d399')
   const calPct = Math.min(100, (totalCals / calTarget) * 100) || 0
 
   // One flat list, ordered by meal (breakfast → snacks) so same-meal items group.
@@ -354,16 +347,17 @@ export default function Nutrition() {
   const historyPoints = historyDataPeriod === historyPeriod ? historyData : []
   const histDays = historyPoints.length
   // The average of nothing is not 0 g: with no days loaded the tiles read "—".
-  const avgMacro = (key: 'protein' | 'carbs' | 'fat') =>
-    histDays ? String(Math.round(historyPoints.reduce((s, d) => s + (d[key] || 0), 0) / histDays)) : '—'
+  const average = (key: 'protein' | 'carbs' | 'fat') =>
+    histDays ? historyPoints.reduce((s, d) => s + (d[key] || 0), 0) / histDays : null
+  const averageFigures = { protein: average('protein'), carbs: average('carbs'), fat: average('fat') }
   const isDiary = view === 'diary'
   const viewOptions = VIEW_VALUES.map((v) => ({ value: v, label: t(`food.view.${v}`) }))
   // Chart width: prefer the measured value. On native, seed a computed fallback (window − Screen
-  // px-5 − Card p-4 = 72) so the chart renders immediately on first switch to Trends instead of
+  // px-6 = 48) so the chart renders immediately on first switch to Trends instead of
   // waiting for an onLayout that doesn't reliably fire on the view-swap. On web the content
   // column is narrower than the window, so the fallback would overflow the card: wait for the
   // measurement.
-  const chartW = chartWidth || (Platform.OS === 'web' ? 0 : Math.max(0, windowWidth - 72))
+  const chartW = chartWidth || (Platform.OS === 'web' ? 0 : Math.max(0, windowWidth - 48))
 
   const isToday = selectedDate === todayStr()
   const selectedDateObj = dayToLocalDate(selectedDate)
@@ -377,29 +371,18 @@ export default function Nutrition() {
   // remote image — mounting at once. All the static chrome (calorie hero, rings, macro
   // history) rides in the header so the searchable/paginated food list sits at the
   // bottom; the visible rows are the list `data`.
-  const lastEntryIdx = visibleEntries.length - 1
-
-  // The rows share one rounded card. With a real list we can't wrap them in a
-  // single <Card>, so we rebuild that frame per row: continuous left/right borders,
-  // rounded + bordered top on the first row and bottom on the last. overflow-hidden
-  // clips each row's active-press tint to those rounded corners.
-  const renderEntry = (item: DiaryItem, index: number, lastIdx: number, closeUp = false) => (
+  const renderEntry = (item: DiaryItem, closeUp = false) => (
     <RemovableRow leaving={item.kind === 'saved' && item.log.id === removal.leaving} closeUp={closeUp}>
-    <View
-      className={`overflow-hidden border-l border-r border-surface-border bg-surface-raised ${index === 0 ? 'rounded-t-xl border-t' : ''} ${index === lastIdx ? 'rounded-b-xl border-b' : ''}`}
-    >
       {item.kind === 'pending' ? (
-        <PendingLogRow entry={item.entry} first={index === 0} onEdit={editPending} />
+        <PendingLogRow entry={item.entry} onEdit={editPending} />
       ) : (
         <FoodEntryRow
           entry={item.log}
-          first={index === 0}
           onPress={() => { haptic.select(); router.push(`/nutrition/${item.log.id}`) }}
           onEdit={() => router.push(`/nutrition/log?edit=${item.log.id}`)}
           onDeleted={removal.begin}
         />
       )}
-    </View>
     </RemovableRow>
   )
 
@@ -448,100 +431,44 @@ export default function Nutrition() {
   // here rather than as rings at 0, and a day still on the wire is a skeleton rather than
   // the previous day's numbers.
   const summary = dayPending ? (
-    <Card className="gap-4">
-      <Skeleton width={140} height={34} />
-      <Skeleton width="100%" height={10} radius={999} />
-      <View className="flex-row justify-between">
-        <Skeleton width={72} height={72} radius={36} />
-        <Skeleton width={72} height={72} radius={36} />
-        <Skeleton width={72} height={72} radius={36} />
-      </View>
-    </Card>
+    <View className="gap-6">
+      <Skeleton width={200} height={64} />
+      <Skeleton height={6} radius={999} />
+      <SkeletonStatRow />
+    </View>
   ) : statsError ? (
     <Card>
       <ErrorState title={t('food.diary.totalsFailed')} message={uiMessage(statsError)} onRetry={() => { void loadDay(selectedDate) }} />
     </Card>
   ) : (
-    <Card className="gap-5">
-      {/* Calorie hero */}
-      <View className="flex-row items-center justify-between">
-        <View>
-          <AppText variant="caption" color="muted" className="mb-1">{t('food.diary.calories')}</AppText>
-          <View className="flex-row items-baseline gap-1.5">
-            <AppText variant="display" style={{ fontSize: 34, lineHeight: 38, fontVariant: ['tabular-nums'] }}>{Math.round(totalCals)}</AppText>
-            <AppText variant="body" color="muted">/ {calTarget}</AppText>
-          </View>
+    <View className="gap-6">
+      <View>
+        <View className="flex-row items-baseline gap-2">
+          <AppText variant="display" style={{ fontSize: 62, lineHeight: 64, letterSpacing: -2.5, fontVariant: ['tabular-nums'] }}>{formatNumber(Math.round(totalCals), { decimals: 0, grouped: true })}</AppText>
+          <AppText color="muted" className="text-lg">{t('food.diary.ofGoal', { amount: formatNumber(calTarget, { decimals: 0, grouped: true }) })}</AppText>
         </View>
-        <View
-          className="flex-row items-center gap-1.5 rounded-xl border px-3 py-2"
-          style={{
-            backgroundColor: isOver ? 'rgba(245,158,11,0.10)' : 'rgba(16,185,129,0.10)',
-            borderColor: isOver ? 'rgba(245,158,11,0.20)' : 'rgba(16,185,129,0.20)',
-          }}
-        >
-          <Flame size={16} color={kcalInk} />
-          <AppText variant="bodySemibold" style={{ fontSize: 13, color: kcalInk }}>
-            {isOver ? t('food.diary.over', { amount: Math.round(Math.abs(remaining)) }) : t('food.diary.left', { amount: Math.round(remaining) })}
-          </AppText>
+        <View className="mt-3 h-1.5 overflow-hidden rounded-full bg-surface-muted">
+          {/* An inline height: on native a percentage height grows past the track. */}
+          <View className="bg-accent" style={{ height: 6, width: `${calPct}%` }} />
         </View>
+        <AppText variant="caption" color="muted" className="mt-2">
+          {isOver ? t('food.diary.over', { amount: formatNumber(Math.round(Math.abs(remaining)), { decimals: 0, grouped: true }) }) : t('food.diary.left', { amount: formatNumber(Math.round(remaining), { decimals: 0, grouped: true }) })}
+        </AppText>
       </View>
-
-      {/* Segmented progress bar — fully explicit inline sizing (fixed heights on
-          BOTH track and fill, no percentage heights) so native can't expand it. */}
-      <View className="gap-1">
-        <View style={{ height: 10, overflow: 'hidden', borderRadius: 999, backgroundColor: colors.muted }}>
-          <View style={{ height: 10, width: `${calPct}%`, borderRadius: 999, backgroundColor: isOver ? MACRO_COLORS[mode].carbs : brand.cyan }} />
-        </View>
-        <View className="flex-row justify-between">
-          <AppText variant="caption" color="muted" style={{ fontSize: 10 }}>0</AppText>
-          <AppText variant="caption" color="muted" style={{ fontSize: 10 }}>{t('food.diary.goal', { amount: calTarget })}</AppText>
-        </View>
-      </View>
-
-      {/* Macro rings — three equal flex-1 columns so they sit centered across the
-          full card width. (justify-around packed them left because each ring's
-          "Protein / 65g" label is wider than the 72px ring, making the flex items
-          uneven.) */}
-      <View className="flex-row">
-        <View className="flex-1 items-center">
-          <MacroRing value={shownStats?.total_protein ?? 0} target={settings.protein_target} color={MACRO_COLORS[mode].protein} label={t('food.macro.protein')} />
-        </View>
-        <View className="flex-1 items-center">
-          <MacroRing value={shownStats?.total_carbs ?? 0} target={settings.carb_target} color={MACRO_COLORS[mode].carbs} label={t('food.macro.carbs')} />
-        </View>
-        <View className="flex-1 items-center">
-          <MacroRing value={shownStats?.total_fat ?? 0} target={settings.fat_target} color={MACRO_COLORS[mode].fat} label={t('food.macro.fat')} />
-        </View>
-      </View>
-    </Card>
+      <MacroFigures
+        values={{ protein: shownStats?.total_protein ?? 0, carbs: shownStats?.total_carbs ?? 0, fat: shownStats?.total_fat ?? 0 }}
+        targets={{ protein: settings.protein_target, carbs: settings.carb_target, fat: settings.fat_target }}
+      />
+    </View>
   )
 
   // Daily-average macros over the selected history window
   const averages = (
-    <View className="gap-2">
-      <Label className="px-1">{t('food.trends.dailyAverage', { period: historyPeriod })}</Label>
-      <View className="flex-row gap-3">
-        {([
-          { label: t('food.macro.protein'), key: 'protein', color: MACRO_COLORS[mode].protein },
-          { label: t('food.macro.carbs'), key: 'carbs', color: MACRO_COLORS[mode].carbs },
-          { label: t('food.macro.fat'), key: 'fat', color: MACRO_COLORS[mode].fat },
-        ] as const).map(({ label, key, color }) => (
-          <Card key={key} className="flex-1" style={{ paddingHorizontal: 12 }}>
-            <View className="mb-2 flex-row items-center gap-1.5">
-              <View style={{ width: 8, height: 8, borderRadius: 2, backgroundColor: color }} />
-              <Label numberOfLines={1}>{label}</Label>
-            </View>
-            {histDays === 0 && historyError ? (
-              <StatFailure label={t('food.trends.averageFailed', { macro: label.toLowerCase() })} />
-            ) : (
-              <View className="flex-row items-end gap-1">
-                <AppText variant="heading" style={{ fontVariant: ['tabular-nums'] }}>{avgMacro(key)}</AppText>
-                {histDays ? <AppText variant="caption" color="muted" className="mb-0.5">g</AppText> : null}
-              </View>
-            )}
-          </Card>
-        ))}
-      </View>
+    <View className="gap-3">
+      <AppText variant="heading">{t('food.trends.dailyAverage', { period: historyPeriod })}</AppText>
+      {histDays === 0 && historyError
+        ? <StatFailure label={t('food.trends.averagesFailed')} />
+        : <MacroFigures values={averageFigures} />}
     </View>
   )
 
@@ -550,7 +477,7 @@ export default function Nutrition() {
     <Card>
       <SectionHeader
         title={t('food.history.title')}
-        right={<View style={{ width: 150 }}><SegmentedControl size="sm" options={HISTORY_OPTIONS} value={historyPeriod} onChange={setHistoryPeriod} /></View>}
+        right={<SegmentedControl size="sm" options={HISTORY_OPTIONS} value={historyPeriod} onChange={setHistoryPeriod} />}
         className="mb-4"
       />
       <View ref={(el) => { chartBoxRef.current = el as unknown as HTMLElement | null }} onLayout={(e) => setChartWidth(e.nativeEvent.layout.width)}>
@@ -562,7 +489,6 @@ export default function Nutrition() {
           <ErrorState title={t('food.history.loadFailed')} message={uiMessage(historyError)} onRetry={() => { void loadHistory() }} />
         ) : historyPoints.length === 0 ? (
           <View className="h-48 items-center justify-center gap-2">
-            <CalendarDays size={32} color={colors.txMuted} style={{ opacity: 0.4 }} />
             <AppText variant="caption" color="muted">{t('food.history.empty')}</AppText>
           </View>
         ) : chartW === 0 ? null : (
@@ -570,7 +496,7 @@ export default function Nutrition() {
         )}
       </View>
       {/* Legend */}
-      <View className="mt-4 flex-row justify-center gap-4">
+      <View className="mt-4 flex-row gap-4">
         {[
           { color: MACRO_COLORS[mode].protein, label: t('food.macro.protein') },
           { color: MACRO_COLORS[mode].carbs, label: t('food.macro.carbs') },
@@ -589,8 +515,8 @@ export default function Nutrition() {
   // ordered by meal so same-meal items sit together.
   const listHeading = (spacing: string) => (
     <View className={`${spacing} gap-3 pb-3`}>
-      <View className="flex-row items-center justify-between px-1">
-        <Label>{isToday ? t('food.diary.titleToday') : t('food.diary.title')}</Label>
+      <View className="flex-row items-baseline justify-between">
+        <AppText variant="heading">{isToday ? t('food.diary.titleToday') : t('food.diary.title')}</AppText>
         {dayEntries.length > 0 && !dayPending ? (
           <AppText variant="caption" color="muted" style={{ fontVariant: ['tabular-nums'] }}>
             {q ? t('food.diary.filteredCount', { shown: filteredEntries.length, total: dayEntries.length }) : t('food.diary.items', { count: dayEntries.length })}
@@ -607,32 +533,27 @@ export default function Nutrition() {
   const listEmpty = dayPending ? (
     <SkeletonList count={3} />
   ) : q ? (
-    <View className="items-center px-4 py-8">
-      <Utensils size={28} color={colors.txMuted} style={{ opacity: 0.4 }} />
-      <AppText variant="body" color="muted" className="mt-2">{t('food.diary.noMatches', { query: foodQuery.trim() })}</AppText>
+    <View className="py-8">
+      <AppText variant="body" color="muted">{t('food.diary.noMatches', { query: foodQuery.trim() })}</AppText>
     </View>
   ) : (
-    <Card>
-      <EmptyState
-        icon={Utensils}
-        title={t('food.diary.empty.title')}
-        subtitle={t('food.diary.empty.hint')}
-        action={<Button title={t('food.diary.logFood')} icon={Plus} onPress={() => openLog(mealForNow())} />}
-      />
-    </Card>
+    <EmptyState
+      title={t('food.diary.empty.title')}
+      subtitle={t('food.diary.empty.hint')}
+      action={<Button title={t('food.diary.logFood')} onPress={() => openLog(mealForNow())} />}
+    />
   )
 
   if (wide) {
     // One page scroll, not a list: a day is bounded, so every match renders and the
     // totals column can stick beside it (position: sticky needs a plain scroll parent).
-    const lastMatchIdx = filteredEntries.length - 1
     return (
       <Screen maxWidth="wide">
         <ScrollView style={scrollBleed} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 32 + pillInset }}>
           <View className="gap-6 pt-4">
             {header}
             <View className="flex-row items-center justify-between gap-6">
-              <View style={{ width: 288 }}>{viewSwitch}</View>
+              {viewSwitch}
               {isDiary ? <View style={{ width: SIDE_COLUMN }}>{dateNav}</View> : null}
             </View>
             {isDiary ? (
@@ -641,7 +562,7 @@ export default function Nutrition() {
                   {listHeading('')}
                   {dayPending || filteredEntries.length === 0
                     ? listEmpty
-                    : filteredEntries.map((item, index) => <Fragment key={item.key}>{renderEntry(item, index, lastMatchIdx, true)}</Fragment>)}
+                    : filteredEntries.map((item) => <Fragment key={item.key}>{renderEntry(item, true)}</Fragment>)}
                 </View>
                 <View style={STICKY_SIDE}>{summary}</View>
               </View>
@@ -674,10 +595,10 @@ export default function Nutrition() {
         onEndReached={loadMoreFood}
         onEndReachedThreshold={0.5}
         refreshControl={<RefreshControl refreshing={pulling} onRefresh={onPullRefresh} tintColor={accent} colors={[accent]} />}
-        renderItem={({ item, index }) => renderEntry(item, index, lastEntryIdx)}
+        renderItem={({ item }) => renderEntry(item)}
         ListHeaderComponent={
           <View className="pt-4">
-            <View className="gap-4">
+            <View className="gap-5">
               {header}
               {viewSwitch}
               {isDiary ? (

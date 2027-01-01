@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
-import { daysAgoStr, type Exercise, type ExerciseProgress, type ExerciseProgressPoint, type ExerciseSummary, type ExerciseWorkoutEntry } from '@lyftr/shared'
+import { daysAgoStr, type Exercise, type ExerciseProgress, type ExerciseProgressPoint, type ExerciseSummary, type ExerciseWorkoutEntry } from '@liftjack/shared'
 
 const mockPush = jest.fn()
 jest.mock('expo-router', () => ({
@@ -14,7 +14,7 @@ jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
 )
 
-import { client, useWorkoutSession } from '../../../lib/lyftr'
+import { client, useWorkoutSession } from '../../../lib/liftjack'
 import { HistorySection } from './HistorySection'
 import { PickedBar } from './ProgressCard'
 
@@ -80,8 +80,8 @@ describe('HistorySection', () => {
   describe('with workouts', () => {
     it('shows last time, the tiles, progress, records and recent workouts', async () => {
       const { getProgress } = await setup(full())
-      expect(await screen.findByText('Last time · 7 days ago')).toBeTruthy()
-      expect(screen.getAllByText('95 × 10 · 105 × 8 · 115 × 8').length).toBeGreaterThan(0)
+      expect(await screen.findByText('Last time, 7 days ago')).toBeTruthy()
+      expect(screen.getAllByText('95 × 10, 105 × 8, 115 × 8').length).toBeGreaterThan(0)
       expect(screen.getByText('Best set')).toBeTruthy()
       expect(screen.getByText('115 × 8')).toBeTruthy()
       expect(screen.getByText('Best est. max')).toBeTruthy()
@@ -120,7 +120,7 @@ describe('HistorySection', () => {
       await setup(full())
       await fireEvent.press(await screen.findByText('See all 12 workouts'))
       expect(mockPush).toHaveBeenCalledWith(LIST)
-      await fireEvent.press(screen.getByLabelText(/^Last time · 7 days ago/))
+      await fireEvent.press(screen.getByLabelText(/^Last time, 7 days ago/))
       expect(mockPush).toHaveBeenCalledWith('/workouts/31')
     })
 
@@ -141,7 +141,7 @@ describe('HistorySection', () => {
       }))
       expect(await screen.findByText('One more workout and your chart appears')).toBeTruthy()
       expect(screen.getByText('You need two to see a trend.')).toBeTruthy()
-      expect(screen.getByText('Last time · today')).toBeTruthy()
+      expect(screen.getByText('Last time, today')).toBeTruthy()
       expect(screen.getByText('1 so far')).toBeTruthy()
       expect(screen.queryByRole('radio', { name: 'Heaviest' })).toBeNull()
       expect(screen.queryByText('3 months')).toBeNull()
@@ -191,8 +191,8 @@ describe('HistorySection', () => {
       const { getProgress } = await setup(bodyweight(), progress({
         points: [point(1, 60, 0, { best_reps: 9, total_reps: 27 }), point(31, 7, 0, { best_reps: 12, total_reps: 38, is_record: true })],
       }))
-      expect(await screen.findByText('Last time · 7 days ago')).toBeTruthy()
-      expect(screen.getAllByText('12 · 10 reps').length).toBeGreaterThanOrEqual(2)
+      expect(await screen.findByText('Last time, 7 days ago')).toBeTruthy()
+      expect(screen.getAllByText('12, 10 reps').length).toBeGreaterThanOrEqual(2)
       expect(screen.getAllByText('12 reps').length).toBeGreaterThan(0)
       expect(screen.getByLabelText('Best workout: 38 reps')).toBeTruthy()
       await waitFor(() => expect(getProgress).toHaveBeenCalled())
@@ -283,16 +283,16 @@ describe('HistorySection', () => {
       expect(await screen.findByText('Your progress starts here')).toBeTruthy()
       getSummary.mockResolvedValue(full())
       await act(async () => { mockRefocus?.() })
-      expect(await screen.findByText('Last time · 7 days ago')).toBeTruthy()
+      expect(await screen.findByText('Last time, 7 days ago')).toBeTruthy()
       expect(getSummary).toHaveBeenCalledTimes(2)
     })
 
     it('keeps the old content while a refocus refetch is in flight', async () => {
       const { getSummary } = await setup(full())
-      await screen.findByText('Last time · 7 days ago')
+      await screen.findByText('Last time, 7 days ago')
       getSummary.mockReturnValue(new Promise(() => {}))
       await act(async () => { mockRefocus?.() })
-      expect(screen.getByText('Last time · 7 days ago')).toBeTruthy()
+      expect(screen.getByText('Last time, 7 days ago')).toBeTruthy()
     })
   })
 
@@ -330,7 +330,7 @@ describe('HistorySection', () => {
       // The name is its own text, so a long one is what gets cut on a narrow screen, never the value.
       expect(screen.getByText('Upper')).toBeTruthy()
       expect(screen.getByText('· 146 lb')).toBeTruthy()
-      expect(screen.getByText('90 × 10 · 95 × 8')).toBeTruthy()
+      expect(screen.getByText('90 × 10, 95 × 8')).toBeTruthy()
       await fireEvent.press(screen.getByText('Open'))
       expect(mockPush).toHaveBeenCalledWith('/workouts/31')
     })
@@ -338,14 +338,14 @@ describe('HistorySection', () => {
     it('gives the name its own line at a large font scale, so it is not cut to nothing', async () => {
       fontScale(2)
       await render(<PickedBar point={s} metric={metric} unit="lbs" bodyweight={false} bucket="workout" />)
-      expect(screen.getByText(/ · 146 lb$/)).toBeTruthy()
+      expect(screen.getByText(/, 146 lb$/)).toBeTruthy()
       expect(screen.getByText('Upper')).toBeTruthy()
     })
 
     it('names a week with its workout count and has no Open', async () => {
       const week = { point: { ...p, count: 3, bucket_day: `${new Date().getFullYear()}-10-19` }, value: 146 }
       await render(<PickedBar point={week} metric={metric} unit="lbs" bodyweight={false} bucket="week" />)
-      expect(screen.getByText('Week of Oct 19 · 146 lb')).toBeTruthy()
+      expect(screen.getByText('Week of Oct 19, 146 lb')).toBeTruthy()
       expect(screen.getByText('3 workouts')).toBeTruthy()
       expect(screen.queryByText('Open')).toBeNull()
     })
@@ -358,7 +358,7 @@ describe('HistorySection', () => {
       await render(<HistorySection exercise={exercise} unit="lbs" listHref={LIST} />)
       expect(await screen.findByText("Couldn't load your history")).toBeTruthy()
       await fireEvent.press(screen.getByRole('button', { name: 'Try again' }))
-      expect(await screen.findByText('Last time · 7 days ago')).toBeTruthy()
+      expect(await screen.findByText('Last time, 7 days ago')).toBeTruthy()
       expect(getSummary).toHaveBeenCalledTimes(2)
     })
 

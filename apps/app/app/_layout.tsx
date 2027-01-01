@@ -1,6 +1,6 @@
 import '../src/lib/polyfills'
 import '../global.css'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Stack, useSegments } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
@@ -11,11 +11,15 @@ import { useDocumentChrome } from '../src/lib/useDocumentChrome'
 import { useOutboxTriggers } from '../src/lib/useOutboxTriggers'
 import { useDocumentTitle } from '../src/lib/useDocumentTitle'
 import { useFontFallback } from '../src/lib/useFontFallback'
-import { useAuthStore, useLanguageStore, useServerInfo, useSettingsStore, useThemeStore, useLogOutbox, useWorkoutOutbox, useWorkoutSession } from '../src/lib/lyftr'
+import { useAuthStore, useLanguageStore, useServerInfo, useSettingsStore, useThemeStore, useLogOutbox, useWorkoutOutbox, useWorkoutSession } from '../src/lib/liftjack'
 import { useTheme } from '../src/theme/useTheme'
+import { animateRouter, changePage } from '../src/lib/pageTransition'
+import { warmPages } from '../src/lib/warmPages'
 import { Loading } from '../src/components/ui'
 import { KeyboardRoot } from '../src/components/ui/KeyboardAvoid'
 import { WorkoutSessionLayer } from '../src/components/workouts/WorkoutSessionLayer'
+
+animateRouter()
 
 // Hold the native splash (the static barbell icon) up until React has painted its
 // first frame, so cold start hands off splash → animated barbell loader with no
@@ -44,7 +48,12 @@ SplashScreen.preventAutoHideAsync().catch(() => {})
 // the default is the navigator's anchor, which this stack does not have. Without it a
 // signed-out cold start at "/" (a fresh install, or relaunching after sign-out) landed on
 // "Unmatched Route" with no way into the login screen. Signed-in launches were unaffected.
-function RootStack({ isAuthed }: { isAuthed: boolean }) {
+function RootStack({ isAuthed: signedIn }: { isAuthed: boolean }) {
+  // One beat behind the store, so the change of sides is a move: signing in lifts the bar away.
+  const [isAuthed, setIsAuthed] = useState(signedIn)
+  useEffect(() => {
+    if (signedIn !== isAuthed) changePage(signedIn ? 'enter' : 'leave', () => setIsAuthed(signedIn))
+  }, [signedIn, isAuthed])
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Protected guard={isAuthed} redirectTo="/login">
@@ -106,6 +115,12 @@ export default function RootLayout() {
     SplashScreen.hideAsync().catch(() => {})
   }, [])
 
+  // Only for someone who is in: the sign-in page stays as light as it is.
+  const inside = ready && isAuthed
+  useEffect(() => {
+    if (inside) warmPages()
+  }, [inside])
+
   // Drive NativeWind's className theming from the same store the inline-styled
   // screens read, so `dark:`/CSS-var tokens flip together with useTheme().
   useEffect(() => {
@@ -118,7 +133,7 @@ export default function RootLayout() {
       <KeyboardRoot>
         {ready ? <RootStack isAuthed={isAuthed} /> : <Loading />}
         {/* Always-mounted session UI (gym overlay + minimized pill), above the tabs so it
-            covers the tab bar — mirrors web's Layout. Self-hides when authed/no session. */}
+            covers the tab bar. Self-hides when authed/no session. */}
         {ready && isAuthed ? <WorkoutSessionLayer /> : null}
       </KeyboardRoot>
     </SafeAreaProvider>

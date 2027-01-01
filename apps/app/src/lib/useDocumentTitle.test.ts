@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react-native'
 import { Platform } from 'react-native'
-import { i18n } from '@lyftr/shared'
+import { i18n } from '@liftjack/shared'
 import { titleKeyForSegments, useDocumentTitle } from './useDocumentTitle'
 
 describe('titleKeyForSegments', () => {
@@ -41,7 +41,7 @@ describe('useDocumentTitle', () => {
     Platform.OS = 'web'
     await act(async () => { await i18n.changeLanguage('en') })
     await renderHook(() => useDocumentTitle([]))
-    expect((g.document as { title: string }).title).toBe('Liftjack — Workout & Nutrition Tracker')
+    expect((g.document as { title: string }).title).toBe('Liftjack, workout and food log')
   })
 
   it('on native, leaves the document alone', async () => {

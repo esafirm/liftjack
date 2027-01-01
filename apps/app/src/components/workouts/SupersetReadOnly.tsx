@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { View } from 'react-native'
-import { groupColorIndex, groupOf, restLabel, useTranslation } from '@lyftr/shared'
+import { groupColorIndex, groupOf, restLabel, useTranslation } from '@liftjack/shared'
 import { AppText } from '../ui'
 import { Pause } from '../ui/icons'
 import { useTheme } from '../../theme/useTheme'
@@ -81,7 +81,7 @@ export function SupersetList<T extends Row>({
     const items: ReactNode[] = []
     for (let k = g.start; k <= g.end; k++) {
       if (k > g.start) {
-        items.push(<SupersetConnector key={`c${k}`} nextName={list[k].exercise?.name ?? ''} colorIndex={colorIndex} />)
+        items.push(<SupersetConnector key={`c${k}`} nextName={list[k].exercise?.name ?? ''} />)
       }
       items.push(
         <View key={k}>{renderMember(list[k], { index: k, grouped: true, tag: `${g.letter}${k - g.start + 1}`, colorIndex })}</View>,
@@ -101,7 +101,7 @@ export function SupersetList<T extends Row>({
         total={total}
         footer={
           restOn && rest !== 0 ? (
-            <SupersetRestFooter rest={restLabel(rest ?? 90)} afterName={last.exercise?.name ?? ''} nextRound={null} colorIndex={colorIndex} />
+            <SupersetRestFooter rest={restLabel(rest ?? 90)} afterName={last.exercise?.name ?? ''} nextRound={null} />
           ) : undefined
         }
       >

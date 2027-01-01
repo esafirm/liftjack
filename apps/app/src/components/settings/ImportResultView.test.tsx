@@ -3,7 +3,7 @@ jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
 )
 
-import type { ImportResult, ResultSummary } from '@lyftr/shared'
+import type { ImportResult, ResultSummary } from '@liftjack/shared'
 import { ImportResultView } from './ImportResultView'
 
 const result: ImportResult = { imported: 2, skipped_duplicates: 0, created_exercises: 0, warnings: [] } as unknown as ImportResult

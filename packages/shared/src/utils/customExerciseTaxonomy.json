@@ -1,5 +1,5 @@
 {
-  "//": "What a custom exercise may use: the form's options and what the server accepts. Read by exerciseUtils.ts (CUSTOM_EXERCISE_*) and by backend/stores/taxonomy_test.go, which holds the Go lists to it.",
+  "//": "What a custom exercise may use: the form's options and what the server accepts. Read by exerciseUtils.ts (CUSTOM_EXERCISE_*) and by the server in apps/api.",
   "muscles": [
     "chest", "shoulders", "biceps", "triceps", "forearms", "abdominals",
     "lats", "middle-back", "lower-back", "traps", "glutes",

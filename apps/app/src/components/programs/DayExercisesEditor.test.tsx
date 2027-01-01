@@ -1,8 +1,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native'
-import type { Exercise } from '@lyftr/shared'
+import type { Exercise } from '@liftjack/shared'
 
 // Same transitive-import stubs as DayPickerSheet.test.tsx (ui barrel → useTheme →
-// lib/lyftr → expo-router; storage adapter → AsyncStorage; sheets → safe-area).
+// lib/liftjack → expo-router; storage adapter → AsyncStorage; sheets → safe-area).
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), navigate: jest.fn(), replace: jest.fn() },
 }))

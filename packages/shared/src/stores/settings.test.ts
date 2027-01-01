@@ -1,6 +1,6 @@
 import { createSettingsStore } from './settings'
 import { createMemoryStorage } from '../testing/memoryStorage'
-import type { LyftrClient } from '../client'
+import type { LiftjackClient } from '../client'
 import type { UserSettings } from '../types'
 
 const serverSettings = (over: Partial<UserSettings> = {}): UserSettings => ({
@@ -34,7 +34,7 @@ function fakeClient(stored: UserSettings, opts: { fail?: boolean; defer?: boolea
         return { ...stored, ...patch }
       },
     },
-  } as unknown as LyftrClient
+  } as unknown as LiftjackClient
 
   return { client, calls, release: () => release?.() }
 }
@@ -248,7 +248,7 @@ describe('settings store — a read that fails', () => {
         getSettings: async () => { throw new Error('network') },
         updateSettings: async (p: Partial<UserSettings>) => ({ ...serverSettings(), ...p }),
       },
-    } as unknown as LyftrClient
+    } as unknown as LiftjackClient
     const store = createSettingsStore(failing, createMemoryStorage())
 
     await store.getState().fetch()

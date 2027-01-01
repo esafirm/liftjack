@@ -1,11 +1,11 @@
 import { useState, type ComponentProps } from 'react'
 import { View } from 'react-native'
 import { router } from 'expo-router'
-import { idempotentWorkouts, useAsyncAction, useTranslation, weightShort, type OutboxEntry } from '@lyftr/shared'
+import { idempotentWorkouts, useAsyncAction, useTranslation, weightShort, type OutboxEntry } from '@liftjack/shared'
 import { ActionSheet, Alert, AppText, ConfirmSheet } from '../ui'
 import { CloudUpload, RotateCcw, Trash2 } from '../ui/icons'
 import { WorkoutCard } from './WorkoutCard'
-import { useServerInfo, useSettingsStore, useWorkoutOutbox, useWorkoutSession } from '../../lib/lyftr'
+import { useServerInfo, useSettingsStore, useWorkoutOutbox, useWorkoutSession } from '../../lib/liftjack'
 import { outboxReason, pendingAsWorkout, usePendingUploads } from '../../lib/pendingUploads'
 
 // A workout finished on this phone that the server does not have yet, drawn by the list's own
@@ -27,7 +27,7 @@ export function PendingWorkoutRow({ entry, unit }: { entry: OutboxEntry; unit: s
   // A retry that gets no answer is not a failure of the row: the entry stays, and this says so.
   const upload = useAsyncAction(async () => {
     const r = await useWorkoutOutbox.getState().attempt(entry.client_id)
-    if (r.outcome === 'retry' || r.outcome === 'auth' || r.outcome === 'lapsed') throw r.error
+    if (r.outcome === 'retry' || r.outcome === 'auth') throw r.error
   }, t('outbox.stillOffline'))
 
   const remove = useAsyncAction(async () => {
@@ -86,7 +86,6 @@ export function PendingWorkoutRow({ entry, unit }: { entry: OutboxEntry; unit: s
       />
       <ConfirmSheet
         open={confirming}
-        icon={Trash2}
         destructive
         title={t('outbox.deleteTitle')}
         message={t('outbox.deleteMessage', { name: workout.name })}

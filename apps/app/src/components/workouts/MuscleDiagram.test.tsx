@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react-native'
-import type { Exercise } from '@lyftr/shared'
+import type { Exercise } from '@liftjack/shared'
 
 jest.mock('react-native-body-highlighter', () => {
   const { View } = require('react-native')

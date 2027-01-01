@@ -179,18 +179,18 @@ test.describe('axe: colour contrast meets WCAG AA', () => {
         await expect(page.getByText('Protein', { exact: true }).first()).toBeVisible()
       },
     },
-    '/workouts/exercises': { path: () => '/workouts/exercises', ready: async page => { await expect(page.getByText(/^chest$/i).first()).toBeVisible() } },
+    '/workouts/exercises': { path: () => '/workouts/exercises', ready: async page => { await expect(page.getByText(/chest/i).locator('visible=true').first()).toBeVisible() } },
     '/workouts/:id': {
       path: () => `/workouts/${seeded.workoutId}`,
       ready: async page => { await expect(page.getByText(SEED_WORKOUT).first()).toBeVisible() },
     },
     '/programs/:id': {
       path: () => `/programs/${seeded.programId}`,
-      ready: async page => { await expect(page.getByRole('main').getByText('Today', { exact: true }).locator('visible=true').first()).toBeVisible() },
+      ready: async page => { await expect(page.getByRole('button', { name: /^Today: / }).locator('visible=true').first()).toBeVisible() },
       // Picking another day makes Today the unselected chip, a different pairing.
       then: async page => {
         await page.getByText('Day 2', { exact: true }).first().click()
-        await expect(page.getByRole('main').getByText('Today', { exact: true }).locator('visible=true').first()).toBeVisible()
+        await expect(page.getByRole('button', { name: /^Today: / }).locator('visible=true').first()).toBeVisible()
       },
     },
   }

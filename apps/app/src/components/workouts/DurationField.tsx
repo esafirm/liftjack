@@ -1,6 +1,6 @@
 import { Platform, Pressable, Text, TextInput, View, type TextStyle } from 'react-native'
 import { Minus, Plus } from '../ui/icons'
-import { sanitizeNumericInput, useTranslation } from '@lyftr/shared'
+import { sanitizeNumericInput, useTranslation } from '@liftjack/shared'
 import { NO_INPUT_OUTLINE, TOUCH_MIN, touchTarget } from '../ui/interaction'
 import { useTheme } from '../../theme/useTheme'
 
@@ -30,7 +30,7 @@ export function DurationField({ value, onChange, inputAccessoryViewID }: {
   const plusHit = touchTarget(32, 48, { inset: true })
 
   return (
-    <View className="min-h-12 flex-row items-stretch rounded-xl border border-surface-border bg-surface-overlay">
+    <View className="min-h-12 flex-row items-stretch rounded-xl bg-surface-muted">
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('workouts.form.durationField.decrease')}

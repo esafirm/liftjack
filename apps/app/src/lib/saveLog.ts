@@ -1,5 +1,5 @@
-import { dayToInstant, entryAsLogged, uuidV4, type FoodLog, type FoodOutboxEntry, type LogOutboxEntry, type WeightOutboxEntry } from '@lyftr/shared'
-import { flushOutbox, useAuthStore, useLogOutbox, SERVER_URL } from './lyftr'
+import { dayToInstant, entryAsLogged, uuidV4, type FoodLog, type FoodOutboxEntry, type LogOutboxEntry, type WeightOutboxEntry } from '@liftjack/shared'
+import { flushOutbox, useAuthStore, useLogOutbox, SERVER_URL } from './liftjack'
 import { runQueuedSave, SAVE_WAIT_MS, type QueuedSave } from './queuedSave'
 
 // How a weigh-in or a food log is saved: written to the log outbox first, then the server

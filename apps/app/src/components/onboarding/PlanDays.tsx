@@ -1,5 +1,5 @@
 import { View } from 'react-native'
-import { useTranslation, type Exercise, type StarterDay } from '@lyftr/shared'
+import { useTranslation, type Exercise, type StarterDay } from '@liftjack/shared'
 import { AppText, Card } from '../ui'
 import { ExerciseImage } from '../workouts/ExerciseImage'
 import { useStarterWords } from './words'

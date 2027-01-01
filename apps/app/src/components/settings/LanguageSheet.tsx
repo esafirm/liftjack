@@ -9,7 +9,7 @@ import {
   languageChoiceLabel,
   type Language,
   type LanguagePreference,
-} from '@lyftr/shared'
+} from '@liftjack/shared'
 import { AppText, ListRow, SearchField, Sheet } from '../ui'
 import { useTheme } from '../../theme/useTheme'
 

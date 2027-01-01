@@ -2,7 +2,7 @@ import mockAsyncStorage from '@react-native-async-storage/async-storage/jest/asy
 
 jest.mock('@react-native-async-storage/async-storage', () => mockAsyncStorage)
 
-import { useAuthStore, useWorkoutSession } from './lyftr'
+import { useAuthStore, useWorkoutSession } from './liftjack'
 import { useWorkoutOutcome } from './workoutOutcome'
 
 const user = (id: number) => ({ id, email: `u${id}@local.test` }) as never

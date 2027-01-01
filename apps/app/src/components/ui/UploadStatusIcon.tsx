@@ -1,5 +1,5 @@
 import { View } from 'react-native'
-import { AlertCircle, Cloud, CloudOff } from './icons'
+import { AlertCircle, CloudOff } from './icons'
 import { useTheme } from '../../theme/useTheme'
 import { semanticInk } from '../../theme/theme'
 

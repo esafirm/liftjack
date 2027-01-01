@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect } from 'react'
 import { Platform } from 'react-native'
-import { surfaces, useTranslation } from '@lyftr/shared'
+import { surfaces, useTranslation } from '@liftjack/shared'
 import { palettes } from '../theme/theme'
 
 // Replaces the theme-color tag rather than editing it: browsers diff the value to decide
 // whether to repaint their chrome, and setAttribute on the existing element is not reliably
-// seen as a change (same reason as web/src/lib/lyftr.ts). Follows the stored theme, not
+// seen as a change. Follows the stored theme, not
 // prefers-color-scheme, since the stored theme is what the app draws.
 // Layout effect so the colour scheme and --tx-muted land before first paint; useEffect on the
 // server, where useLayoutEffect only warns.

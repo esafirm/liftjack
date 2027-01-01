@@ -1,6 +1,6 @@
 import { Platform } from 'react-native'
 import { Tabs } from 'expo-router'
-import { useTranslation } from '@lyftr/shared'
+import { useTranslation } from '@liftjack/shared'
 import { useBreakpoint } from '../../src/lib/useBreakpoint'
 import { Sidebar } from '../../src/components/shell/Sidebar'
 import { TabBar } from '../../src/components/shell/TabBar'

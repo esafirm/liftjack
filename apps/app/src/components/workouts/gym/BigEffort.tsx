@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Pressable, Text, View, useWindowDimensions } from 'react-native'
-import { MAX_DURATION_SECONDS, formatDuration, useTranslation } from '@lyftr/shared'
+import { MAX_DURATION_SECONDS, formatDuration, useTranslation } from '@liftjack/shared'
 import { interactive } from '../../ui/interaction'
 
 const TABULAR = { fontVariant: ['tabular-nums' as const] }

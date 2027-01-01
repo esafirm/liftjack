@@ -22,10 +22,8 @@ import type { FilterGroup } from './filters'
 // open-exercise-db's slugs, so a label is looked up by slug and anything outside the list
 // (a custom exercise, a value upstream added since) is shown as it came rather than dropped.
 //
-// Equipment keeps the spaced spellings ("body only", "medicine ball", "e-z curl bar") that
-// free-exercise-db wrote: a self-hosted instance that has not yet run the taxonomy migration
-// still holds rows spelled that way, so the lookup reads a space as the hyphen rather than
-// letting those rows degrade to raw values with nothing to explain why.
+// An imported or custom exercise can spell equipment with spaces ("body only", "e-z curl bar"), so
+// the lookup reads a space as the hyphen.
 //
 // The English muscle labels are the slugs themselves, not title-cased: that is what the
 // screens always rendered, and the ones that capitalised did it in CSS. So a muscle is
@@ -82,8 +80,7 @@ export function exerciseCatalogEmpty(
 // `obliques` and `full-body` match nothing there, so a Back chip answered "No exercises" with
 // the whole catalogue behind it. These are the muscle_group values the catalogue actually
 // holds (checked against it: each returns rows), ordered head to toe. Equipment drops the
-// catch-alls (other, none) and the long tail. Both apps import these, so the two browsers
-// offer the same filters.
+// catch-alls (other, none) and the long tail.
 export const EXERCISE_FILTER_MUSCLES = [
   'chest', 'shoulders', 'biceps', 'triceps', 'forearms', 'abdominals',
   'lats', 'middle-back', 'lower-back', 'traps', 'glutes',
@@ -95,8 +92,8 @@ export const EXERCISE_FILTER_EQUIPMENT = [
 ] as const
 
 // What the custom-exercise form offers and the server accepts: the values open-exercise-db
-// uses, minus equipment "none", which body-only already says. One list for both sides:
-// backend/stores/taxonomy_test.go reads the same JSON.
+// uses, minus equipment "none", which body-only already says. The server
+// reads the same JSON.
 export const CUSTOM_EXERCISE_MUSCLES: readonly string[] = customTaxonomy.muscles
 export const CUSTOM_EXERCISE_EQUIPMENT: readonly string[] = customTaxonomy.equipment
 export const CUSTOM_EXERCISE_CATEGORIES: readonly string[] = customTaxonomy.categories

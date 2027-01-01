@@ -3,7 +3,7 @@ import { Pressable, Text, TextInput, View } from 'react-native'
 import * as Haptics from 'expo-haptics'
 import { Clock, Minus, Pencil, Plus, TimerOff } from '../ui/icons'
 import type { LucideIcon } from '../ui/icons'
-import { sanitizeNumericInput, useTranslation } from '@lyftr/shared'
+import { sanitizeNumericInput, useTranslation } from '@liftjack/shared'
 import { useTheme } from '../../theme/useTheme'
 import { FIELD_FOCUS_RING, interactive, NO_INPUT_OUTLINE } from '../ui/interaction'
 
@@ -23,7 +23,7 @@ const SEGMENTS: { v: number; Icon: LucideIcon }[] = [
 
 const clamp = (n: number) => Math.max(0, Math.min(3600, n))
 
-// Port of web/components/RestPicker.tsx: one connected segmented bar (Off · presets ·
+// One connected segmented bar (Off · presets ·
 // Custom); Custom reveals a ±5 seconds row. Hand-rolled rather than
 // ui/SegmentedControl — that primitive has no icon slot and can't express the sticky
 // Custom segment (active while `value` is non-preset OR the user just tapped it).
@@ -93,11 +93,11 @@ export function RestPicker({ value, onChange }: Props) {
             accessibilityRole="button"
             accessibilityLabel={t('workouts.rest.stepDown5Spoken')}
             onPress={() => step(-5)}
-            className="h-11 w-11 items-center justify-center rounded-xl border border-surface-border bg-surface-muted active:scale-95"
+            className="h-11 w-11 items-center justify-center rounded-xl bg-surface-muted active:scale-95"
           >
             <Minus size={16} color={colors.txSecondary} />
           </Pressable>
-          <View className={`h-11 w-28 flex-row items-center rounded-lg border border-surface-border bg-surface-overlay px-3 ${FIELD_FOCUS_RING}`}>
+          <View className={`h-11 w-28 flex-row items-center rounded-lg bg-surface-muted px-3 ${FIELD_FOCUS_RING}`}>
             <TextInput
               value={String(value)}
               onChangeText={(raw) => onChange(clamp(Number(sanitizeNumericInput(raw, 'numeric')) || 0))}
@@ -115,7 +115,7 @@ export function RestPicker({ value, onChange }: Props) {
             accessibilityRole="button"
             accessibilityLabel={t('workouts.rest.stepUp5Spoken')}
             onPress={() => step(5)}
-            className="h-11 w-11 items-center justify-center rounded-xl border border-surface-border bg-surface-muted active:scale-95"
+            className="h-11 w-11 items-center justify-center rounded-xl bg-surface-muted active:scale-95"
           >
             <Plus size={16} color={colors.txSecondary} />
           </Pressable>

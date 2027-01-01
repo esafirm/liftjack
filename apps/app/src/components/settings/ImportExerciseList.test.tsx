@@ -3,7 +3,7 @@ jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
 )
 
-import { initialChoices, reviewCounts, type ReviewChoices } from '@lyftr/shared'
+import { initialChoices, reviewCounts, type ReviewChoices } from '@liftjack/shared'
 import { ImportExerciseList } from './ImportExerciseList'
 import { exercise, makePreview, matchedExercise } from './importFixtures'
 

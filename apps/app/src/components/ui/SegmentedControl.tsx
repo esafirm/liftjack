@@ -1,6 +1,9 @@
-import { Platform, Pressable, Text, View } from 'react-native'
-import * as Haptics from 'expo-haptics'
-import { COMPACT_MAX_FONT_SCALE, touchTarget } from './interaction'
+import { useEffect, useRef, useState } from 'react'
+import { Platform, Pressable, Text, View, type LayoutChangeEvent } from 'react-native'
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
+import { haptic } from '../../lib/haptics'
+import { useMotion } from '../../lib/useMotion'
+import { COMPACT_MAX_FONT_SCALE, interactive, TOUCH_MIN } from './interaction'
 
 interface Option<T extends string> {
   value: T
@@ -13,32 +16,39 @@ interface Props<T extends string> {
   onChange: (v: T) => void
   size?: 'sm' | 'md'
   className?: string
-  /** Shown but not pressable (a control that waits on another choice); each segment says so. */
+  /** Where the chosen option is, for a row that scrolls. */
+  onPlaced?: (x: number) => void
+  /** Shown but not pressable (a control that waits on another choice); each option says so. */
   disabled?: boolean
 }
 
-// `box` is the segment's smallest size, which the tap area is padded out from (a segment is
-// flex-1, so its width is whatever the row gives it; sm rows of three come to about 38px).
-const ITEM: Record<'sm' | 'md', { item: string; text: string; box: [number, number] }> = {
-  sm: { item: 'py-1.5 rounded-md', text: 'text-xs', box: [38, 30] },
-  md: { item: 'py-2.5 rounded-lg', text: 'text-sm', box: [44, 42] },
-}
-
-// Mirrors web ui/SegmentedControl: pill container on the overlay surface, active
-// segment raised with a border. Generic over the value type so `onChange` stays
-// narrow at call sites.
-export function SegmentedControl<T extends string>({
-  options,
-  value,
-  onChange,
-  size = 'md',
-  className = '',
-  disabled = false,
-}: Props<T>) {
-  const s = ITEM[size]
-  const hit = touchTarget(...s.box)
+// Plain words in a row with a line under the chosen one, which slides to the next choice.
+export function SegmentedControl<T extends string>({ options, value, onChange, size = 'md', className = '', disabled = false, onPlaced }: Props<T>) {
+  const { reduced } = useMotion()
+  const [boxes, setBoxes] = useState<Record<string, { x?: number; width?: number }>>({})
+  const { x: left, width: wide } = boxes[value] ?? {}
+  const x = useSharedValue(0)
+  const width = useSharedValue(0)
+  const placed = useRef(false)
+  useEffect(() => {
+    if (left === undefined || wide === undefined) return
+    // The first place is where the line starts, not somewhere it travels to.
+    const spring = (to: number) => (placed.current && !reduced ? withSpring(to, { duration: 380, dampingRatio: 0.82 }) : to)
+    x.value = spring(left)
+    width.value = spring(wide)
+    placed.current = true
+    onPlaced?.(left)
+  }, [left, wide, reduced, x, width, onPlaced])
+  const line = useAnimatedStyle(() => ({ width: width.value, transform: [{ translateX: x.value }] }))
+  // The line is as wide as the word, which a narrow tab ("7d") is wider than.
+  const measure = (side: 'x' | 'width', v: T) => (e: LayoutChangeEvent) => {
+    const size = e.nativeEvent.layout[side]
+    setBoxes((b) => (b[v]?.[side] === size ? b : { ...b, [v]: { ...b[v], [side]: size } }))
+  }
+  const measureX = (v: T) => measure('x', v)
+  const measureWidth = (v: T) => measure('width', v)
   return (
-    <View className={`flex-row gap-1 bg-surface-overlay rounded-xl p-1 ${className}`} style={disabled ? { opacity: 0.5 } : undefined}>
+    <View className={`flex-row ${size === 'sm' ? 'gap-4' : 'gap-6'} ${className}`} style={disabled ? { opacity: 0.5 } : undefined}>
       {options.map((opt) => {
         const active = opt.value === value
         return (
@@ -48,33 +58,31 @@ export function SegmentedControl<T extends string>({
             accessibilityState={{ selected: active, disabled }}
             disabled={disabled}
             // react-native-web does not turn accessibilityState into DOM attributes, and
-            // aria-selected is not valid on a button, so the chosen segment is a pressed toggle.
+            // aria-selected is not valid on a button, so the chosen option is a pressed toggle.
             {...(Platform.OS === 'web' ? { 'aria-pressed': active } : {})}
             onPress={() => {
               if (active) return
-              // Segment switches are exactly what iOS uses selection haptics for;
-              // no-ops (web) are swallowed rather than crashing the tap.
-              Haptics.selectionAsync().catch(() => {})
+              haptic.select()
               onChange(opt.value)
             }}
-            style={hit.style}
-            className={`flex-1 ${active ? '' : 'active:opacity-70'} ${hit.outer}`}
+            onLayout={measureX(opt.value)}
+            style={{ minHeight: TOUCH_MIN, minWidth: TOUCH_MIN }}
+            className={`items-start justify-center ${active ? '' : 'active:opacity-60'} ${interactive(active ? '' : 'hover:opacity-80', { disabled })}`}
           >
-            <View
-              className={`items-center justify-center ${s.item} ${
-                active ? 'bg-surface-raised border border-surface-border' : 'group-hover/hit:bg-surface-raised/60'
-              } ${hit.inner}`}
+            <Text
+              onLayout={measureWidth(opt.value)}
+              maxFontSizeMultiplier={COMPACT_MAX_FONT_SCALE}
+              numberOfLines={1}
+              className={`font-sans-semibold ${size === 'sm' ? 'text-[15px]' : 'text-[17px]'} ${active ? 'text-tx-primary' : 'text-tx-muted'}`}
             >
-              <Text
-                maxFontSizeMultiplier={COMPACT_MAX_FONT_SCALE}
-                className={`font-sans-semibold ${s.text} ${active ? 'text-tx-primary' : 'text-tx-muted'}`}
-              >
-                {opt.label}
-              </Text>
-            </View>
+              {opt.label}
+            </Text>
           </Pressable>
         )
       })}
+      <Animated.View style={[{ position: 'absolute', left: 0, bottom: 4, height: 2, pointerEvents: 'none' }, line]}>
+        <View className="h-full w-full bg-accent" />
+      </Animated.View>
     </View>
   )
 }

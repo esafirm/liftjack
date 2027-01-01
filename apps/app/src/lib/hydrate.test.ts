@@ -17,13 +17,11 @@ jest.mock('expo-secure-store', () => {
 import { storage } from './storage'
 import {
   useAuthStore, useThemeStore, useWorkoutSession, useSettingsStore,
-} from './lyftr'
+} from './liftjack'
 
-// The mobile counterpart of web/src/lib/lyftr.test.ts. Web awaits one hydrateStores() before
-// first render; mobile fires each store's hydrate() from app/_layout.tsx and gates rendering
-// on isHydrated (ready = isHydrated && themeHydrated && ...). So the contract pinned here is
-// that each hydrate() settles its store from the storage adapter and flips its flag - the
-// auth flag being the load-bearing one: the layout gate must not decide a route before it.
+// app/_layout.tsx fires each store's hydrate() and gates rendering on isHydrated, so each one must
+// settle its store from the storage adapter and flip its flag. The auth flag matters most: the gate
+// must not decide a route before it.
 describe('store hydration from the mobile storage adapter', () => {
   beforeEach(async () => {
     await mockAsyncStorage.clear()
@@ -33,14 +31,14 @@ describe('store hydration from the mobile storage adapter', () => {
 
   it('auth: not hydrated until hydrate() runs, then authenticated from stored credentials', async () => {
     await storage.set('access_token', 'tok')
-    await storage.set('user', JSON.stringify({ id: 1, email: 'demo@lyftr.local' }))
+    await storage.set('user', JSON.stringify({ id: 1, email: 'demo@liftjack.local' }))
     expect(useAuthStore.getState().isHydrated).toBe(false)
 
     await useAuthStore.getState().hydrate()
 
     expect(useAuthStore.getState().isHydrated).toBe(true)
     expect(useAuthStore.getState().isAuthenticated).toBe(true)
-    expect(useAuthStore.getState().user?.email).toBe('demo@lyftr.local')
+    expect(useAuthStore.getState().user?.email).toBe('demo@liftjack.local')
   })
 
   it('auth: reports signed-out when only one half of the credentials is present', async () => {

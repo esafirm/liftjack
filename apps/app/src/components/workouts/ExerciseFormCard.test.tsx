@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native'
 import mockAsyncStorage from '@react-native-async-storage/async-storage/jest/async-storage-mock'
-import { i18n, type Exercise } from '@lyftr/shared'
+import { i18n, type Exercise } from '@liftjack/shared'
 import { ExerciseFormCard } from './ExerciseFormCard'
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }))

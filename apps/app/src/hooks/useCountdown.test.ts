@@ -1,7 +1,7 @@
 import { renderHook, act } from '@testing-library/react-native'
-import { useCountdown } from '@lyftr/shared'
+import { useCountdown } from '@liftjack/shared'
 
-// The hook lives in @lyftr/shared, whose plain-node jest has no React renderer; the suite
+// The hook lives in @liftjack/shared, whose plain-node jest has no React renderer; the suite
 // runs here, where @testing-library/react-native provides one.
 
 describe('useCountdown', () => {

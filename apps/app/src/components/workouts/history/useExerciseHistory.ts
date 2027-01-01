@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useFocusEffect } from 'expo-router'
-import { defaultRange, type ExerciseProgress, type ExerciseSummary, type RangeKey, type UiMessage } from '@lyftr/shared'
-import { client } from '../../../lib/lyftr'
+import { defaultRange, type ExerciseProgress, type ExerciseSummary, type RangeKey, type UiMessage } from '@liftjack/shared'
+import { client } from '../../../lib/liftjack'
 
 export const RANGE_DAYS: Record<RangeKey, number | undefined> = { '30': 30, '90': 90, '365': 365, all: undefined }
 

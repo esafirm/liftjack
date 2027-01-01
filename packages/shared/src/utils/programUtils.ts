@@ -1,5 +1,4 @@
-// Program day/cycle helpers. Ported verbatim from web/src/utils/programUtils.ts so
-// web and mobile share one implementation of the multi-day-program logic.
+// Program day and cycle helpers.
 import type { ActiveSessionExercise, Program, ProgramDay, ProgramExercise } from '../types'
 import { i18n } from '../i18n'
 

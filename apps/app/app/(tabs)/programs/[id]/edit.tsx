@@ -1,18 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { Platform, ScrollView, View, type ScrollViewInstance } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
-import { AlertCircle, BookOpen, CalendarDays, FileText } from '../../../../src/components/ui/icons'
-import { useAsyncAction, displayToLbs, hasWorkoutExercises, lbsToDisplay, weightShort, uiMessage, useTranslation, type Exercise, type UiMessage } from '@lyftr/shared'
-import { AppText, Button, ErrorState, Field, PageHeader, Loading, Screen, scrollBleed } from '../../../../src/components/ui'
+import { useAsyncAction, displayToLbs, hasWorkoutExercises, lbsToDisplay, weightShort, uiMessage, useTranslation, type Exercise, type UiMessage } from '@liftjack/shared'
+import { Alert, Button, ErrorState, Field, PageHeader, Loading, Screen, scrollBleed } from '../../../../src/components/ui'
 import { KeyboardDoneAccessory } from '../../../../src/components/ui/KeyboardDoneAccessory'
 import { ProgramDaysEditor } from '../../../../src/components/programs/ProgramDaysEditor'
-import { client, useSettingsStore } from '../../../../src/lib/lyftr'
+import { client, useSettingsStore } from '../../../../src/lib/liftjack'
 import { useSettingsReady } from '../../../../src/lib/useSettingsReady'
 import { useBreakpoint } from '../../../../src/lib/useBreakpoint'
 import { useMotion } from '../../../../src/lib/useMotion'
-import { useTheme } from '../../../../src/theme/useTheme'
 import type { DayDraft } from '../../../../src/components/programs/types'
-import { FieldHeader, RequiredLegend } from '../../../../src/components/ui/FieldHeader'
+import { FieldHeader } from '../../../../src/components/ui/FieldHeader'
 
 interface ProgramFormData {
   name: string
@@ -29,7 +27,6 @@ export default function EditProgram() {
   const settings = useSettingsStore((s) => s.settings)
   const settingsGate = useSettingsReady()
   const wUnit = weightShort(settings.weight_unit)
-  const { brand, isDark } = useTheme()
   const { lg } = useBreakpoint()
   // Web from lg: the form actions size to their labels.
   const wide = Platform.OS === 'web' && lg
@@ -183,17 +180,12 @@ export default function EditProgram() {
             subtitle={t('programs.form.summary', { days: t('common.count.days', { count: formData.days.length }), exercises: t('common.count.exercises', { count: totalExercises }), sets: t('common.count.sets', { count: totalSets }) })}
           />
 
-          <RequiredLegend />
-
           {error || save.error ? (
-            <View role={Platform.OS === 'web' ? 'alert' : undefined} className="flex-row items-center gap-2 rounded-xl border border-error-500/20 bg-error-500/10 p-4">
-              <AlertCircle size={16} color={isDark ? brand.errorSoft : brand.error} />
-              <AppText variant="body" color="error" className="flex-1">{error ? uiMessage(error) : save.error}</AppText>
-            </View>
+            <Alert variant="error">{error ? uiMessage(error) : save.error}</Alert>
           ) : null}
 
           <View>
-            <FieldHeader icon={BookOpen} label={t('programs.form.name')} requiredInput />
+            <FieldHeader label={t('programs.form.name')} requiredInput />
             <Field
               // The header above is not tied to the input in the DOM, so web names it here.
               accessibilityLabel={Platform.OS === 'web' ? t('programs.form.name') : undefined}
@@ -204,7 +196,7 @@ export default function EditProgram() {
           </View>
 
           <View>
-            <FieldHeader icon={FileText} label={t('common.notes')} />
+            <FieldHeader label={t('common.notes')} />
             <Field
               accessibilityLabel={Platform.OS === 'web' ? t('common.notes') : undefined}
               value={formData.notes}
@@ -215,7 +207,7 @@ export default function EditProgram() {
           </View>
 
           <View>
-            <FieldHeader icon={CalendarDays} label={t('programs.form.days')} required hint={t('programs.form.daysHint')} />
+            <FieldHeader label={t('programs.form.days')} required hint={t('programs.form.daysHint')} />
             <ProgramDaysEditor
               days={formData.days}
               onChange={(days) => setFormData((prev) => ({ ...prev, days }))}
@@ -229,7 +221,7 @@ export default function EditProgram() {
         </View>
       </ScrollView>
 
-      <View className={`-mx-5 flex-row gap-3 border-t border-surface-border bg-surface-base px-5 pb-2 pt-3 ${wide ? 'justify-end' : ''}`}>
+      <View className={`-mx-6 flex-row gap-3 bg-surface-base px-6 pb-2 pt-3 ${wide ? 'justify-end' : ''}`}>
         <Button title={t('common.cancel')} variant="secondary" className={wide ? 'min-w-32' : 'flex-1'} onPress={goBack} />
         <Button title={t('common.saveChanges')} className={wide ? 'min-w-40' : 'flex-1'} onPress={handleSubmit} loading={save.busy} />
       </View>

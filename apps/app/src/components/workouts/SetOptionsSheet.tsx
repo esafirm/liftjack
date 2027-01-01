@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next'
 import { useId, useRef, useState, type ReactNode } from 'react'
 import { Platform, Pressable, TextInput, View } from 'react-native'
-import { formatRpe, useTranslation } from '@lyftr/shared'
+import { formatRpe, useTranslation } from '@liftjack/shared'
 import { AppText, Sheet, SheetButton, Toggle } from '../ui'
 import { MoreVertical, Trash2 } from '../ui/icons'
 import { Icon } from '../ui/Icon'
@@ -116,9 +116,9 @@ export const setOrdinalLabel = (t: Translate, o: SetOrdinal): string =>
 export const setOrdinalInline = (t: Translate, o: SetOrdinal): string =>
   t(o.warmup ? 'workouts.set.warmupNumberedInline' : 'workouts.set.numberedInline', { number: o.ordinal })
 
-// The state a set carries, in words: "Warm-up · RPE 8". Empty for a plain set.
+// The state a set carries, in words: "Warm-up, RPE 8". Empty for a plain set.
 export function setOptionsSummary(t: Translate, isWarmup: boolean, rpe: number | undefined): string {
-  return [isWarmup ? t('workouts.set.warmup') : '', rpe ? t('workouts.set.rpeValue', { value: formatRpe(rpe) }) : ''].filter(Boolean).join(' · ')
+  return [isWarmup ? t('workouts.set.warmup') : '', rpe ? t('workouts.set.rpeValue', { value: formatRpe(rpe) }) : ''].filter(Boolean).join(', ')
 }
 
 // Android hands window focus back to the last focused EditText when the Modal closes, which

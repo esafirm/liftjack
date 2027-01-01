@@ -1,5 +1,5 @@
 import { Pressable, Text, View } from 'react-native'
-import { formatSet, isSetEmpty, useTranslation, type ActiveSessionSet, type HistorySet } from '@lyftr/shared'
+import { formatSet, isSetEmpty, useTranslation, type ActiveSessionSet, type HistorySet } from '@liftjack/shared'
 import { AppText } from '../ui'
 import { History } from '../ui/icons'
 import { WEB_BUTTON, interactive } from '../ui/interaction'

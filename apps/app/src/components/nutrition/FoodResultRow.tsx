@@ -1,6 +1,6 @@
 import { ActivityIndicator, Pressable, View } from 'react-native'
-import { ChevronRight, Star } from '../ui/icons'
-import { useTranslation, type FoodSearchResult } from '@lyftr/shared'
+import { Star } from '../ui/icons'
+import { useTranslation, type FoodSearchResult } from '@liftjack/shared'
 import { AppText, touchTarget } from '../ui'
 import { PRESS } from '../ui/interaction'
 import { useTheme } from '../../theme/useTheme'
@@ -37,14 +37,13 @@ export function FoodResultRow({
   item, onPress, favorited, onToggleFavorite, togglingFavorite = false, loading = false, first = false,
 }: Props) {
   const { colors } = useTheme()
-  const { t } = useTranslation()
-  const detail = [item.brand, item.serving_size].filter(Boolean).join(' · ')
+  const detail = [item.brand, item.serving_size].filter(Boolean).join(', ')
 
   return (
     <Pressable
       onPress={onPress}
       disabled={loading}
-      className={`w-full flex-row items-center gap-3 px-4 py-3 ${first ? '' : 'border-t border-surface-border'} ${PRESS.row}`}
+      className={`w-full flex-row items-center gap-3 py-3.5 ${first ? '' : 'border-t border-surface-border'} ${PRESS.row}`}
     >
       <FoodThumb src={item.image_url} />
       <View className="min-w-0 flex-1">
@@ -59,9 +58,7 @@ export function FoodResultRow({
         name={item.name}
         onPress={onToggleFavorite}
       />
-      {loading
-        ? <ActivityIndicator size="small" color={colors.txMuted} />
-        : <ChevronRight size={16} color={colors.txMuted} />}
+      {loading ? <ActivityIndicator size="small" color={colors.txMuted} /> : null}
     </Pressable>
   )
 }

@@ -1,7 +1,7 @@
 import { Platform, TextInput } from 'react-native'
 import { act, fireEvent, render, screen } from '@testing-library/react-native'
 import mockAsyncStorage from '@react-native-async-storage/async-storage/jest/async-storage-mock'
-import { i18n } from '@lyftr/shared'
+import { i18n } from '@liftjack/shared'
 import { SHEET_CLOSE_MAX_MS } from '../ui/Sheet'
 import { RpeChips } from './RpeChips'
 import { SetOptionsButton, SetOptionsSheet } from './SetOptionsSheet'
@@ -125,8 +125,8 @@ describe('SetOptionsButton', () => {
 
   it('the text variant echoes the set state', async () => {
     await render(<SetOptionsButton variant="text" {...props} isWarmup rpe={8} />)
-    expect(screen.getByText('Warm-up set · RPE 8')).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Set 2 options, Bench Press, Warm-up set · RPE 8' })).toBeTruthy()
+    expect(screen.getByText('Warm-up set, RPE 8')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Set 2 options, Bench Press, Warm-up set, RPE 8' })).toBeTruthy()
   })
 
   it('the text variant says "Set options" for a plain set', async () => {

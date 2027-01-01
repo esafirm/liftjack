@@ -15,8 +15,8 @@ jest.mock('react-native-safe-area-context', () => {
   }
 })
 
-import { i18n } from '@lyftr/shared'
-import { useLanguageStore, useSettingsStore } from '../../lib/lyftr'
+import { i18n } from '@liftjack/shared'
+import { useLanguageStore, useSettingsStore } from '../../lib/liftjack'
 import SettingsScreen from '../../../app/(tabs)/settings/index'
 
 // Renders the real Settings screen, so it fails if the screen stops rendering <LanguageSheet>

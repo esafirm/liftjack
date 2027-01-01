@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native'
-import type { Exercise } from '@lyftr/shared'
+import type { Exercise } from '@liftjack/shared'
 
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), navigate: jest.fn(), replace: jest.fn() },
@@ -27,7 +27,7 @@ jest.mock('./ExercisePicker', () => {
   }
 })
 
-import { client } from '../../lib/lyftr'
+import { client } from '../../lib/liftjack'
 import { MergeExerciseSheet } from './MergeExerciseSheet'
 
 const source: Exercise = {
@@ -85,7 +85,7 @@ describe('MergeExerciseSheet', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Merge' }))
 
     await waitFor(() => expect(client.exerciseAPI.merge).toHaveBeenCalled())
-    expect(await screen.findByText("Can't reach the server right now.")).toBeTruthy()
+    expect(await screen.findByText("Can't reach Liftjack. Check your connection and try again.")).toBeTruthy()
     expect(onMerged).not.toHaveBeenCalled()
     expect(screen.getByText('Merge into “Bench Press”?')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Merge' })).toBeTruthy()

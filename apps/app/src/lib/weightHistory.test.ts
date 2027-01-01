@@ -1,6 +1,6 @@
 import mockAsyncStorage from '@react-native-async-storage/async-storage/jest/async-storage-mock'
-import type { WeightLog } from '@lyftr/shared'
-import { client } from './lyftr'
+import type { WeightLog } from '@liftjack/shared'
+import { client } from './liftjack'
 import { weightHistory } from './weightHistory'
 
 jest.mock('@react-native-async-storage/async-storage', () => mockAsyncStorage)

@@ -21,8 +21,8 @@ jest.mock('expo-localization', () => ({
   getCalendars: () => [{ timeZone: 'UTC' }],
 }))
 
-import type { Exercise, UserSettings } from '@lyftr/shared'
-import { client, useSettingsStore, useWorkoutSession } from '../../lib/lyftr'
+import type { Exercise, UserSettings } from '@liftjack/shared'
+import { client, useSettingsStore, useWorkoutSession } from '../../lib/liftjack'
 import { OnboardingScreen } from './OnboardingScreen'
 
 const update = jest.fn<Promise<void>, [Partial<UserSettings>]>()

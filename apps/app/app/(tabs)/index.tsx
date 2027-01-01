@@ -4,13 +4,13 @@ import { router, useFocusEffect } from 'expo-router'
 import {
   activeSessionExercisesForDay, dayLabel, nextStartableDay, planMinutes, sessionNameForDay, sessionProgress, uiMessage,
   useTranslation, type Exercise, type Program, type UiMessage, type Workout,
-} from '@lyftr/shared'
-import { AppText, Button, ErrorState, Screen, scrollBleed, Skeleton } from '../../src/components/ui'
+} from '@liftjack/shared'
+import { AppText, ErrorState, Screen, scrollBleed, Skeleton } from '../../src/components/ui'
 import { HeroButton } from '../../src/components/ui/HeroButton'
 import { PlainRow } from '../../src/components/ui/PlainRow'
 import { MuscleFigures, worked } from '../../src/components/workouts/MuscleFigures'
 import { YearReviewBanner, useYearReviewBanner } from '../../src/components/yearReview/YearReviewBanner'
-import { client, useSettingsStore, useWorkoutSession } from '../../src/lib/lyftr'
+import { client, useSettingsStore, useWorkoutSession } from '../../src/lib/liftjack'
 import { haptic } from '../../src/lib/haptics'
 import { needsOnboarding } from '../../src/lib/onboarding'
 import { usePendingUploads } from '../../src/lib/pendingUploads'
@@ -171,7 +171,7 @@ export default function Today() {
   )
 
   return (
-    <Screen maxWidth="wide" className="px-7">
+    <Screen maxWidth="wide">
       <ScrollView
         style={scrollBleed}
         showsVerticalScrollIndicator={false}

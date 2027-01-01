@@ -1,8 +1,8 @@
-import { useReducer } from 'react'
+import { useReducer, useRef } from 'react'
 import { Platform, TextInput } from 'react-native'
 import { WEB_REQUIRED } from './interaction'
 import { useTheme } from '../../theme/useTheme'
-import { sanitizeNumericInput, useNumericText } from '@lyftr/shared'
+import { sanitizeNumericInput, useNumericText } from '@liftjack/shared'
 
 interface Props {
   value: string
@@ -18,11 +18,12 @@ interface Props {
   /** Must be filled: aria-required on web. */
   required?: boolean
   /** Select the whole value on focus, so typing replaces it. Right for a prefilled value being
-   *  re-entered; wrong for a live set being corrected, where a tap lands where it was aimed (#151). */
+   *  re-entered; wrong for a live set being corrected, where a tap lands where it was aimed (#151).
+   *  Focus that no tap on the field gave (a sheet opening on it) still selects on web. */
   selectOnFocus?: boolean
 }
 
-// Mirrors web ui/NumberField: borderless big-number field for the inside of a
+// A borderless big-number field for the inside of a
 // StepperTile (the tile is the visual container). Robust partial-entry typing via
 // useNumericText; the parent owns conversion/validation in onChange.
 export function NumberField({
@@ -38,6 +39,7 @@ export function NumberField({
 }: Props) {
   const { colors } = useTheme()
   const [text, setText] = useNumericText(value)
+  const aimed = useRef(false)
   const [, resync] = useReducer((n: number) => n + 1, 0)
   return (
     <TextInput
@@ -50,6 +52,11 @@ export function NumberField({
       // An amount is never something to autofill (web only; native autofill is unchanged).
       autoComplete={Platform.OS === 'web' ? 'off' : undefined}
       selectTextOnFocus={selectOnFocus}
+      onPointerDown={() => { aimed.current = true }}
+      onFocus={(e) => {
+        if (Platform.OS === 'web' && !aimed.current) (e.target as unknown as HTMLInputElement).select()
+      }}
+      onBlur={() => { aimed.current = false }}
       accessibilityLabel={accessibilityLabel}
       inputAccessoryViewID={inputAccessoryViewID}
       {...(required ? WEB_REQUIRED : {})}

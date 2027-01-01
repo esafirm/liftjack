@@ -1,5 +1,4 @@
-// Domain types — the single definition for web and mobile. These mirror the Go structs
-// in backend/models/models.go; when an API response shape changes, change it here.
+// Domain types: what the API in apps/api answers with. When an answer changes, change it here.
 export interface User {
   id: number
   email: string
@@ -498,12 +497,6 @@ export interface ExerciseProgress {
   points: ExerciseProgressPoint[]
   last_started_at: string | null
   last_tz_offset_minutes?: number
-}
-
-/** What /auth/refresh returns: credentials without a user body. */
-export interface TokenPair {
-  token: string
-  refresh_token: string
 }
 
 // The sync fields are absent from servers older than the one that added them.

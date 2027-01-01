@@ -1,10 +1,10 @@
 import { renderHook, act, render, screen, fireEvent, waitFor } from '@testing-library/react-native'
 import mockAsyncStorage from '@react-native-async-storage/async-storage/jest/async-storage-mock'
-import { i18n, useNumericText, type ActiveSessionExercise } from '@lyftr/shared'
+import { i18n, useNumericText, type ActiveSessionExercise } from '@liftjack/shared'
 import { ActiveExerciseCard, SupersetStatusToast } from './ActiveExerciseCard'
 
 // Same preamble as the other component tests: expo-router can't load under bare jest, and
-// the card reaches it directly and via useTheme -> lib/lyftr.
+// the card reaches it directly and via useTheme -> lib/liftjack.
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), navigate: jest.fn(), replace: jest.fn() },
 }))

@@ -1,7 +1,7 @@
 import axios, { AxiosInstance } from 'axios'
 import * as types from './types'
 import { StorageAdapter, STORAGE_KEYS } from './storage'
-import { networkFailureMessage, type MessageDetail } from './utils/networkError'
+import { networkFailureMessage } from './utils/networkError'
 import { withLoggedOn, utcOffsetMinutes } from './utils/dateUtils'
 import { i18n } from './i18n'
 import type { ParseKeys } from 'i18next'
@@ -70,11 +70,7 @@ const codedMessage = (body: any): string | null => {
 }
 
 // Turn an axios error into an actionable message. Order: the server's code in our wording,
-// then the server's own sentence, then the status, then the caller's fallback. Proxy misconfig (404/405) is
-// distinguished from real auth and server errors, so connectivity problems don't
-// masquerade as "Registration failed." Response-less failures go to the classifier,
-// which separates a blocked-cleartext or untrusted-certificate failure from a genuinely
-// unreachable server — they are indistinguishable from the axios error alone.
+// then the server's own sentence, then the status, then the caller's fallback.
 // Whether the server answered "that is not here" rather than failing to answer.
 //
 // The difference decides whether a screen may offer Try again. Retrying a row that does
@@ -103,7 +99,7 @@ const rateLimitWait = (err: any): string | null => {
   if (!(seconds > 0)) return null
   return i18n.t('errors.api.rateLimitedWait', { count: Math.ceil(seconds / 60) })
 }
-export const apiErrorMessage = (err: any, fallback: string, detail: MessageDetail = 'brief'): string => {
+export const apiErrorMessage = (err: any, fallback: string): string => {
   if (err?.response) {
     const waited = rateLimitWait(err)
     if (waited) return waited
@@ -112,31 +108,13 @@ export const apiErrorMessage = (err: any, fallback: string, detail: MessageDetai
     const serverError = err.response.data?.error
     if (serverError) return serverError
     const status = err.response.status
-    if (status === 404 || status === 405) {
-      return i18n.t('errors.api.misconfigured')
-    }
-    // Ordered ABOVE the HTML sniff on purpose. Every reverse proxy — nginx, Caddy,
-    // Traefik — serves its 502 as an HTML page, so sniffing for a document first
-    // diagnosed a restarting backend as "check Server settings": wrong, and wrong in the
-    // most self-hosted moment there is, when the settings are fine and the stack is
-    // mid-upgrade. Status is the stronger signal when we have one.
     if (status === 502 || status === 503 || status === 504) {
       return i18n.t('errors.api.restarting')
-    }
-    // A reverse proxy answers with its own HTML page when the app behind it is down,
-    // restarting, or was never there — the body is a document, not our {"error"} envelope.
-    // Other self-hosted clients model this case explicitly because self-hosted setups
-    // meet it every time the stack is updated. Falling through to the caller's fallback
-    // would report "Couldn't save your workout", hiding an infrastructure problem behind
-    // what reads as an app bug.
-    const body = err.response.data
-    if (typeof body === 'string' && /^\s*<(!doctype|html)/i.test(body)) {
-      return i18n.t('errors.api.notApi')
     }
     if (status >= 500) return i18n.t('errors.api.serverError')
     return fallback
   }
-  return networkFailureMessage(err, detail)
+  return networkFailureMessage(err)
 }
 
 // What a screen keeps in state instead of a sentence: the catalog key and its inputs, plus
@@ -147,14 +125,13 @@ export type UiMessage = {
   key: ParseKeys
   params?: Record<string, unknown>
   cause?: unknown
-  detail?: MessageDetail
 }
 
 export const uiMessage = (m: UiMessage): string => {
   // The key is checked where the message is written; the union of every key cannot be
   // checked against one params shape here.
   const text = (i18n.t as (key: string, params?: Record<string, unknown>) => string)(m.key, m.params)
-  return 'cause' in m ? apiErrorMessage(m.cause, text, m.detail) : text
+  return 'cause' in m ? apiErrorMessage(m.cause, text) : text
 }
 
 // The server's public /info, which also says whether it can be reached.
@@ -198,15 +175,13 @@ const sessionWasRevoked = (err: any): boolean => {
   return status === 400 || status === 401 || status === 403
 }
 
-export type OutboxVerdict = 'retry' | 'auth' | 'rejected' | 'gone' | 'lapsed'
+export type OutboxVerdict = 'retry' | 'auth' | 'rejected' | 'gone'
 
 // What a failed upload of a queued workout means for the entry. Only our own server's
 // `{error, code}` envelope is a refusal of THIS workout; anything else, a proxy's 404, a
 // gateway's 4xx page, silence, is the path to the server failing, and the entry stays
-// pending. Three coded answers are not refusals:
+// pending. Two coded answers are not refusals:
 //   410 (WORKOUT_DELETED, ENTRY_DELETED): the entry was saved and then deleted, so it is done.
-//   402 (the plan has ended): `lapsed`. The server will take the entry once the person
-//       renews, so it is kept pending and the pass stops; a proxy's 402 page is `retry`.
 //   401: the interceptor already tried the refresh, so the entry is kept and flushing
 //       stops, but nothing here signs anyone out.
 // A success never gets here.
@@ -218,7 +193,6 @@ export const outboxVerdict = (err: any): OutboxVerdict => {
   const body = err.response.data
   const ours = status >= 400 && typeof body?.error === 'string' && typeof body?.code === 'string'
   if (!ours) return 'retry'
-  if (status === 402) return 'lapsed'
   // The server saved this entry before and it has since been deleted (WORKOUT_DELETED,
   // ENTRY_DELETED): done, not refused.
   return status === 410 ? 'gone' : 'rejected'
@@ -242,7 +216,7 @@ export function createClient(
     onReachable?: () => void
     // The language exercise names should come back in. Resolved per request, so a
     // language switch applies to the next call. Nothing is sent when it
-    // yields nothing, and the backend answers in English then.
+    // yields nothing, and the server answers in English then.
     // Only the calls that answer with localized text carry it (LOCALIZED_PATH); every
     // other URL stays exactly as its API method wrote it.
     getLocale?: () => string | null | undefined | Promise<string | null | undefined>
@@ -624,4 +598,4 @@ export function createClient(
   }
 }
 
-export type LyftrClient = ReturnType<typeof createClient>
+export type LiftjackClient = ReturnType<typeof createClient>

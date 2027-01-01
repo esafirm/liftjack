@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+// Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`Screen renders the same tree as before ContentColumn on native 1`] = `
 <View
@@ -10,7 +10,7 @@ exports[`Screen renders the same tree as before ContentColumn on native 1`] = `
   }
 >
   <View
-    className="flex-1 px-5 gap-3"
+    className="flex-1 px-6 gap-3"
   >
     <Text>
       hello

@@ -7,8 +7,8 @@ let mockParams: Record<string, string> = {}
 jest.mock('expo-router', () => ({ useLocalSearchParams: () => mockParams }))
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }))
 const mockGoogle = jest.fn()
-jest.mock('../../lib/lyftr', () => ({
-  ...jest.requireActual('../../lib/lyftr'),
+jest.mock('../../lib/liftjack', () => ({
+  ...jest.requireActual('../../lib/liftjack'),
   useAuthStore: (sel: (s: unknown) => unknown) => sel({ google: mockGoogle }),
   useThemeStore: (sel: (s: unknown) => unknown) => sel({ mode: 'light', toggle: jest.fn(), setMode: jest.fn() }),
 }))

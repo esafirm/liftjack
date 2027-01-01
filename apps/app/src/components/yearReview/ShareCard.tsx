@@ -3,7 +3,7 @@ import Svg, { G, Path, Rect, Text as SvgText } from 'react-native-svg'
 import {
   busiestMonth, countsReps, favouriteWeekday, formatDate, formatNumber, lbsToDisplay, muscleChipLabel, timeOfDay, usualHour, useTranslation,
   volumeComparison, weightShort, displayVolume,
-} from '@lyftr/shared'
+} from '@liftjack/shared'
 import type { CardKind, ShareCardProps } from './types'
 
 // Everything here is SVG with an explicit font on every Text and no external image, so the web
@@ -354,7 +354,7 @@ export function ShareCard({ kind, review, name, weightUnit }: ShareCardProps) {
       <Rect x={0} y={0} width={W} height={H} fill="#ffffff" />
       <Rect x={60} y={60} width={960} height={1700} rx={56} fill="#ffffff" stroke={LINE} strokeWidth={3} />
       <Mark x={LEFT} y={130} size={72} />
-      <T x={LEFT + 96} y={182} size={42} weight="700">{`${year} · ${t('yearReview.title')}`}</T>
+      <T x={LEFT + 96} y={182} size={42} weight="700">{`${year}, ${t('yearReview.title')}`}</T>
       {body}
       <T x={W / 2} y={1850} size={32} fill={MUTED} textAnchor="middle">{t('yearReview.footer')}</T>
     </Svg>

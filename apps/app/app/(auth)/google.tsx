@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { uiMessage, useTranslation, type UiMessage } from '@lyftr/shared'
+import { uiMessage, useTranslation, type UiMessage } from '@liftjack/shared'
 import { AuthScreen } from '../../src/components/auth/AuthScreen'
 import { GoogleButton } from '../../src/components/auth/GoogleButton'
 import { Alert } from '../../src/components/ui'
 import { useGoogleOutcome } from '../../src/lib/google'
-import { useAuthStore } from '../../src/lib/lyftr'
+import { useAuthStore } from '../../src/lib/liftjack'
 
 // Where Google comes back to. It signs in the person Google named, and the root layout moves on once
 // the store says so.

@@ -3,7 +3,8 @@ import { Pressable, View } from 'react-native'
 import Animated, { FadeInUp, FadeOutDown } from 'react-native-reanimated'
 import { X, ChevronRight } from './icons'
 import type { LucideIcon } from './icons'
-import { useTranslation } from '@lyftr/shared'
+import { useTranslation } from '@liftjack/shared'
+import { semanticInk } from '../../theme/theme'
 import { useTheme } from '../../theme/useTheme'
 import { useMotion } from '../../lib/useMotion'
 import { DURATION } from '../../theme/motion'
@@ -29,16 +30,6 @@ interface Props {
   className?: string
 }
 
-// Semantic colour applied only to the icon chip + border, keeping the text in the
-// normal tx-* hierarchy — a fully tinted toast reads as obnoxious over content.
-const VARIANTS: Record<ToastVariant, { border: string; chip: string }> = {
-  default: { border: 'border-surface-border', chip: 'bg-surface-muted border-surface-border' },
-  success: { border: 'border-success-500/20', chip: 'bg-success-500/10 border-success-500/20' },
-  brand:   { border: 'border-brand-500/20',   chip: 'bg-brand-500/10 border-brand-500/20' },
-  warning: { border: 'border-warning-500/20', chip: 'bg-warning-500/10 border-warning-500/20' },
-  error:   { border: 'border-error-500/20',   chip: 'bg-error-500/10 border-error-500/20' },
-}
-
 // A dismissible floating toast — the app's shared transient notification, mirror of
 // web ui/Toast. No portal needed on RN: render it as the LAST child of the screen
 // root and the absolute wrapper docks it just above the tab bar (screen content is
@@ -55,7 +46,7 @@ export function Toast({
   className = '',
 }: Props) {
   const { t } = useTranslation()
-  const { colors, brand, accent, isDark } = useTheme()
+  const { colors, accent, mode } = useTheme()
   const { duration } = useMotion()
 
   // Armed once on mount — parent re-renders must not extend the window (0 disables).
@@ -66,25 +57,9 @@ export function Toast({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Icon `color` is a component prop, so it must come from the theme object (not a
-  // className). Soft shades read on dark but wash out on light — pick via isDark
-  // (same legibility rule as IconButton's danger variant).
-  const ICON_COLOR: Record<ToastVariant, string> = {
-    default: colors.txSecondary,
-    success: isDark ? brand.successSoft : brand.success,
-    brand: accent,
-    warning: isDark ? brand.warningSoft : brand.warning,
-    error: isDark ? brand.errorSoft : brand.error,
-  }
-  const v = VARIANTS[variant]
-
   const body = (
     <>
-      {Icon && (
-        <View className={`w-8 h-8 rounded-full border items-center justify-center ${v.chip}`}>
-          <Icon size={16} color={ICON_COLOR[variant]} />
-        </View>
-      )}
+      {Icon ? <Icon size={18} color={variant === 'error' ? semanticInk[mode].error : colors.txPrimary} /> : null}
       <View className="flex-1">
         <AppText variant="subheading" numberOfLines={2}>{title}</AppText>
         {description ? (
@@ -104,7 +79,7 @@ export function Toast({
       accessibilityRole="alert"
       className={`absolute bottom-3 left-3 right-3 z-50 ${className}`}
     >
-      <View className={`flex-row items-center gap-3 rounded-2xl px-4 py-3 bg-surface-raised border shadow-lg ${v.border}`}>
+      <View className={`flex-row items-center gap-3 rounded-xl bg-surface-muted px-4 py-3`}>
         {onPress ? (
           <Pressable onPress={onPress} className="flex-row items-center gap-3 flex-1 active:scale-95">
             {body}

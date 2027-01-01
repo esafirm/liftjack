@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake'
 
-const KEEP_AWAKE_TAG = 'lyftr-workout-session'
+const KEEP_AWAKE_TAG = 'liftjack-workout-session'
 
 // Keep the screen on while `active`. Returns whether the screen may sleep anyway; the
 // native module always honours the request, so that is never true here (see keepAwake.web.ts).

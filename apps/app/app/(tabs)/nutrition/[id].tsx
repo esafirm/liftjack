@@ -1,19 +1,18 @@
 import { useEffect, useState } from 'react'
-import { Image, ScrollView, View } from 'react-native'
+import { Image, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
 import * as Haptics from 'expo-haptics'
-import { AlertCircle, Flame, Pencil, Trash2 } from '../../../src/components/ui/icons'
-import { entryToResult, formatLoggedAmount, isNotFound, uiMessage, useAsyncAction, useFavorites, entryDay, type FoodLog, formatDay, useTranslation, type UiMessage } from '@lyftr/shared'
+import { AlertCircle, Pencil, Trash2 } from '../../../src/components/ui/icons'
+import { entryToResult, formatLoggedAmount, isNotFound, uiMessage, useAsyncAction, useFavorites, entryDay, type FoodLog, formatDay, useTranslation, type UiMessage } from '@liftjack/shared'
 import {
-  AppText, Button, Card, ConfirmSheet, ErrorState, IconButton, Loading, PageHeader, Screen, scrollBleed, Toast, deleteConfirmProps,
+  AppText, Button, ConfirmSheet, ErrorState, IconButton, DetailPage, Screen, Toast, deleteConfirmProps,
 } from '../../../src/components/ui'
 import {
-  MACRO_COLORS, MACRO_INK, mealLabel, type Meal,
+  mealLabel, type Meal,
 } from '../../../src/components/nutrition/nutritionMeta'
-import { MealChip } from '../../../src/components/nutrition/FoodEntryRow'
+import { MacroFigures } from '../../../src/components/nutrition/MacroFigures'
 import { FavoriteStar } from '../../../src/components/nutrition/FoodResultRow'
-import { client } from '../../../src/lib/lyftr'
-import { useTheme } from '../../../src/theme/useTheme'
+import { client } from '../../../src/lib/liftjack'
 import { useSessionPillInset } from '../../../src/components/workouts/SessionPill'
 
 // Read-only view of a logged food entry, matching the weight/[id] · workouts/[id] idiom:
@@ -24,7 +23,6 @@ export default function NutritionDetail() {
   const pillInset = useSessionPillInset()
   const { t } = useTranslation()
   const { id } = useLocalSearchParams<{ id: string }>()
-  const { colors, mode } = useTheme()
 
   const [entry, setEntry] = useState<FoodLog | null>(null)
   const [loading, setLoading] = useState(true)
@@ -64,7 +62,7 @@ export default function NutritionDetail() {
     goBack() // the dashboard refetches on focus
   }, t('food.entry.deleteFailed'))
 
-  if (loading) return <Loading />
+  if (loading) return <DetailPage loading back={{ onPress: goBack, label: t('food.entry.backToNutrition') }} statCount={4} />
 
   if (error || !entry) {
     return (
@@ -93,18 +91,6 @@ export default function NutritionDetail() {
   }
 
   const meal = entry.meal as Meal
-  const macros = [
-    { label: t('food.macro.protein'), value: entry.protein, color: MACRO_INK[mode].protein, bar: MACRO_COLORS[mode].protein, bg: 'rgba(128,128,128,0.10)', border: 'rgba(128,128,128,0.20)' },
-    { label: t('food.macro.carbs'), value: entry.carbs, color: MACRO_INK[mode].carbs, bar: MACRO_COLORS[mode].carbs, bg: 'rgba(128,128,128,0.10)', border: 'rgba(128,128,128,0.20)' },
-    { label: t('food.macro.fat'), value: entry.fat, color: MACRO_INK[mode].fat, bar: MACRO_COLORS[mode].fat, bg: 'rgba(128,128,128,0.10)', border: 'rgba(128,128,128,0.20)' },
-    { label: t('food.macro.fiber'), value: entry.fiber ?? 0, color: colors.txSecondary, bar: colors.txMuted, bg: colors.muted, border: colors.border },
-  ]
-
-  // Calorie contribution per macro (4/4/9 kcal per g) → the composition bar + % split.
-  const cals = { protein: entry.protein * 4, carbs: entry.carbs * 4, fat: entry.fat * 9 }
-  const macroCal = cals.protein + cals.carbs + cals.fat
-  const pctCal = (v: number) => (macroCal > 0 ? Math.round((v / macroCal) * 100) : 0)
-
   // Spec-list rows (MFP / Lose It convention): serving size, amount, meal, logged.
   const specRows: { label: string; value: string; tabular?: boolean }[] = [
     ...(entry.serving_size ? [{ label: t('food.entry.servingSize'), value: entry.serving_size }] : []),
@@ -115,99 +101,54 @@ export default function NutritionDetail() {
   ]
 
   return (
-    <Screen maxWidth="medium">
-      <ScrollView style={scrollBleed} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 32 + pillInset }}>
-        <View className="gap-5 py-4">
-          <PageHeader
-            back={{ onPress: goBack, label: t('food.entry.backToNutrition') }}
-            action={
-              <View className="flex-row items-center gap-2">
-                {favoritesLoaded ? (
-                  <FavoriteStar
-                    size="header"
-                    favorited={favorites.favoriteOf(food) !== undefined}
-                    busy={favorites.isToggling(food)}
-                    name={entry.name}
-                    onPress={toggleFavorite}
-                  />
-                ) : null}
-                <Button size="sm" variant="secondary" icon={Pencil} title={t('common.edit')} onPress={() => router.push(`/nutrition/log?edit=${entry.id}`)} />
-                <IconButton icon={Trash2} variant="danger" size="sm" label={t('food.entry.deleteLabel')} onPress={() => setConfirming(true)} disabled={remove.busy} />
-              </View>
-            }
-          />
-
-          {/* Hero card */}
-          <Card className="overflow-hidden p-0">
-            {entry.image_url ? (
-              <Image source={{ uri: entry.image_url }} className="h-44 w-full" resizeMode="cover" />
-            ) : null}
-            <View className="p-5">
-              {/* Meal chip */}
-              <MealChip meal={meal} large />
-
-              {/* Name + calorie hero */}
-              <AppText variant="title" className="mt-3" numberOfLines={2}>{entry.name}</AppText>
-              <View className="mt-1 flex-row items-center gap-1.5">
-                <Flame size={20} color={MACRO_COLORS[mode].carbs} />
-                <AppText variant="display" style={{ fontSize: 38, lineHeight: 42, fontVariant: ['tabular-nums'] }}>{Math.round(entry.calories)}</AppText>
-                <AppText variant="body" color="muted" className="mb-1">kcal</AppText>
-              </View>
-
-              {/* Macro composition bar (by calories) */}
-              {macroCal > 0 ? (
-                <View className="mt-5">
-                  <View className="h-3 flex-row overflow-hidden rounded-full bg-surface-muted">
-                    <View style={{ width: `${pctCal(cals.protein)}%`, backgroundColor: MACRO_COLORS[mode].protein }} />
-                    <View style={{ width: `${pctCal(cals.carbs)}%`, backgroundColor: MACRO_COLORS[mode].carbs }} />
-                    <View style={{ width: `${pctCal(cals.fat)}%`, backgroundColor: MACRO_COLORS[mode].fat }} />
-                  </View>
-                  <View className="mt-2.5 flex-row justify-between">
-                    {([[t('food.macro.protein'), cals.protein, MACRO_COLORS[mode].protein], [t('food.macro.carbs'), cals.carbs, MACRO_COLORS[mode].carbs], [t('food.macro.fat'), cals.fat, MACRO_COLORS[mode].fat]] as const).map(([label, v, color]) => (
-                      <View key={label} className="flex-row items-center gap-1.5">
-                        <View style={{ width: 8, height: 8, borderRadius: 2, backgroundColor: color }} />
-                        <AppText variant="caption" color="muted">{label}</AppText>
-                        <AppText variant="caption" style={{ fontWeight: '700', fontVariant: ['tabular-nums'] }}>{pctCal(v)}%</AppText>
-                      </View>
-                    ))}
-                  </View>
-                </View>
-              ) : null}
-
-              {/* Macro grid (grams) */}
-              <View className="mt-4 flex-row gap-2">
-                {macros.map((m) => (
-                  <View key={m.label} className="flex-1 items-center rounded-xl border p-2.5" style={{ backgroundColor: m.bg, borderColor: m.border }}>
-                    <AppText variant="bodySemibold" style={{ color: m.color, fontVariant: ['tabular-nums'] }}>{m.value.toFixed(0)}g</AppText>
-                    <AppText variant="caption" color="muted" style={{ fontSize: 10 }} className="mt-0.5">{m.label}</AppText>
-                  </View>
-                ))}
-              </View>
-            </View>
-          </Card>
-
-          {/* Details — spec list (label → value), the convention in MFP / Lose It. */}
-          <Card className="overflow-hidden p-0">
-            {specRows.map((r, i) => (
-              <View key={r.label} className={`flex-row items-center justify-between gap-4 px-4 py-3.5 ${i > 0 ? 'border-t border-surface-border' : ''}`}>
-                <AppText variant="body" color="muted">{r.label}</AppText>
-                <AppText variant="bodySemibold" numberOfLines={1} style={r.tabular ? { fontVariant: ['tabular-nums'] } : undefined}>{r.value}</AppText>
-              </View>
-            ))}
-          </Card>
+    <DetailPage
+      inset={pillInset}
+      title={entry.name}
+      back={{ onPress: goBack, label: t('food.entry.backToNutrition') }}
+      action={
+        <View className="flex-row items-center gap-2">
+          {favoritesLoaded ? (
+            <FavoriteStar
+              size="header"
+              favorited={favorites.favoriteOf(food) !== undefined}
+              busy={favorites.isToggling(food)}
+              name={entry.name}
+              onPress={toggleFavorite}
+            />
+          ) : null}
+          <Button size="sm" variant="secondary" icon={Pencil} title={t('common.edit')} onPress={() => router.push(`/nutrition/log?edit=${entry.id}`)} />
+          <IconButton icon={Trash2} variant="danger" size="sm" label={t('food.entry.deleteLabel')} onPress={() => setConfirming(true)} disabled={remove.busy} />
         </View>
-      </ScrollView>
+      }
+      overlay={<>
+        <ConfirmSheet
+          {...deleteConfirmProps({ title: t('food.entry.deleteTitle'), name: entry.name })}
+          open={confirming}
+          busy={remove.busy}
+          error={remove.error}
+          onConfirm={() => { void remove.run() }}
+          onCancel={() => { setConfirming(false); remove.reset() }}
+        />
+        {favorites.error ? <Toast variant="error" icon={AlertCircle} title={favorites.error} onDismiss={() => favorites.setError(null)} /> : null}
+      </>}
+    >
+      {entry.image_url ? <Image source={{ uri: entry.image_url }} className="h-44 w-full rounded-xl" resizeMode="cover" /> : null}
 
-      <ConfirmSheet
-        {...deleteConfirmProps({ title: t('food.entry.deleteTitle'), name: entry.name })}
-        open={confirming}
-        busy={remove.busy}
-        error={remove.error}
-        onConfirm={() => { void remove.run() }}
-        onCancel={() => { setConfirming(false); remove.reset() }}
-      />
+      <View className="flex-row items-baseline gap-2">
+        <AppText variant="display" style={{ fontSize: 62, lineHeight: 64, letterSpacing: -2.5, fontVariant: ['tabular-nums'] }}>{Math.round(entry.calories)}</AppText>
+        <AppText color="muted" className="text-lg">kcal</AppText>
+      </View>
+      <MacroFigures values={{ protein: entry.protein, carbs: entry.carbs, fat: entry.fat, fiber: entry.fiber ?? 0 }} />
 
-      {favorites.error ? <Toast variant="error" icon={AlertCircle} title={favorites.error} onDismiss={() => favorites.setError(null)} /> : null}
-    </Screen>
+      {/* Details — spec list (label → value), the convention in MFP / Lose It. */}
+      <View>
+        {specRows.map((r, i) => (
+          <View key={r.label} className={`flex-row items-center justify-between gap-4 border-t border-surface-border py-3.5`}>
+            <AppText variant="body" color="muted">{r.label}</AppText>
+            <AppText variant="bodySemibold" numberOfLines={1} style={r.tabular ? { fontVariant: ['tabular-nums'] } : undefined}>{r.value}</AppText>
+          </View>
+        ))}
+      </View>
+    </DetailPage>
   )
 }

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { fireEvent, render, screen } from '@testing-library/react-native'
 import mockAsyncStorage from '@react-native-async-storage/async-storage/jest/async-storage-mock'
-import { i18n, TRACKING_TYPES, type TrackingType } from '@lyftr/shared'
+import { i18n, TRACKING_TYPES, type TrackingType } from '@liftjack/shared'
 import { SetFields, setFieldColumns, type SetField, type SetFieldValues } from './SetFields'
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }))

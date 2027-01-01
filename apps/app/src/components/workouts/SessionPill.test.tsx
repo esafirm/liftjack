@@ -1,7 +1,7 @@
 import { act, render, screen } from '@testing-library/react-native'
 import { Text } from 'react-native'
-import type { ActiveSession } from '@lyftr/shared'
-import { useWorkoutSession } from '../../lib/lyftr'
+import type { ActiveSession } from '@liftjack/shared'
+import { useWorkoutSession } from '../../lib/liftjack'
 import { SessionPill, useSessionPillInset } from './SessionPill'
 
 jest.mock('expo-router', () => ({
@@ -35,7 +35,7 @@ it('re-renders its screen when a workout starts or ends, not on every set change
   expect(view.getByText('0')).toBeTruthy()
 
   await act(async () => { useWorkoutSession.setState({ session }) })
-  expect(view.getByText('64')).toBeTruthy()
+  expect(view.getByText('72')).toBeTruthy()
   const afterStart = renders
 
   await act(async () => {

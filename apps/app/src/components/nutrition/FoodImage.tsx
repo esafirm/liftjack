@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import { Image, View } from 'react-native'
-import { foodThumbUrl } from '@lyftr/shared'
+import { foodThumbUrl } from '@liftjack/shared'
 import { Utensils } from '../ui/icons'
 import { useTheme } from '../../theme/useTheme'
 
-// Product photos, on the two terms OpenFoodFacts actually offers them. Web's copy of
-// this carries the full reasoning (web/src/components/FoodImage.tsx); in short:
+// Product photos, on the two terms Open Food Facts actually offers them.
 //
 // Half the catalogue has no photo — per query, milk 12%, bread 54% — and a real share of
 // the rest never answer, so a picture that fails and a picture that was never there have
@@ -24,7 +23,7 @@ export function FoodThumb({ src, size = 44 }: { src?: string, size?: number }) {
   return (
     <View
       style={{ width: size, height: size }}
-      className="items-center justify-center overflow-hidden rounded-xl border border-surface-border bg-surface-muted"
+      className="items-center justify-center overflow-hidden rounded-xl bg-surface-muted"
     >
       <Utensils size={size * 0.45} color={colors.txMuted} />
       {src ? (
@@ -50,7 +49,7 @@ export function FoodHero({ src }: { src?: string }) {
       source={{ uri: src }}
       onLoad={() => setLoaded(true)}
       resizeMode="cover"
-      className={loaded ? 'h-52 w-full border-b border-surface-border' : 'h-0 w-full'}
+      className={loaded ? 'h-52 w-full rounded-xl' : 'h-0 w-full'}
     />
   )
 }

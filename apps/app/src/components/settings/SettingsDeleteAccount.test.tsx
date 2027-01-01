@@ -13,7 +13,7 @@ jest.mock('react-native-safe-area-context', () => {
   return { useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }), SafeAreaView: View }
 })
 
-import { client, useAuthStore, useSettingsStore } from '../../lib/lyftr'
+import { client, useAuthStore, useSettingsStore } from '../../lib/liftjack'
 import SettingsScreen from '../../../app/(tabs)/settings/index'
 
 const user = { id: 1, email: 'sam@gmail.com', created_at: '2026-01-01T00:00:00Z' }

@@ -1,5 +1,5 @@
-import type { ActiveSession, AttemptResult, OutboxEntry } from '@lyftr/shared'
-import { useAuthStore, SERVER_URL, useWorkoutOutbox, useWorkoutSession } from './lyftr'
+import type { ActiveSession, AttemptResult, OutboxEntry } from '@liftjack/shared'
+import { useAuthStore, SERVER_URL, useWorkoutOutbox, useWorkoutSession } from './liftjack'
 import { useFirstWorkoutGuide } from './firstWorkout'
 import { runQueuedSave, SAVE_WAIT_MS } from './queuedSave'
 import { useWorkoutOutcome, type WorkoutOutcome } from './workoutOutcome'

@@ -2,31 +2,16 @@ import { useEffect, useState } from 'react'
 import { ActivityIndicator, Linking, Platform, ScrollView, View } from 'react-native'
 import { router } from 'expo-router'
 import {
-  Apple,
-  CalendarDays,
-  Clock,
-  Database,
-  Dumbbell,
-  Languages,
-  LogOut,
   Minus,
-  Moon,
   Plus,
-  Scale,
-  ShieldCheck,
-  Star,
-  Timer,
-  Trash2,
-  User,
 } from '../../../src/components/ui/icons'
 import { useAsyncAction,
   useTranslation,
   languageChoiceLabel,
   memberSince,
   sanitizeNumericInput,
-} from '@lyftr/shared'
+} from '@liftjack/shared'
 import {
-  AppText,
   Button,
   ConfirmSheet,
   ErrorState,
@@ -44,10 +29,11 @@ import {
   type ToastVariant,
 } from '../../../src/components/ui'
 import { GoogleConfirm, googleGuard } from '../../../src/components/settings/GoogleConfirm'
-import { client, useAuthStore, useDisplayName, useLanguageStore, useSettingsStore, useLogOutbox, useWorkoutOutbox, useWorkoutSession } from '../../../src/lib/lyftr'
+import { client, useAuthStore, useDisplayName, useLanguageStore, useSettingsStore, useLogOutbox, useWorkoutOutbox, useWorkoutSession } from '../../../src/lib/liftjack'
 import { useGoogleOutcome } from '../../../src/lib/google'
 import { useSignOut } from '../../../src/components/shell/useSignOut'
 import { LanguageSheet } from '../../../src/components/settings/LanguageSheet'
+import { changeView } from '../../../src/lib/pageTransition'
 import { useTheme } from '../../../src/theme/useTheme'
 import { useSessionPillInset } from '../../../src/components/workouts/SessionPill'
 import { useBreakpoint } from '../../../src/lib/useBreakpoint'
@@ -76,10 +62,8 @@ export default function SettingsScreen() {
 
   const settings = useSettingsStore((s) => s.settings)
   const loaded = useSettingsStore((s) => s.loaded)
-  // True when `loaded` is standing on defaults because the read failed. Only the
-  // server-backed block is gated on it: theme, layout, rest timer and the backend URL
-  // are device-side, and the URL row is the very control someone needs WHEN the
-  // server cannot be reached.
+  // True when `loaded` is standing on defaults because the read failed. Only the blocks the
+  // server stores are gated on it: theme, layout and rest timer belong to the device.
   const settingsLoadFailed = useSettingsStore((s) => s.loadFailed)
   const fetchSettings = useSettingsStore((s) => s.fetch)
   const updateSettings = useSettingsStore((s) => s.update)
@@ -87,11 +71,11 @@ export default function SettingsScreen() {
   const setRestEnabled = useSettingsStore((s) => s.setRestEnabled)
   const setRestSeconds = useSettingsStore((s) => s.setRestSeconds)
 
-  const { mode, setMode, colors, accent } = useTheme()
+  const { mode, setMode, accent } = useTheme()
 
   const [toast, setToast] = useState<ToastState | null>(null)
 
-  // Macro/calorie targets are the one batch-saved (server-side) block — mirror web:
+  // Macro/calorie targets are the one batch-saved block:
   // edit locally as text, PUT on "Save". Everything else writes on change.
   const [targets, setTargets] = useState({ calorie_target: '', protein_target: '', carb_target: '', fat_target: '' })
 
@@ -192,7 +176,6 @@ export default function SettingsScreen() {
           <PageHeader
             back={showBack ? { onPress: () => (router.canGoBack() ? router.back() : router.navigate('/')), label: t('common.goBack') } : undefined}
             title={t('settings.title')}
-            subtitle={t('settings.subtitle')}
           />
 
           {/* Account */}
@@ -203,7 +186,6 @@ export default function SettingsScreen() {
                 deliberately does not — a row is a fixed-height nav affordance and the
                 full name is one tap away, where the heading IS the content. */}
             <SettingsRow
-              icon={User}
               label={t('settings.account.name.label')}
               value={name}
               chevron
@@ -215,9 +197,8 @@ export default function SettingsScreen() {
               value={user?.email ?? '—'}
               divider
             />
-            <SettingsRow icon={CalendarDays} label={t('settings.account.memberSince.label')} value={memberSince(user?.created_at)} divider />
+            <SettingsRow label={t('settings.account.memberSince.label')} value={memberSince(user?.created_at)} divider />
             <SettingsRow
-              icon={Star}
               label={t('yearReview.settingsRow')}
               divider
               chevron
@@ -229,19 +210,17 @@ export default function SettingsScreen() {
           {/* Appearance */}
           <SettingsGroup title={t('settings.appearance.title')}>
             <SettingsRow
-              icon={Moon}
               label={t('settings.appearance.darkMode.label')}
               description={t('settings.appearance.darkMode.description')}
               right={
                 <Toggle
                   value={mode === 'dark'}
-                  onValueChange={(on) => setMode(on ? 'dark' : 'light')}
+                  onValueChange={(on) => changeView('fade', () => setMode(on ? 'dark' : 'light'))}
                   accessibilityLabel={t('settings.appearance.darkMode.label')}
                 />
               }
             />
             <SettingsRow
-              icon={Languages}
               label={t('settings.language.label')}
               value={languageChoiceLabel(preference)}
               chevron
@@ -253,7 +232,6 @@ export default function SettingsScreen() {
           {/* Workout */}
           <SettingsGroup title={t('settings.workout.title')} footnote={t('settings.workout.footnote')}>
             <SettingsRow
-              icon={Dumbbell}
               label={t('settings.workout.defaultView.label')}
               below={
                 <SegmentedControl
@@ -267,7 +245,6 @@ export default function SettingsScreen() {
               }
             />
             <SettingsRow
-              icon={Timer}
               label={t('settings.workout.restTimer.label')}
               description={t('settings.workout.restTimer.description')}
               divider
@@ -279,7 +256,6 @@ export default function SettingsScreen() {
                 is preserved, matching web). */}
             <View pointerEvents={restEnabled ? 'auto' : 'none'} style={{ opacity: restEnabled ? 1 : 0.4 }}>
               <SettingsRow
-                icon={Clock}
                 label={t('settings.workout.defaultRest.label')}
                 divider
                 below={
@@ -308,8 +284,7 @@ export default function SettingsScreen() {
                           size="md"
                           onPress={() => setRestSeconds(Math.max(0, restCur - 5))}
                         />
-                        <View className="w-28 flex-row items-center justify-center gap-1 rounded-xl border border-surface-border bg-surface-overlay py-1">
-                          <Clock size={13} color={colors.txMuted} />
+                        <View className="w-28 flex-row items-center justify-center gap-1 rounded-xl bg-surface-muted py-1">
                           <View className="w-16">
                             <NumberField
                               value={String(restCur)}
@@ -338,7 +313,6 @@ export default function SettingsScreen() {
           {loaded && !settingsLoadFailed && settings.hide_weight !== undefined && settings.hide_food !== undefined ? (
             <SettingsGroup title={t('settings.sections.title')} footnote={t('settings.sections.footnote')}>
               <SettingsRow
-                icon={Scale}
                 label={t('settings.sections.weight')}
                 right={
                   <Toggle
@@ -349,7 +323,6 @@ export default function SettingsScreen() {
                 }
               />
               <SettingsRow
-                icon={Apple}
                 label={t('settings.sections.food')}
                 divider
                 right={
@@ -384,7 +357,6 @@ export default function SettingsScreen() {
           ) : (
           <SettingsGroup title={t('settings.targets.title')} footnote={t('settings.targets.footnote')}>
             <SettingsRow
-              icon={Scale}
               label={t('settings.targets.weightUnit.label')}
               below={
                 <SegmentedControl
@@ -434,7 +406,6 @@ export default function SettingsScreen() {
           {/* Data */}
           <SettingsGroup title={t('settings.data.group')}>
             <SettingsRow
-              icon={Database}
               label={t('settings.data.row.label')}
               description={t('settings.data.row.description')}
               chevron
@@ -445,10 +416,8 @@ export default function SettingsScreen() {
 
           {/* Account actions */}
           <SettingsGroup title={t('settings.danger.actionsTitle')}>
-            <SettingsRow icon={LogOut} tint="muted" label={t('settings.signOut.label')} onPress={signOut.request} chevron />
+            <SettingsRow label={t('settings.signOut.label')} onPress={signOut.request} chevron />
             <SettingsRow
-              icon={ShieldCheck}
-              tint="muted"
               label={t('settings.privacy.label')}
               description={t('settings.privacy.description')}
               href={PRIVACY_URL}
@@ -457,7 +426,6 @@ export default function SettingsScreen() {
               divider
             />
             <SettingsRow
-              icon={Trash2}
               label={t('settings.deleteAccount.label')}
               description={t('settings.deleteAccount.description')}
               destructive
@@ -486,7 +454,6 @@ export default function SettingsScreen() {
       {signOut.sheet}
       <ConfirmSheet
         open={confirmDelete}
-        icon={Trash2}
         destructive
         title={t('settings.deleteAccount.sheetTitle')}
         message={t('settings.deleteAccount.sheetMessage')}

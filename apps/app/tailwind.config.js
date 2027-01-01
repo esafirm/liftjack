@@ -1,12 +1,9 @@
-/** NativeWind (Tailwind for RN). Tokens (ported from the retired web app) +
- *  global.css. Surface/text tokens resolve from CSS variables (see global.css) so
- *  they flip between light + dark exactly like the web app; brand colors are
- *  theme-independent literals. */
+/** Surface and text tokens resolve from CSS variables (global.css), so they flip between light and dark. */
 const breakpoints = require('./src/theme/breakpoints.json')
 
 module.exports = {
   // Class strategy: the .dark class is toggled by NativeWind's colorScheme,
-  // driven from useThemeStore in app/_layout.tsx (mirrors web's `.dark` toggle).
+  // driven from useThemeStore in app/_layout.tsx.
   darkMode: 'class',
   content: ['./app/**/*.{js,ts,jsx,tsx}', './src/**/*.{js,ts,jsx,tsx}'],
   presets: [require('nativewind/preset')],
@@ -17,7 +14,7 @@ module.exports = {
     extend: {
       // The same file useBreakpoint reads, so sm:/lg: classes and the hook cannot drift.
       screens: Object.fromEntries(Object.entries(breakpoints).map(([k, v]) => [k, `${v}px`])),
-      // Brand fonts (loaded in app/_layout.tsx via @expo-google-fonts). Each WEIGHT is
+      // Brand fonts (loaded in app/_layout.tsx from assets/fonts). Each WEIGHT is
       // its own family name in Expo, so Tailwind's `font-bold` (fontWeight) does
       // nothing useful with them — weight is picked by choosing the family. These
       // classes exist for the Typography primitives in src/components/ui/Typography.tsx;
@@ -61,9 +58,6 @@ module.exports = {
           hover: 'rgb(var(--primary-hover) / <alpha-value>)',
           pressed: 'rgb(var(--primary-pressed) / <alpha-value>)',
         },
-        violet: { 400: '#a78bfa', 500: '#8b5cf6', 600: '#7c3aed', DEFAULT: '#8b5cf6' },
-        success: { 400: '#4ade80', 500: '#22c55e', DEFAULT: '#22c55e' },
-        warning: { 400: '#facc15', 500: '#eab308', DEFAULT: '#eab308' },
         error: { 400: '#f87171', 500: '#ef4444', 600: '#dc2626', 700: '#b91c1c', DEFAULT: '#ef4444' },
       },
     },

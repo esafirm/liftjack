@@ -16,8 +16,8 @@ jest.mock('react-native-safe-area-context', () => {
   return { useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }), SafeAreaView: View }
 })
 
-import type { UserSettings } from '@lyftr/shared'
-import { client, useSettingsStore, useWorkoutSession } from '../../lib/lyftr'
+import type { UserSettings } from '@liftjack/shared'
+import { client, useSettingsStore, useWorkoutSession } from '../../lib/liftjack'
 import Dashboard from '../../../app/(tabs)/index'
 import SettingsScreen from '../../../app/(tabs)/settings/index'
 

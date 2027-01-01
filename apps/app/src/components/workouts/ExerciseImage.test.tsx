@@ -1,8 +1,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native'
 import mockAsyncStorage from '@react-native-async-storage/async-storage/jest/async-storage-mock'
-import { ExerciseImage, forgetBrokenThumbs } from './ExerciseImage'
+import { ExerciseImage } from './ExerciseImage'
 import { IMAGE_RETRY_DELAY_MS, IMAGE_RETRY_JITTER_MS } from '../../hooks/useImageRetry'
-import { client } from '../../lib/lyftr'
+import { client } from '../../lib/liftjack'
 import * as exercisePhoto from '../../hooks/useExercisePhoto'
 
 jest.mock('expo-router', () => ({
@@ -13,8 +13,8 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }))
 
-const A = 'https://oedb.example/a.webp'
-const B = 'https://oedb.example/b.webp'
+const A = 'https://images.example/a.webp'
+const B = 'https://images.example/b.webp'
 const images = () => screen.container.queryAll(n => n.type === 'Image')
 const fail = async () => { await fireEvent(images()[0], 'error') }
 const wait = async (ms: number) => { await act(async () => { jest.advanceTimersByTime(ms) }) }
@@ -83,45 +83,9 @@ describe('ExerciseImage', () => {
     expect(clear).toHaveBeenCalledWith(retry)
   })
 
-  describe('oedb images', () => {
-    const ID = '48fe6ee6-f6e4-4d8b-9be5-a235eb8ca7e5'
-    const OEDB = `https://oedb.example/api/v1/images/${ID}`
-    const THUMB = `/api/v1/media/exercise-thumbs/${ID}`
-    beforeEach(() => { forgetBrokenThumbs() })
-
-    it("loads the server's thumbnail, not the full image", async () => {
-      await render(<ExerciseImage url={OEDB} />)
-      expect(images()[0].props.source).toEqual({ uri: THUMB })
-    })
-
-    it('falls back to the original at once when the thumbnail fails (a server without the route)', async () => {
-      await render(<ExerciseImage url={OEDB} />)
-      await fail()
-      expect(images()).toHaveLength(1)
-      expect(images()[0].props.source).toEqual({ uri: OEDB })
-    })
-
-    it('gives the original its usual single retry, and never goes back to the thumbnail', async () => {
-      await render(<ExerciseImage url={OEDB} />)
-      await fail()
-      await fail()
-      expect(images()).toHaveLength(0)
-      await wait(LONGEST)
-      expect(images()[0].props.source).toEqual({ uri: OEDB })
-    })
-
-    it('remembers a dead thumbnail for every row after, so a row scrolled back in does not ask again', async () => {
-      const first = await render(<ExerciseImage url={OEDB} />)
-      await fail()
-      await first.unmount()
-      await render(<ExerciseImage url={OEDB} />)
-      expect(images()[0].props.source).toEqual({ uri: OEDB })
-    })
-
-    it('asks Android to decode at the size drawn, not the full picture', async () => {
-      await render(<ExerciseImage url={OEDB} />)
-      expect(images()[0].props.resizeMethod).toBe('resize')
-    })
+  it('asks Android to decode at the size drawn, not the full picture', async () => {
+    await render(<ExerciseImage url={A} />)
+    expect(images()[0].props.resizeMethod).toBe('resize')
   })
 
   describe('a custom exercise photo', () => {

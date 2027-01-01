@@ -1,11 +1,11 @@
 import { Platform, type ViewStyle } from 'react-native'
 import { useBreakpoint } from '../../lib/useBreakpoint'
 
-// Columns for a FlatList of cards: a grid from lg on web, the phone's single column everywhere
+// Columns for a FlatList of rows: a grid from lg on web, the phone's single column everywhere
 // else (native tablets included, so no device's layout changes). FlatList cannot change
 // numColumns in place, hence the key. A cell has a fixed share of the row rather than flex: 1,
-// or a lone card on the last row would stretch across all of it.
-export function useCardGrid(columns: { lg: number; xl?: number }, gap = 12) {
+// or a lone row on the last row would stretch across all of it.
+export function useCardGrid(columns: { lg: number; xl?: number }, gap = 40) {
   const { lg, xl } = useBreakpoint()
   const wide = Platform.OS === 'web' && lg
   const n = !wide ? 1 : xl ? (columns.xl ?? columns.lg) : columns.lg

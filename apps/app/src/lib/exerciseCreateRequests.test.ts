@@ -1,4 +1,4 @@
-import type { Exercise } from '@lyftr/shared'
+import type { Exercise } from '@liftjack/shared'
 import { cancelExerciseCreate, hasExerciseCreate, requestExerciseCreate, resolveExerciseCreate } from './exerciseCreateRequests'
 
 const ex = { id: 1, name: 'Soleus Slouch' } as Exercise

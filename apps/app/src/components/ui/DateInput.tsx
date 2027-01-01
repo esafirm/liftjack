@@ -3,7 +3,7 @@ import { Modal, Platform, Pressable, View } from 'react-native'
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 import DateTimePicker, { type DateTimePickerEvent } from '@react-native-community/datetimepicker'
 import { CalendarDays } from './icons'
-import { dateToDay, formatDate, useTranslation } from '@lyftr/shared'
+import { dateToDay, formatDate, useTranslation } from '@liftjack/shared'
 import { useTheme } from '../../theme/useTheme'
 import { AppText, Label } from './Typography'
 
@@ -12,7 +12,7 @@ interface Props {
   /** ISO calendar date, YYYY-MM-DD — same value shape as web's <input type=date>. */
   value: string
   onChange: (next: string) => void
-  /** Upper bound (e.g. new Date() = today) — mirrors the web input's `max`. */
+  /** Upper bound (e.g. new Date() = today). */
   maximumDate?: Date
 }
 
@@ -24,7 +24,7 @@ const toLocalDate = (v: string): Date => {
   return new Date(y, (m ?? 1) - 1, d ?? 1)
 }
 
-// Mirrors web ui/DateInput / <input type=date>: a Field-look row that opens the
+// A Field-look row that opens the
 // platform date picker.
 //
 // Android's picker is its own self-dismissing dialog — fine to mount inline.
@@ -66,7 +66,7 @@ export function DateInput({ label, value, onChange, maximumDate }: Props) {
         accessibilityRole="button"
         accessibilityLabel={label ?? t('common.pickDate')}
         onPress={() => setOpen((o) => !o)}
-        className="h-12 flex-row items-center gap-2.5 rounded-lg border border-surface-border bg-surface-overlay px-3.5 active:scale-[0.99]"
+        className="h-12 flex-row items-center gap-2.5 rounded-lg bg-surface-muted px-3.5 active:scale-[0.99]"
       >
         <CalendarDays size={16} color={colors.txMuted} />
         <AppText variant="body">{formatDate(date, 'monthDayYear')}</AppText>

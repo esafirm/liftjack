@@ -1,7 +1,7 @@
 import { mergePendingFood, mergePendingWeights } from './pendingLogs'
 import type { DailyStats, FoodLog, LogOutboxEntry, WeightLog } from '../types'
 
-const SERVER = 'https://lyftr.example'
+const SERVER = 'https://liftjack.example'
 const stats: DailyStats = { date: '2026-12-01', total_calories: 500, total_protein: 20, total_carbs: 50, total_fat: 10, total_fiber: 5, workout_count: 0 }
 
 const food = (id: string, day = '2026-12-01', over: Partial<LogOutboxEntry> = {}, calories = 300): LogOutboxEntry => ({

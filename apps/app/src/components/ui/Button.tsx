@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ComponentRef } from 'react'
 import { ActivityIndicator, Platform, Pressable, Text, View } from 'react-native'
-import { semanticInk, type SemanticTone } from '@lyftr/shared'
+import { semanticInk, type SemanticTone } from '@liftjack/shared'
 import { useTheme } from '../../theme/useTheme'
 import type { LucideIcon } from './icons'
 import { Icon } from './Icon'
@@ -37,18 +37,18 @@ interface Props {
 // so press and hover come from the pressable's `hit` group instead of the element itself.
 const SM_LOOK: Record<ButtonVariant, { bg: string; hover: string }> = {
   primary: { bg: 'bg-primary group-active/hit:bg-primary-pressed', hover: 'group-hover/hit:bg-primary-hover' },
-  secondary: { bg: 'bg-surface-muted border border-surface-border', hover: 'group-hover/hit:bg-surface-border' },
+  secondary: { bg: 'bg-surface-muted', hover: 'group-hover/hit:bg-surface-border' },
   ghost: { bg: '', hover: 'group-hover/hit:bg-surface-muted' },
-  danger: { bg: 'bg-error-500/10 border border-error-500/20', hover: 'group-hover/hit:bg-error-500/20' },
+  danger: { bg: 'bg-error-500/10', hover: 'group-hover/hit:bg-error-500/20' },
 }
 
 const VARIANT: Record<ButtonVariant, { bg: string; hover: string; text: string; tone?: SemanticTone }> = {
   primary: { bg: 'bg-primary active:bg-primary-pressed', hover: 'hover:bg-primary-hover', text: 'text-tx-inverse' },
-  secondary: { bg: 'bg-surface-muted border border-surface-border', hover: 'hover:bg-surface-border', text: 'text-tx-primary' },
+  secondary: { bg: 'bg-surface-muted', hover: 'hover:bg-surface-border', text: 'text-tx-primary' },
   ghost: { bg: '', hover: 'hover:bg-surface-muted', text: 'text-tx-muted' },
   // Label colour comes from the theme: text-error-400 on this tint measures 2.4:1 on a
   // light surface, and light is this app's default.
-  danger: { bg: 'bg-error-500/10 border border-error-500/20', hover: 'hover:bg-error-500/20', text: '', tone: 'error' },
+  danger: { bg: 'bg-error-500/10', hover: 'hover:bg-error-500/20', text: '', tone: 'error' },
 }
 
 export function Button({
@@ -73,7 +73,7 @@ export function Button({
   const small = size === 'sm'
   const hit = touchTarget(44, 36, { disabled: isDisabled })
   const labelColor = toneColor ?? (variant === 'primary' ? colors.txInverse : variant === 'ghost' ? colors.txMuted : colors.txPrimary)
-  const labelCls = `shrink text-center font-sans-bold ${small ? 'text-[13px]' : 'text-sm'} ${v.text}`
+  const labelCls = `shrink text-center font-sans-bold ${small ? 'text-[15px]' : 'text-base'} ${v.text}`
   const explains = disabled && !loading && !!onDisabledPress
   const ref = useRef<ComponentRef<typeof Pressable>>(null)
   // react-native-web's Pressable writes aria-disabled itself from `disabled`, after any prop we
@@ -118,7 +118,7 @@ export function Button({
       accessibilityLabel={accessibilityLabel}
       {...link}
       // PRESS.control is the standard press feedback for every tappable (see
-      // CONVENTIONS.md "native feel") — it reads as native where hover states can't.
+      // docs/guides/design.md) — it reads as native where hover states can't.
       // px-4 matters only when the button sizes to its own label. Nearly every caller
       // passes flex-1 or fills a column, so the padding is invisible there — but a
       // centred button with none had its text touching both edges.

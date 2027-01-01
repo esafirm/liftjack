@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react'
 import { Platform, ScrollView, View } from 'react-native'
 import { router, useLocalSearchParams, type Href } from 'expo-router'
-import { apiErrorMessage, useServerList, useTranslation, type Exercise, type ExerciseSummary } from '@lyftr/shared'
+import { apiErrorMessage, useServerList, useTranslation, type Exercise, type ExerciseSummary } from '@liftjack/shared'
 import { Button, Card, EmptyState, ErrorState, PageHeader, Screen, SkeletonList, scrollBleed } from '../../ui'
-import { History } from '../../ui/icons'
-import { client, useSettingsStore } from '../../../lib/lyftr'
+import { client, useSettingsStore } from '../../../lib/liftjack'
 import { useSessionPillInset } from '../SessionPill'
 import { WorkoutRow } from './WorkoutRow'
 
@@ -66,19 +65,19 @@ export function ExerciseWorkoutsScreen({ backFallback }: { backFallback: Href })
           {initialLoading || (!summary && !summaryError) ? (
             <SkeletonList count={6} avatar={48} lines={2} />
           ) : summaryError ? (
-            <Card className="rounded-2xl">
+            <Card className="rounded-xl">
               <ErrorState title={t('exercises.history.loadFailed')} message={summaryError} onRetry={retryAll} />
             </Card>
           ) : error && items.length === 0 ? (
-            <Card className="rounded-2xl">
+            <Card className="rounded-xl">
               <ErrorState title={t('exercises.history.loadFailed')} message={error} onRetry={retry} />
             </Card>
           ) : items.length === 0 ? (
-            <Card className="rounded-2xl">
-              <EmptyState compact icon={History} title={t('exercises.history.empty.title')} subtitle={t('exercises.history.empty.body')} />
+            <Card className="rounded-xl">
+              <EmptyState compact title={t('exercises.history.empty.title')} subtitle={t('exercises.history.empty.body')} />
             </Card>
           ) : (
-            <Card className="rounded-2xl py-1">
+            <Card className="rounded-xl py-1">
               {items.map((entry, i) => (
                 <WorkoutRow key={entry.workout_id} ref={(el) => { rowRefs.current[i] = el }} entry={entry} unit={unit} bodyweight={bodyweight} divider={i < items.length - 1 || hasMore || !!error} />
               ))}

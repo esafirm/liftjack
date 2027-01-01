@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from 'expo-router'
-import { recapYearFor, todayStr } from '@lyftr/shared'
+import { recapYearFor, todayStr } from '@liftjack/shared'
 import { YearReviewScreen } from '../src/components/yearReview/YearReviewScreen'
 
 const asYear = (raw: string | string[] | undefined): number | null => {

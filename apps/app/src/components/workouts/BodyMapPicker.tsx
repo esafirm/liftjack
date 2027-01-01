@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AccessibilityInfo, Platform, Pressable, View } from 'react-native'
 import Body, { type Slug } from 'react-native-body-highlighter'
-import { useTranslation } from '@lyftr/shared'
+import { useTranslation } from '@liftjack/shared'
 import { Check, X } from '../ui/icons'
 import { AppText } from '../ui/Typography'
 import { SegmentedControl } from '../ui/SegmentedControl'
@@ -194,7 +194,7 @@ export function BodyMapPicker(props: Props) {
                 accessibilityLabel={t('bodyMap.remove', { muscle: muscleChipLabel(m) })}
                 onPress={() => toggle(m)}
                 style={{ minHeight: TOUCH_MIN }}
-                className={`flex-row items-center gap-1.5 rounded-full border border-surface-border bg-surface-muted pl-3 pr-2.5 active:opacity-70 ${interactive('hover:bg-surface-border')}`}
+                className={`flex-row items-center gap-1.5 rounded-lg bg-surface-muted pl-3 pr-2.5 active:opacity-70 ${interactive('hover:bg-surface-border')}`}
               >
                 <Swatch color={bodyColors(isDark)[0]} />
                 <AppText variant="bodySemibold" className="text-[13px]">{muscleChipLabel(m)}</AppText>
@@ -208,7 +208,7 @@ export function BodyMapPicker(props: Props) {
     <View className="flex-row items-center gap-2">
       <AppText variant="caption" color="muted">{t('bodyMap.selected')}</AppText>
       {props.value ? (
-        <View className="flex-row items-center gap-1.5 rounded-full border border-accent bg-brand-500/15 px-3 py-1.5">
+        <View className="flex-row items-center gap-1.5 rounded-lg bg-surface-muted px-3 py-1.5">
           <Check size={14} color={accent} strokeWidth={3} />
           <AppText variant="bodySemibold" className="text-[13px]">{muscleChipLabel(props.value)}</AppText>
         </View>

@@ -68,7 +68,7 @@ describe('trend', () => {
 
 describe('formatSets (en)', () => {
   it('writes weight × reps joined by a dot', () => {
-    expect(formatSets([{ weight: 95, reps: 10 }, { weight: 105, reps: 8 }], 'lb', false)).toBe('95 × 10 · 105 × 8')
+    expect(formatSets([{ weight: 95, reps: 10 }, { weight: 105, reps: 8 }], 'lb', false)).toBe('95 × 10, 105 × 8')
   })
   it('converts to kg', () => {
     expect(formatSets([{ weight: 100, reps: 5 }], 'kg', false)).toBe('45.4 × 5')
@@ -78,13 +78,13 @@ describe('formatSets (en)', () => {
     expect(formatSets(undefined, 'lb', true)).toBe('')
   })
   it('lists bodyweight reps with a unit word', () => {
-    expect(formatSets([{ weight: 0, reps: 12 }, { weight: 0, reps: 10 }, { weight: 0, reps: 8 }], 'lb', true)).toBe('12 · 10 · 8 reps')
+    expect(formatSets([{ weight: 0, reps: 12 }, { weight: 0, reps: 10 }, { weight: 0, reps: 8 }], 'lb', true)).toBe('12, 10, 8 reps')
   })
   it('uses the singular for a single rep', () => {
     expect(formatSets([{ weight: 0, reps: 1 }], 'lb', true)).toBe('1 rep')
   })
   it('shows added weight as +w × reps', () => {
-    expect(formatSets([{ weight: 25, reps: 8 }, { weight: 0, reps: 10 }], 'lb', true)).toBe('+25 × 8 · 10 reps')
+    expect(formatSets([{ weight: 25, reps: 8 }, { weight: 0, reps: 10 }], 'lb', true)).toBe('+25 × 8, 10 reps')
   })
 })
 
@@ -92,13 +92,13 @@ describe('formatSets (es: decimal comma)', () => {
   beforeAll(() => i18n.changeLanguage('es'))
   afterAll(() => i18n.changeLanguage('en'))
   it('writes the weight in Spanish notation', () => {
-    expect(formatSets([{ weight: 100, reps: 5 }, { weight: 102.5, reps: 3 }], 'lb', false)).toBe('100 × 5 · 102,5 × 3')
+    expect(formatSets([{ weight: 100, reps: 5 }, { weight: 102.5, reps: 3 }], 'lb', false)).toBe('100 × 5, 102,5 × 3')
   })
   it('converts to kg with a comma', () => {
     expect(formatSets([{ weight: 100, reps: 5 }], 'kg', false)).toBe('45,4 × 5')
   })
   it('words the bodyweight list in Spanish', () => {
-    expect(formatSets([{ weight: 0, reps: 12 }, { weight: 0, reps: 10 }], 'lb', true)).toBe('12 · 10 reps.')
+    expect(formatSets([{ weight: 0, reps: 12 }, { weight: 0, reps: 10 }], 'lb', true)).toBe('12, 10 reps.')
     expect(formatSets([{ weight: 0, reps: 1 }], 'lb', true)).toBe('1 rep.')
   })
 })

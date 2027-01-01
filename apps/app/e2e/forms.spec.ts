@@ -132,7 +132,7 @@ test('at 1280 the form actions sit at the right, sized to their labels', async (
   const save = await box(button(page, 'Save workout'))
   expect(Math.abs(cancel.y - save.y)).toBeLessThan(4)
   expect(save.x).toBeGreaterThan(cancel.x)
-  expect(Math.abs(save.x + save.width - (column.x + column.width - 20))).toBeLessThanOrEqual(2)
+  expect(Math.abs(save.x + save.width - (column.x + column.width - 24))).toBeLessThanOrEqual(2)
   expect(cancel.width).toBeLessThan(column.width / 3)
 })
 
@@ -146,18 +146,15 @@ test('at 390 the form is the phone column: date under the name, actions sharing 
   expect(Math.abs(cancel.width - save.width)).toBeLessThanOrEqual(2)
 })
 
-test('at 1280 the program days wrap instead of scrolling sideways', async ({ page }) => {
+test('at 1280 every program day is on screen, none scrolled off sideways', async ({ page }) => {
   await open(page, `/programs/${programId}`, 1280)
-  const days = page.getByRole('button', { name: /^Day \d/ }).locator('visible=true')
+  const days = page.getByRole('button', { name: /^(Today: )?Day \d/ }).locator('visible=true')
   await expect(days).toHaveCount(8)
   const column = await box(main(page))
-  const tops = new Set<number>()
   for (const d of await days.all()) {
     const b = await box(d)
     expect(b.x + b.width).toBeLessThanOrEqual(column.x + column.width)
-    tops.add(Math.round(b.y))
   }
-  expect(tops.size).toBeGreaterThan(1)
   await days.nth(2).click()
   await expect(days.nth(2)).toHaveAttribute('aria-pressed', 'true')
   await expect(days.nth(0)).toHaveAttribute('aria-pressed', 'false')

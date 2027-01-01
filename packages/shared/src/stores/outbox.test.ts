@@ -3,7 +3,7 @@ import { createWorkoutOutbox, WORKOUT_OUTBOX_KEY } from './workoutOutbox'
 import { createMemoryStorage } from '../testing/memoryStorage'
 import type { LogOutboxEntry } from '../types'
 
-const SERVER = 'https://lyftr.example'
+const SERVER = 'https://liftjack.example'
 const info = (flags: Record<string, boolean>) => ({ ok: true as const, info: { name: 'Liftjack', version: '1', ...flags } })
 const answered = (status: number, data: unknown) => ({ response: { status, data } })
 
@@ -128,26 +128,6 @@ describe('logOutbox', () => {
     const second = await store().attempt('f')
     expect(second).toMatchObject({ outcome: 'sent', result: { id: 9 } })
     expect(await stored()).toEqual(['a'])
-  })
-
-  it('a lapsed plan leaves the entry pending and stops the pass', async () => {
-    const send = jest.fn()
-      .mockRejectedValueOnce(answered(402, { error: 'Your plan has ended.', code: 'SUBSCRIPTION_REQUIRED' }))
-      .mockResolvedValue({ id: 1 })
-    const { store, stored } = setup({ log_client_id: true }, { send })
-    await store().enqueue(food('f1', '2026-12-01', { queued_at: '2026-12-01T12:00:00Z' }))
-    await store().enqueue(food('f2', '2026-12-02', { queued_at: '2026-12-02T12:00:00Z' }))
-
-    const first = await store().flush()
-    expect(first).toEqual({ sent: 0, rejected: 0, stopped: 'lapsed' })
-    expect(send).toHaveBeenCalledTimes(1)
-    expect(store().entries.map(e => e.state)).toEqual(['pending', 'pending'])
-    expect(store().entries.find(e => e.client_id === 'f1')?.last_error).toBe('Your plan has ended.')
-    expect(await stored()).toEqual(['f1', 'f2'])
-
-    const second = await store().flush()
-    expect(second).toEqual({ sent: 2, rejected: 0, stopped: null })
-    expect(await stored()).toEqual([])
   })
 
   it('uploads oldest first', async () => {

@@ -385,7 +385,7 @@ describe('a token refresh nobody answers (#145)', () => {
     expect(await store.get(STORAGE_KEYS.user)).toBe('{"id":1}')
   })
 
-  // A reverse proxy that is up while the backend behind it is not answers 502/504. Same
+  // A reverse proxy that is up while the server behind it is not answers 502/504. Same
   // reasoning: the server never evaluated the refresh token, so it has not been revoked.
   it.each([500, 502, 504])('keeps the session when the refresh gets a %i', async (status) => {
     const { client, store, wasSignedOut } = withRefresh(async (config) => { throw httpError(status, config) })
@@ -398,7 +398,7 @@ describe('a token refresh nobody answers (#145)', () => {
   })
 
   // The other half: a real verdict must still end the session, or an expired refresh
-  // token would leave the app retrying a dead session forever. 400 is the backend
+  // token would leave the app retrying a dead session forever. 400 is the server
   // rejecting a missing/malformed refresh_token; 401 is it rejecting the token itself.
   it.each([400, 401, 403])('ends the session when the server answers %i', async (status) => {
     const { client, store, wasSignedOut } = withRefresh(async (config) => { throw httpError(status, config) })
@@ -567,7 +567,7 @@ describe('apiErrorMessage and uiMessage translate when they run', () => {
   const bad502 = { response: { status: 502, data: '<html>Bad Gateway</html>' } }
 
   it('apiErrorMessage on a 502 follows the language switch, and en is unchanged after restoring', async () => {
-    expect(apiErrorMessage(bad502, 'fallback')).toBe('The server is restarting or unreachable. Try again in a moment.')
+    expect(apiErrorMessage(bad502, 'fallback')).toBe('Liftjack is restarting. Try again in a moment.')
     await i18n.changeLanguage('es')
     expect(apiErrorMessage(bad502, 'fallback')).toBe(es.errors.api.restarting)
     await i18n.changeLanguage('en')
@@ -627,7 +627,7 @@ describe('apiErrorMessage — server codes', () => {
   })
 
   it('en: no code and no sentence keeps the status handling', () => {
-    expect(apiErrorMessage(body(404, {}), 'x')).toBe(en.errors.api.misconfigured)
+    expect(apiErrorMessage(body(404, {}), 'fallback')).toBe('fallback')
     expect(apiErrorMessage(body(502, {}), 'x')).toBe(en.errors.api.restarting)
     expect(apiErrorMessage(body(500, {}), 'x')).toBe(en.errors.api.serverError)
     expect(apiErrorMessage(body(400, {}), 'fallback')).toBe('fallback')
@@ -989,33 +989,6 @@ describe('outboxVerdict', () => {
     expect(outboxVerdict(answered(410, { error: 'That entry was deleted.', code: 'ENTRY_DELETED' }))).toBe('gone')
     expect(outboxVerdict(answered(410, envelope))).toBe('gone')
     expect(outboxVerdict(answered(410, '<html>gone</html>'))).toBe('retry')
-  })
-
-  it('a coded 402 keeps the entry and does not sign out', async () => {
-    const plan = { error: 'Your plan has ended.', code: 'SUBSCRIPTION_REQUIRED' }
-    expect(outboxVerdict(answered(402, plan))).toBe('lapsed')
-    expect(outboxVerdict(answered(402, envelope))).toBe('lapsed')
-    expect(outboxVerdict(answered(402, '<html>Payment Required</html>'))).toBe('retry')
-
-    const store = memStorage()
-    let signedOut = false
-    const client = createClient(store, { onAuthFailure: () => { signedOut = true } })
-    client.api.defaults.adapter = async (config: any) => {
-      const err: any = new Error('Request failed with status code 402')
-      err.config = config
-      err.response = { status: 402, data: plan, statusText: '', headers: {}, config }
-      throw err
-    }
-    await store.set(STORAGE_KEYS.access, 'live-access')
-    await store.set(STORAGE_KEYS.refresh, 'live-refresh')
-    await store.set(STORAGE_KEYS.user, '{"id":1}')
-
-    const err = await client.userAPI.me().catch((e: any) => e)
-    expect(outboxVerdict(err)).toBe('lapsed')
-    expect(apiErrorMessage(err, 'fallback')).toBe('Your plan has ended.')
-    expect(signedOut).toBe(false)
-    expect(await store.get(STORAGE_KEYS.access)).toBe('live-access')
-    expect(await store.get(STORAGE_KEYS.refresh)).toBe('live-refresh')
   })
 
   it('a coded 422 is rejected', () => {

@@ -6,7 +6,7 @@ import { offenders } from '../testing/sourceScan'
 // which is the *default*, so the reporter's own screen was still broken after the fix.
 //
 // Three copies is how that happened, so sanitizeNumericInput now lives in
-// @lyftr/shared and this asserts nobody grows a fourth. It reads the sources rather
+// @liftjack/shared and this asserts nobody grows a fourth. It reads the sources rather
 // than rendering anything: the bug was never in what a component does with the value,
 // it was in one component not asking the shared helper in the first place.
 

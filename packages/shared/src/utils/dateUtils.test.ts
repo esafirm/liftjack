@@ -343,14 +343,14 @@ describe('relativeDayLabel', () => {
 })
 
 describe('defaultWorkoutName', () => {
-  it('is "Workout — " and the short date', () => {
-    expect(defaultWorkoutName(new Date(2026, 9, 10, 8))).toBe('Workout — Oct 10')
+  it('is "Workout, " and the short date', () => {
+    expect(defaultWorkoutName(new Date(2026, 9, 10, 8))).toBe('Workout, Oct 10')
   })
 
   it('is Spanish in es', async () => {
     await i18n.changeLanguage('es')
     try {
-      expect(defaultWorkoutName(new Date(2026, 9, 10, 8))).toBe('Entrenamiento — 10 oct')
+      expect(defaultWorkoutName(new Date(2026, 9, 10, 8))).toBe('Entrenamiento, 10 oct')
     } finally {
       await i18n.changeLanguage('en')
     }

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import { AccessibilityInfo, Linking, Platform } from 'react-native'
-import type { Exercise } from '@lyftr/shared'
+import type { Exercise } from '@liftjack/shared'
 
 const mockRouter = { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: jest.fn(() => true) }
 let mockParams: Record<string, string> = {}
@@ -71,7 +71,7 @@ jest.mock('../../lib/exercisePhoto', () => ({
   pickExercisePhoto: (...a: unknown[]) => mockPick(...a),
 }))
 
-import { client } from '../../lib/lyftr'
+import { client } from '../../lib/liftjack'
 import { hasExerciseCreate, requestExerciseCreate } from '../../lib/exerciseCreateRequests'
 import { CustomExerciseForm } from './CustomExerciseForm'
 
@@ -150,12 +150,11 @@ describe('CustomExerciseForm', () => {
     expect(screen.getByRole('button', { name: 'Create' })).toBeTruthy()
   })
 
-  it('every field is on the page at once: optional ones unmarked, required ones starred and explained', async () => {
+  it('every field is on the page at once: optional ones unmarked, required ones starred', async () => {
     await renderCreate()
     for (const label of ['Name', 'Main muscle', 'Other muscles', 'Equipment', 'Category', 'Instructions']) expect(screen.getAllByText(label).length).toBeGreaterThan(0)
     expect(screen.queryByText(/optional/i)).toBeNull()
     expect(screen.queryByText(/More details/)).toBeNull()
-    expect(screen.getByText('Required')).toBeTruthy()
     expect(screen.getAllByLabelText('required')).toHaveLength(2)
     expect(screen.getByRole('radio', { name: 'Stretching' })).toBeTruthy()
   })

@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ActivityIndicator, FlatList, Modal, Platform, Pressable, View } from 'react-native'
 import { BookOpen, ChevronRight, Dumbbell, Moon, X } from '../ui/icons'
-import type { Program, ProgramDay, UiMessage } from '@lyftr/shared'
-import { workoutDays, dayLabel, todaysDay, uiMessage, useTranslation } from '@lyftr/shared'
+import type { Program, ProgramDay, UiMessage } from '@liftjack/shared'
+import { workoutDays, dayLabel, todaysDay, uiMessage, useTranslation } from '@liftjack/shared'
 import { AppText, EmptyState, ErrorState, Field, IconButton } from '../ui'
-import { client } from '../../lib/lyftr'
+import { client } from '../../lib/liftjack'
 import { useTheme } from '../../theme/useTheme'
 import { pickProgramDay } from '../programs/DayPickerSheet'
 
@@ -13,10 +13,8 @@ interface Props {
   onClose: () => void
 }
 
-// Port of web/components/ProgramPicker.tsx: dimmed overlay + centered card, with the
-// same two-step pick-a-program-then-pick-a-day flow (a single-workout-day program
-// skips the day step, same as web). One directed addition over web: a search field —
-// client-side name filter, since the program list is a single un-paginated fetch.
+// Pick a program, then a day; a program with one workout day skips the second step. The search
+// filters by name here, as the program list is a single un-paginated fetch.
 export function ProgramPicker({ onSelect, onClose }: Props) {
   const { t } = useTranslation()
   const { colors, accent } = useTheme()
@@ -80,14 +78,14 @@ export function ProgramPicker({ onSelect, onClose }: Props) {
                     onPress={() => onSelect(dayPickFor, day)}
                     className="flex-row items-center gap-3 border-b border-surface-border px-4 py-3 active:bg-surface-muted"
                   >
-                    <View className="h-9 w-9 items-center justify-center rounded-lg border border-brand-500/20 bg-brand-500/10">
+                    <View className="h-9 w-9 items-center justify-center rounded-lg bg-surface-muted">
                       <Dumbbell size={16} color={accent} />
                     </View>
                     <View className="flex-1">
                       <View className="flex-row items-center gap-1.5">
                         <AppText variant="subheading" numberOfLines={1}>{dayLabel(day, day.order_index)}</AppText>
                         {isToday ? (
-                          <View className="rounded-full bg-brand-500/15 px-1.5 py-0.5">
+                          <View className="">
                             <AppText variant="caption" style={{ color: accent }}>{t('common.todayChip')}</AppText>
                           </View>
                         ) : null}
@@ -128,7 +126,6 @@ export function ProgramPicker({ onSelect, onClose }: Props) {
               ) : shown.length === 0 ? (
                 <EmptyState
                   compact
-                  icon={BookOpen}
                   title={query ? t('workouts.form.programPicker.noMatches') : t('workouts.start.noPrograms')}
                   subtitle={query ? t('common.tryDifferentSearch') : t('workouts.form.programPicker.createFirst')}
                 />
@@ -146,7 +143,7 @@ export function ProgramPicker({ onSelect, onClose }: Props) {
                         onPress={() => pickProgram(item)}
                         className={`flex-row items-center gap-3 border-b border-surface-border px-4 py-3 active:bg-surface-muted ${days.length === 0 ? 'opacity-40' : ''}`}
                       >
-                        <View className="h-9 w-9 items-center justify-center rounded-lg border border-brand-500/20 bg-brand-500/10">
+                        <View className="h-9 w-9 items-center justify-center rounded-lg bg-surface-muted">
                           <BookOpen size={16} color={accent} />
                         </View>
                         <View className="flex-1">

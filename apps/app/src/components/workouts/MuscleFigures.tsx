@@ -2,6 +2,7 @@ import { memo, useMemo } from 'react'
 import { Platform, View } from 'react-native'
 import Body, { type Slug } from 'react-native-body-highlighter'
 import { useTheme } from '../../theme/useTheme'
+import { part } from '../../lib/pageTransition'
 import { muscleToBodySlugs } from '../../utils/exerciseUtils'
 import { bodyColors, bodyFill, quietHead } from './bodyFigure'
 
@@ -34,7 +35,7 @@ export const MuscleFigures = memo(function MuscleFigures({ data, height, gap = 1
   const inks = useMemo(() => [...(colors ?? bodyColors(isDark))], [colors, isDark])
   const props = { data: [...data, quietHead(isDark)], scale: height / BODY_HEIGHT, colors: inks, defaultFill: bodyFill(isDark), border: 'none' as const }
   return (
-    <View {...HIDDEN} className="flex-row justify-center" style={{ gap }}>
+    <View {...HIDDEN} {...part('figure')} className="flex-row justify-center" style={{ gap }}>
       <Body {...props} side="front" />
       <Body {...props} side="back" />
     </View>

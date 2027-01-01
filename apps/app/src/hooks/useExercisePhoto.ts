@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { client, useAuthStore } from '../lib/lyftr'
+import { client, useAuthStore } from '../lib/liftjack'
 
 type Size = 'thumb' | 'full'
 

@@ -3,7 +3,7 @@ import { Platform, View } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
 import { bodyBack } from 'react-native-body-highlighter/dist/assets/bodyBack'
 import { bodyFront } from 'react-native-body-highlighter/dist/assets/bodyFront'
-import type { Exercise } from '@lyftr/shared'
+import type { Exercise } from '@liftjack/shared'
 import { useTheme } from '../../theme/useTheme'
 import { muscleToBodySlugs } from '../../utils/exerciseUtils'
 

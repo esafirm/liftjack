@@ -1,26 +1,15 @@
 import { useState } from 'react'
+import { View } from 'react-native'
 import { router } from 'expo-router'
-import { useAsyncAction, useTranslation, displayName, MAX_DISPLAY_NAME_LEN } from '@lyftr/shared'
-import { AppText, Card, FormField, FormPage, Muted, useDiscardGuard } from '../../../src/components/ui'
-import { useAuthStore, useSettingsStore } from '../../../src/lib/lyftr'
+import { useAsyncAction, useTranslation, displayName, MAX_DISPLAY_NAME_LEN } from '@liftjack/shared'
+import { FormField, FormPage, Muted, useDiscardGuard } from '../../../src/components/ui'
+import { useAuthStore, useSettingsStore } from '../../../src/lib/liftjack'
 
-// Returns to Settings with no confirmation, and that is the rule rather than an
-// exception: a save is confirmed in proportion to its CONSEQUENCE, not to the shape of
-// the screen it happened on.
-//
-//   password.tsx  stays and shows a card — changing it signs you out everywhere, which
-//                 is a consequence worth spelling out in words
-//   targets       stays and toasts — it saves in place, so nothing on screen changes
-//                 to show that anything happened
-//   here          pops back to a row already showing the new value, and a name has no
-//                 consequence to warn anyone about
-//
-// So a new settings editor should ask what its save COSTS the person, not which of
-// these three screens it most resembles.
+// A save goes back to Settings, whose row already shows the new name.
 function NameField({ value, onChange, onSubmit, placeholder }: { value: string; onChange: (v: string) => void; onSubmit: () => void; placeholder: string }) {
   const { t } = useTranslation()
   return (
-    <Card className="gap-4">
+    <View className="gap-2">
       {/* No visible label — the header says "Name" above — but it still needs an accessible
           one, or a screen reader announces only the email placeholder, as if that were the
           current value. */}
@@ -36,8 +25,8 @@ function NameField({ value, onChange, onSubmit, placeholder }: { value: string; 
         returnKeyType="done"
         onSubmitEditing={onSubmit}
       />
-      <Muted className="text-xs">{t('settings.account.name.emptyHint')}</Muted>
-    </Card>
+      <Muted>{t('settings.account.name.emptyHint')}</Muted>
+    </View>
   )
 }
 
@@ -64,7 +53,6 @@ export default function ChangeNameScreen() {
   return (
     <FormPage
       title={t('settings.account.name.title')}
-      subtitle={<AppText variant="caption" color="muted" className="mt-0.5">{t('settings.account.name.subtitle')}</AppText>}
       fallback="/settings"
       guard={guard}
       error={save.error}

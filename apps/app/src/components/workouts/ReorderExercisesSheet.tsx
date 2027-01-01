@@ -4,9 +4,9 @@ import {
   type GestureResponderEvent, type PressableInstance, type ScrollViewInstance, type ViewInstance,
 } from 'react-native'
 import * as Haptics from 'expo-haptics'
-import { autoScrollSpeed, groupColorIndex, groupOf, moveItem, normaliseSupersets, useTranslation } from '@lyftr/shared'
+import { autoScrollSpeed, groupColorIndex, groupOf, moveItem, normaliseSupersets, useTranslation } from '@liftjack/shared'
 import { ArrowUpDown, ChevronDown, ChevronUp, GripVertical } from '../ui/icons'
-import { AppText, IconButton, Sheet, SheetButton } from '../ui'
+import { AppText, Button, IconButton, Sheet, SheetButton } from '../ui'
 import { SR_ONLY, touchTarget } from '../ui/interaction'
 import { useMotion } from '../../lib/useMotion'
 import { useTheme } from '../../theme/useTheme'
@@ -61,37 +61,12 @@ interface Props {
 
 type Drag = { from: number; to: number }
 
-// Matched to the "Add exercise" button each one sits beside: the forms' small header
-// buttons (`compact` where that button is py-2) and the running session's footer button.
-const BUTTON_SIZE = {
-  form: { box: 'rounded-lg px-3 py-2.5', text: 'text-xs', icon: 13, hit: touchTarget(92, 38) },
-  compact: { box: 'rounded-lg px-3 py-2', text: 'text-xs', icon: 13, hit: touchTarget(92, 34) },
-  footer: { box: 'rounded-2xl px-4 py-3.5', text: 'text-sm', icon: 16, hit: touchTarget(92, 52) },
-} as const
-
-/** The one way into the sheet, placed beside "Add exercise" on each screen; shown only once
+/** The one way into the sheet, placed beside "Add exercise" and as tall as it; shown only once
  *  there are two exercises to put in order. `className` is for placement only. */
-export function ReorderButton({ onPress, size = 'form', className = '' }: {
-  onPress: () => void
-  size?: keyof typeof BUTTON_SIZE
-  className?: string
-}) {
+export function ReorderButton({ onPress, size = 'sm', className }: { onPress: () => void; size?: 'sm' | 'md'; className?: string }) {
   const { t } = useTranslation()
-  const { colors } = useTheme()
-  const s = BUTTON_SIZE[size]
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={t('workouts.reorder.title')}
-      onPress={onPress}
-      style={s.hit.style}
-      className={`active:scale-95 ${s.hit.outer} ${className}`}
-    >
-      <View className={`flex-row items-center justify-center gap-1.5 border border-surface-border bg-surface-muted group-hover/hit:bg-surface-border ${s.box} ${s.hit.inner}`}>
-        <ArrowUpDown size={s.icon} color={colors.txSecondary} />
-        <Text className={`font-sans-semibold text-tx-secondary ${s.text}`} numberOfLines={1}>{t('workouts.reorder.button')}</Text>
-      </View>
-    </Pressable>
+    <Button variant="secondary" size={size} icon={ArrowUpDown} title={t('workouts.reorder.button')} accessibilityLabel={t('workouts.reorder.title')} numberOfLines={1} onPress={onPress} className={className} />
   )
 }
 
@@ -292,7 +267,7 @@ export function ReorderList({ names, rowKeys, groups, onMove }: Pick<Props, 'nam
       v.setValue(k === settle.key ? settle.residual : 0)
       if (k === settle.key) animateTo(v, 0)
     })
-     
+
   }, [settle])
 
   useEffect(() => stopAutoScroll, [])
@@ -530,7 +505,7 @@ function ReorderRow({
       ref={rowRef}
       {...pan.panHandlers}
       testID={`reorder-body-${index}`}
-      className={`h-full flex-row items-center gap-2 rounded-xl border pl-3 pr-1 ${dragging ? `border-brand-500/50 ${lifted}` : 'border-surface-border bg-surface-muted'}`}
+      className={`h-full flex-row items-center gap-2 rounded-xl pl-3 pr-1 ${dragging ? lifted : 'bg-surface-muted'}`}
       style={Platform.OS === 'web'
         ? ({ cursor: dragging ? 'grabbing' : 'grab', touchAction: 'manipulation', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none' } as object)
         : undefined}

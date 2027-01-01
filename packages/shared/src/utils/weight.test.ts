@@ -1,5 +1,5 @@
 import {
-  displayWeight, displayToLbs, round1, weightError, isValidWeight, resolveWeightLbs, weightShort, displayVolume, maxWeight,
+  displayWeight, displayToLbs, round1, weightError, resolveWeightLbs, weightShort, displayVolume, maxWeight,
 } from './weight'
 
 describe('weight helpers', () => {
@@ -17,9 +17,7 @@ describe('weight helpers', () => {
     expect(weightError(0, 'lbs')).toBe('Enter a valid weight')
     expect(weightError(-5, 'lbs')).toBe('Enter a valid weight')
     expect(weightError(185, 'lbs')).toBeNull()
-    expect(isValidWeight(185, 'lbs')).toBe(true)
     expect(weightError(3000, 'lbs')).toContain(weightShort('lbs'))
-    expect(isValidWeight(3000, 'lbs')).toBe(false)
   })
 
   it('resolveWeightLbs keeps original lbs when the shown value is unchanged (no kg drift)', () => {
@@ -31,9 +29,6 @@ describe('weight helpers', () => {
   })
 })
 
-// These three blocks came across from web/src/stores/settings.test.ts when the weight
-// helpers moved into shared. Deleting that file without them would have dropped
-// displayVolume's only coverage and the two regression guards below.
 describe('displayVolume', () => {
   it('always returns a whole number — volumes never want a decimal', () => {
     expect(displayVolume(12345.6, 'lbs')).toBe(12346)

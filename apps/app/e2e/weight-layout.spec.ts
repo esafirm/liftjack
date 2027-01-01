@@ -45,8 +45,8 @@ async function open(page: Page, path: string, width: number, height = 800) {
 const rows = (page: Page) => page.locator('a[href^="/weight/"]').locator('visible=true')
 const trend = (page: Page) => page.getByText('Trend', { exact: true }).locator('visible=true')
 const logButton = (page: Page) => page.getByRole('button', { name: 'Log weight' })
-const hero = (page: Page) => page.getByText('Current weight', { exact: true }).locator('visible=true')
-const avg = (page: Page) => page.getByText('Avg', { exact: true }).locator('visible=true')
+const hero = (page: Page) => page.getByLabel(/^Current weight: /).locator('visible=true')
+const avg = (page: Page) => page.getByLabel(/^Avg: /).locator('visible=true')
 const box = async (l: ReturnType<Page['locator']>) => (await l.boundingBox())!
 
 async function firstEntryPath(page: Page) {
@@ -123,20 +123,20 @@ test('a window tall enough for the first page still pages in the rest', async ({
   await expect.poll(() => rows(page).count()).toBeGreaterThan(20)
 })
 
-test('at 390 it is one column: log, figures, trend, then history @mobile', async ({ page }) => {
+test('at 390 it is one column: figures, log, trend, then history @mobile', async ({ page }) => {
   await open(page, '/weight', 390, 844)
   const log = await box(logButton(page))
   const h = await box(hero(page))
   const chart = await box(trend(page))
-  expect(log.y).toBeLessThan(h.y)
-  expect(h.y).toBeLessThan(chart.y)
+  expect(h.y).toBeLessThan(log.y)
+  expect(log.y).toBeLessThan(chart.y)
   expect(Math.abs(h.x - chart.x)).toBeLessThan(40)
 })
 
 test('the detail is a centred column no wider than max-w-2xl at 1280', async ({ page }) => {
   const detail = await firstEntryPath(page)
   await open(page, detail, 1280)
-  const card = await box(page.getByText('Weight entry', { exact: true }).locator('..').locator('..').locator('..'))
+  const card = await box(page.getByRole('main'))
   expect(card.width).toBeLessThanOrEqual(672)
   const centre = SIDEBAR + (1280 - SIDEBAR) / 2
   expect(Math.abs(card.x + card.width / 2 - centre)).toBeLessThanOrEqual(2)
@@ -147,7 +147,7 @@ test('a row opens its entry, and Back returns to the list', async ({ page }) => 
   const href = (await rows(page).first().getAttribute('href'))!
   await rows(page).first().click()
   await expect(page).toHaveURL(new RegExp(`${href}$`))
-  await expect(page.getByText('Weight entry', { exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Delete entry' })).toBeVisible()
   await page.goBack()
   await expect(page).toHaveURL(/\/weight$/)
 })

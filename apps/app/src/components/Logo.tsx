@@ -1,13 +1,8 @@
 import Svg, { Path, Rect } from 'react-native-svg'
-import { BARBELL, type BarbellInk, type BarbellMarkData } from '@lyftr/shared'
+import { BARBELL, type BarbellInk, type BarbellMarkData } from '@liftjack/shared'
 
-// Renders a barbell mark from shared geometry. The coordinates used to live here AND in
-// web/src/components/BarbellSVG.tsx — the same path string and the same eight rects,
-// typed out twice — so they now come from packages/shared/src/brand/barbell.ts and this
-// file is only the react-native-svg half of the drawing.
-//
-// The colour props are kept as they were: AuthScaffold renders this all-white on the
-// panel and grey-plated elsewhere, so the palette has to stay per-call.
+// Draws a barbell mark of brand/barbell.ts. The colours stay per call: the sign-in page and the
+// failure mark use their own.
 export function BarbellMark({
   size = 34,
   mark = BARBELL,

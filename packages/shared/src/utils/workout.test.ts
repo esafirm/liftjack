@@ -1,4 +1,4 @@
-import { calcVolume, countWorkingSets, exerciseVolume, workoutDistance, muscleBalanceSets } from './workout'
+import { calcVolume, countWorkingSets, exerciseVolume, workoutDistance } from './workout'
 import type { Set, Workout } from '../types'
 
 const set = (over: Partial<Set> = {}): Set =>
@@ -9,8 +9,7 @@ describe('exerciseVolume', () => {
     expect(exerciseVolume([set(), set({ reps: 5, weight: 200 })])).toBe(2000)
   })
 
-  it('excludes warm-up sets, matching the backend filter', () => {
-    // backend/stores/workout.go: SUM(s.reps * s.weight) ... AND s.is_warmup = 0
+  it('excludes warm-up sets, matching the server', () => {
     expect(exerciseVolume([set(), set({ is_warmup: true, reps: 10, weight: 999 })])).toBe(1000)
   })
 
@@ -49,7 +48,7 @@ describe('countWorkingSets', () => {
   })
 
   it('excludes warm-ups, so the count agrees with the volume beside it', () => {
-    // A card showing "12 sets · 4,200 lb" where the volume came from 8 of them is a
+    // A card showing "12 sets, 4,200 lb" where the volume came from 8 of them is a
     // self-contradiction; whatever the filter is, both figures must apply it.
     const w = { exercises: [{ sets: [set(), set({ is_warmup: true })] }] } as Workout
     expect(countWorkingSets(w)).toBe(1)
@@ -88,15 +87,5 @@ describe('workout volume and distance by set kind', () => {
     } as unknown as Workout
     expect(workoutDistance(w)).toBe(6809)
     expect(workoutDistance(undefined)).toBe(0)
-  })
-})
-
-describe('muscle balance', () => {
-  it('muscle balance ignores distance_time exercises', () => {
-    const sets = [set(), set()]
-    expect(muscleBalanceSets({ exercise: { tracking_type: 'distance_time' }, sets } as never)).toBe(0)
-    expect(muscleBalanceSets({ exercise: { tracking_type: 'weight_reps' }, sets } as never)).toBe(2)
-    expect(muscleBalanceSets({ exercise: { tracking_type: 'weight_reps' }, sets: [set(), { ...set(), is_warmup: true }] } as never)).toBe(1)
-    expect(muscleBalanceSets({ exercise: undefined, sets: undefined } as never)).toBe(0)
   })
 })

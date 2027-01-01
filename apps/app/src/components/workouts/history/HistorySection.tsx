@@ -1,8 +1,8 @@
 import { Pressable, View } from 'react-native'
 import { router, type Href } from 'expo-router'
-import { formatNumber, formatSets, uiMessage, useTranslation, type Exercise, type ExerciseSummary } from '@lyftr/shared'
-import { AppText, Card, ErrorState, Skeleton, SkeletonStatRow, HistoryStatTile, interactive, linkProps } from '../../ui'
-import { Calendar, ChevronRight, Gauge, Trophy } from '../../ui/icons'
+import { formatNumber, formatSets, uiMessage, useTranslation, type Exercise, type ExerciseSummary } from '@liftjack/shared'
+import { AppText, Card, ErrorState, Skeleton, SkeletonStatRow, StatTile, interactive, linkProps } from '../../ui'
+import { ChevronRight } from '../../ui/icons'
 import { useTheme } from '../../../theme/useTheme'
 import { HistoryEmpty } from './HistoryEmpty'
 import { LastTimeRow } from './LastTimeRow'
@@ -20,10 +20,10 @@ function Tiles({ summary, unit }: { summary: ExerciseSummary; unit: string }) {
     ? { label: t('exercises.history.tiles.totalReps'), value: summary.bodyweight_records?.best_total_reps ? repsText(summary.bodyweight_records.best_total_reps.value) : '—' }
     : { label: t('exercises.history.tiles.estMax'), value: summary.est_1rm ? weightText(summary.est_1rm, unit) : '—' }
   return (
-    <View className="flex-row gap-2.5">
-      <HistoryStatTile icon={Trophy} label={t('exercises.history.tiles.bestSet')} value={bestSet} />
-      <HistoryStatTile icon={Gauge} tone="brand" label={second.label} value={second.value} />
-      <HistoryStatTile icon={Calendar} label={t('exercises.history.tiles.workouts')} value={formatNumber(summary.workouts, { decimals: 0 })} />
+    <View className="flex-row gap-4">
+      <StatTile label={t('exercises.history.tiles.bestSet')} value={bestSet} />
+      <StatTile label={second.label} value={second.value} />
+      <StatTile label={t('exercises.history.tiles.workouts')} value={formatNumber(summary.workouts, { decimals: 0 })} />
     </View>
   )
 }
@@ -35,12 +35,9 @@ function Recent({ summary, unit, listHref }: { summary: ExerciseSummary; unit: s
   const more = summary.workouts > rows.length
   const amount = formatNumber(summary.workouts, { decimals: 0 })
   return (
-    <Card className="rounded-2xl pb-1.5">
+    <Card>
       <View className="mb-2 flex-row items-center justify-between gap-2">
-        <View className="min-w-0 flex-1 flex-row items-center gap-2">
-          <Calendar size={20} color={accent} />
-          <AppText variant="heading" numberOfLines={1} className="shrink">{t('exercises.history.recent.title')}</AppText>
-        </View>
+        <AppText variant="heading" numberOfLines={1} className="min-w-0 flex-1">{t('exercises.history.recent.title')}</AppText>
         <AppText variant="caption" color="muted" className="text-[13px]">
           {summary.workouts === 1
             ? t('exercises.history.recent.soFar', { count: summary.workouts, amount })
@@ -63,8 +60,8 @@ function Recent({ summary, unit, listHref }: { summary: ExerciseSummary; unit: s
   )
 }
 
-// The block under an exercise's title: last time, three headline tiles, your progress, personal
-// records and recent workouts, or the one empty card. Its slot never changes: skeleton, error and
+// The block under an exercise's title: last time, three figures, your progress, personal
+// records and recent workouts, or the one invitation. Its slot never changes: skeleton, error and
 // content all sit in the same place.
 export function HistorySection({ exercise, unit, listHref }: { exercise: Exercise; unit: string; listHref: string }) {
   const { t } = useTranslation()
@@ -73,7 +70,7 @@ export function HistorySection({ exercise, unit, listHref }: { exercise: Exercis
   if (h.summary.status === 'loading') return <HistorySkeleton />
   if (h.summary.status === 'error') {
     return (
-      <Card className="rounded-2xl">
+      <Card>
         <ErrorState title={t('exercises.history.loadFailed')} message={uiMessage(h.summary.error)} onRetry={h.retry} />
       </Card>
     )
@@ -81,7 +78,7 @@ export function HistorySection({ exercise, unit, listHref }: { exercise: Exercis
   const summary = h.summary.data
   if (summary.workouts === 0) return <HistoryEmpty exercise={exercise} />
   return (
-    <View className="gap-4">
+    <View className="gap-6">
       {summary.last ? <LastTimeRow entry={summary.last} unit={unit} bodyweight={summary.bodyweight} /> : null}
       <Tiles summary={summary} unit={unit} />
       <ProgressCard summary={summary} unit={unit} range={h.range} onRange={h.setRange} progress={h.progress} onRetry={h.retryProgress} />
@@ -94,7 +91,7 @@ export function HistorySection({ exercise, unit, listHref }: { exercise: Exercis
 function HistorySkeleton() {
   const { t } = useTranslation()
   return (
-    <View className="gap-4" accessibilityLabel={t('exercises.history.loading')} accessibilityLiveRegion="polite">
+    <View className="gap-6" accessibilityLabel={t('exercises.history.loading')} accessibilityLiveRegion="polite">
       <Skeleton height={72} radius={16} />
       <SkeletonStatRow />
       <Skeleton height={380} radius={16} />

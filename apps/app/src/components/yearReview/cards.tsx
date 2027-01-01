@@ -3,10 +3,10 @@ import { View, useWindowDimensions } from 'react-native'
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import {
   busiestMonth, countsReps, dayToLocalDate, displayVolume, displayWeight, favouriteWeekday, formatDate, formatNumber, i18n,
-  palette, semanticInk, timeOfDay, usualHour, useTranslation, volumeComparison, weightShort, type YearReview,
-} from '@lyftr/shared'
+  palette, timeOfDay, usualHour, useTranslation, volumeComparison, weightShort, type YearReview,
+} from '@liftjack/shared'
 import { AppText, Card, Icon } from '../ui'
-import { ArrowRight, CalendarDays, Dumbbell, Moon, Award, Sparkles, Sun, Sunrise, Sunset, Trophy, Weight, type LucideIcon } from '../ui/icons'
+import { ArrowRight } from '../ui/icons'
 import { BodyHeatMap } from '../workouts/BodyHeatMap'
 import { muscleChipLabel } from '../../utils/exerciseUtils'
 import { useMotion } from '../../lib/useMotion'
@@ -49,17 +49,8 @@ function useTint() {
   return isDark ? palette.brand[300] : palette.brand[700]
 }
 
-// One tinted tile per card, so the seven read as different cards at a glance.
-function CardHeader({ icon, label }: { icon: LucideIcon; label: string }) {
-  const tint = useTint()
-  return (
-    <View className="flex-row items-center gap-3">
-      <View className="h-10 w-10 items-center justify-center rounded-xl bg-brand-500/15">
-        <Icon icon={icon} size={22} color={tint} />
-      </View>
-      <View className="flex-1"><Eyebrow>{label}</Eyebrow></View>
-    </View>
-  )
+function CardHeader({ label }: { label: string }) {
+  return <Eyebrow>{label}</Eyebrow>
 }
 
 // The card's content fades in and rises 12px when its turn comes. Off-screen cards wait
@@ -120,7 +111,7 @@ function CountUp({ to, format, active, children }: { to: number; format: (n: num
 
 function Stat({ text }: { text: string }) {
   return (
-    <View className="flex-1 justify-center rounded-2xl border border-surface-border p-3">
+    <View className="flex-1 justify-center py-2">
       <AppText variant="bodySemibold">{text}</AppText>
     </View>
   )
@@ -128,9 +119,7 @@ function Stat({ text }: { text: string }) {
 
 function Chip({ text }: { text: string }) {
   return (
-    <View className="rounded-full bg-brand-500/10 px-3 py-1.5">
-      <AppText variant="caption" className="font-sans-semibold">{text}</AppText>
-    </View>
+    <AppText color="secondary">{text}</AppText>
   )
 }
 
@@ -174,7 +163,7 @@ export function HelloCard({ review, name, weightUnit }: CardProps) {
   ]
   return (
     <View className="flex-1 gap-4">
-      <CardHeader icon={Sparkles} label={t('yearReview.hello.label')} />
+      <CardHeader label={t('yearReview.hello.label')} />
       <View className="flex-1 justify-center gap-3">
         <AppText
           variant="display"
@@ -238,7 +227,7 @@ export function HowOftenCard({ review, active = true }: CardProps) {
   const { t } = useTranslation()
   return (
     <View className="flex-1 gap-4">
-      <CardHeader icon={CalendarDays} label={t('yearReview.howOften.label')} />
+      <CardHeader label={t('yearReview.howOften.label')} />
       <Headline to={review.workouts} label={headlineLabel(t, 'yearReview.howOften.workouts', review.workouts)} active={active} />
       <View className="flex-row gap-2.5">
         <Stat text={t('yearReview.howOften.time', { value: hoursOf(review.duration_seconds) })} />
@@ -293,7 +282,7 @@ export function TotalCard({ review, weightUnit, active = true }: CardProps) {
   if (countsReps(review)) {
     return (
       <View className="flex-1 gap-4">
-        <CardHeader icon={Weight} label={t('yearReview.total.repsLabel')} />
+        <CardHeader label={t('yearReview.total.repsLabel')} />
         <Headline to={review.reps} label={headlineLabel(t, 'yearReview.total.reps', review.reps)} active={active} />
         <MonthBars
           year={review.year}
@@ -308,12 +297,12 @@ export function TotalCard({ review, weightUnit, active = true }: CardProps) {
   const unit = weightShort(weightUnit)
   return (
     <View className="flex-1 gap-4">
-      <CardHeader icon={Weight} label={t('yearReview.total.label')} />
+      <CardHeader label={t('yearReview.total.label')} />
       <CountUp to={displayVolume(review.volume_lbs, weightUnit)} format={big} active={active}>
         {(text) => <AppText variant="numeric" color="brand" className="text-[48px] leading-[54px]">{`${text} ${unit}`}</AppText>}
       </CountUp>
       {cmp ? (
-        <View className="rounded-2xl bg-brand-500/10 px-4 py-3" accessible accessibilityLabel={t('yearReview.total.compareLead', { object: t(`yearReview.total.compare.${cmp.key}`, { count: cmp.count }) })}>
+        <View className="border-t border-surface-border pt-4" accessible accessibilityLabel={t('yearReview.total.compareLead', { object: t(`yearReview.total.compare.${cmp.key}`, { count: cmp.count }) })}>
           <AppText variant="caption" color="secondary">{t('yearReview.total.compareIntro')}</AppText>
           <AppText variant="numeric" color="brand" className="text-[28px] leading-[34px]">{t(`yearReview.total.compare.${cmp.key}`, { count: cmp.count })}</AppText>
         </View>
@@ -331,18 +320,15 @@ export function TotalCard({ review, weightUnit, active = true }: CardProps) {
 export function TopLiftsCard({ review }: CardProps) {
   const { t } = useTranslation()
   const { fontScale } = useWindowDimensions()
-  const tint = useTint()
   const muscles = review.muscles ?? []
   const totalSets = muscles.reduce((n, m) => n + m.sets, 0)
   return (
     <View className="flex-1 gap-4">
-      <CardHeader icon={Dumbbell} label={t('yearReview.top.label')} />
+      <CardHeader label={t('yearReview.top.label')} />
       <View className="gap-2">
         {(review.top_exercises ?? []).slice(0, 3).map((e, i) => (
-          <View key={e.exercise_id} className="flex-row items-center gap-3 rounded-[14px] border border-surface-border px-3 py-2.5">
-            <View className="h-8 w-8 items-center justify-center rounded-[10px] bg-brand-500/15">
-              <AppText variant="subheading" style={{ color: tint }}>{String(i + 1)}</AppText>
-            </View>
+          <View key={e.exercise_id} className="flex-row items-center gap-3 border-b border-surface-border py-3">
+            <AppText variant="subheading" color="muted" className="w-5">{String(i + 1)}</AppText>
             <View className="flex-1">
               <AppText variant="bodySemibold" numberOfLines={2}>{e.name}</AppText>
               <AppText variant="caption" color="muted">{t('yearReview.top.workouts', { count: e.workouts, value: big(e.workouts) })}</AppText>
@@ -375,9 +361,6 @@ export function TopLiftsCard({ review }: CardProps) {
 
 export function RecordsCard({ review, weightUnit, active = true }: CardProps) {
   const { t } = useTranslation()
-  const { isDark } = useTheme()
-  const tint = useTint()
-  const tone = semanticInk[isDark ? 'dark' : 'light']
   const unit = weightShort(weightUnit)
   const w = (lbs: number) => formatNumber(displayWeight(lbs, weightUnit), { grouped: true })
   const { count, top } = review.records ?? { count: 0, top: [] }
@@ -385,18 +368,13 @@ export function RecordsCard({ review, weightUnit, active = true }: CardProps) {
   const hero = list.reduce<(typeof list)[number] | undefined>((best, r) => (!best || r.gain_lbs > best.gain_lbs ? r : best), undefined)
   const rest = list.filter((r) => r !== hero).slice(0, 2)
   const gain = (lbs: number) => (
-    <View className="self-start rounded-full bg-success-500/15 px-2.5 py-1">
-      <AppText variant="caption" className="font-sans-bold" style={{ color: tone.success }}>{`+${w(lbs)} ${unit}`}</AppText>
-    </View>
+    <AppText variant="bodySemibold">{`+${w(lbs)} ${unit}`}</AppText>
   )
   if (count === 0) {
     return (
       <View className="flex-1 gap-4">
-        <CardHeader icon={Trophy} label={t('yearReview.records.label')} />
+        <CardHeader label={t('yearReview.records.label')} />
         <View className="flex-1 items-center justify-center gap-4">
-          <View className="h-[72px] w-[72px] items-center justify-center rounded-[22px] bg-brand-500/15">
-            <Icon icon={Trophy} size={36} color={tint} />
-          </View>
           <AppText variant="body" color="secondary" className="text-center text-[17px]">{t('yearReview.records.none')}</AppText>
         </View>
       </View>
@@ -404,11 +382,11 @@ export function RecordsCard({ review, weightUnit, active = true }: CardProps) {
   }
   return (
     <View className="flex-1 gap-4">
-      <CardHeader icon={Trophy} label={t('yearReview.records.label')} />
+      <CardHeader label={t('yearReview.records.label')} />
       <Headline to={count} label={headlineLabel(t, 'yearReview.records.count', count)} active={active} />
       <View className="flex-1 gap-3">
         {hero ? (
-          <View className="gap-2 rounded-3xl bg-brand-500/10 p-5">
+          <View className="gap-2">
             <AppText variant="caption" color="muted" className="font-sans-semibold">{t('yearReview.records.biggest')}</AppText>
             <AppText variant="bodySemibold" className="text-xl" numberOfLines={2}>{hero.name}</AppText>
             <AppText variant="numeric" color="brand" className="text-[28px] leading-[34px]">{`${w(hero.before_lbs)} → ${w(hero.best_lbs)} ${unit}`}</AppText>
@@ -416,7 +394,7 @@ export function RecordsCard({ review, weightUnit, active = true }: CardProps) {
           </View>
         ) : null}
         {rest.map((r) => (
-          <View key={r.exercise_id} className="flex-row items-center justify-between gap-2 rounded-[14px] border border-surface-border p-3">
+          <View key={r.exercise_id} className="flex-row items-center justify-between gap-2 border-t border-surface-border py-3">
             <View className="flex-1">
               <AppText variant="bodySemibold" numberOfLines={2}>{r.name}</AppText>
               <AppText variant="caption" color="muted">{`${w(r.before_lbs)} → ${w(r.best_lbs)} ${unit}`}</AppText>
@@ -429,8 +407,6 @@ export function RecordsCard({ review, weightUnit, active = true }: CardProps) {
   )
 }
 
-const RHYTHM_ICON = { morning: Sunrise, midday: Sun, evening: Sunset, night: Moon } as const
-
 export function RhythmCard({ review }: CardProps) {
   const { t } = useTranslation()
   const bucket = timeOfDay(review.hours ?? [])
@@ -441,7 +417,7 @@ export function RhythmCard({ review }: CardProps) {
   const dayMax = Math.max(1, ...days)
   return (
     <View className="flex-1 gap-4">
-      <CardHeader icon={bucket ? RHYTHM_ICON[bucket] : Sun} label={t('yearReview.rhythm.label')} />
+      <CardHeader label={t('yearReview.rhythm.label')} />
       <View className="gap-2">
         {bucket ? <AppText variant="display" headingLevel={3} className="text-[34px] leading-[38px]">{t(`yearReview.rhythm.${bucket}`)}</AppText> : null}
         {bucket ? (
@@ -473,11 +449,9 @@ export function RhythmCard({ review }: CardProps) {
   )
 }
 
-function Tile({ value, label, icon }: { value: string; label: string; icon: LucideIcon }) {
-  const tint = useTint()
+function Tile({ value, label }: { value: string; label: string }) {
   return (
-    <View className="min-h-[96px] flex-1 justify-between rounded-2xl bg-brand-500/10 p-3.5">
-      <View className="items-end"><Icon icon={icon} size={18} color={tint} /></View>
+    <View className="min-h-[88px] flex-1 border-t border-surface-border pt-3">
       <View>
         <AppText variant="numeric" color="brand" className="text-[24px] leading-[28px]">{value}</AppText>
         <AppText variant="caption" className="mt-0.5 font-sans-semibold">{label}</AppText>
@@ -492,17 +466,17 @@ export function SummaryCard({ review, name, weightUnit }: CardProps) {
   const fav = (review.top_exercises ?? [])[0]
   const reps = countsReps(review)
   const tiles = [
-    { ...splitValue(tr, 'yearReview.summary.workouts', big(review.workouts), review.workouts), icon: CalendarDays },
+    { ...splitValue(tr, 'yearReview.summary.workouts', big(review.workouts), review.workouts) },
     reps
-      ? { ...splitValue(tr, 'yearReview.summary.reps', big(review.reps), review.reps), icon: Weight }
-      : { ...splitValue(tr, 'yearReview.summary.lifted', volumeText(review.volume_lbs, weightUnit)), icon: Weight },
-    { ...splitValue(tr, 'yearReview.summary.records', big(review.records?.count ?? 0), review.records?.count ?? 0), icon: Trophy },
-    { ...splitValue(tr, 'yearReview.summary.training', hoursOf(review.duration_seconds)), icon: Dumbbell },
+      ? { ...splitValue(tr, 'yearReview.summary.reps', big(review.reps), review.reps) }
+      : { ...splitValue(tr, 'yearReview.summary.lifted', volumeText(review.volume_lbs, weightUnit)) },
+    { ...splitValue(tr, 'yearReview.summary.records', big(review.records?.count ?? 0), review.records?.count ?? 0) },
+    { ...splitValue(tr, 'yearReview.summary.training', hoursOf(review.duration_seconds)) },
   ]
   const year = String(review.year)
   return (
     <View className="flex-1 gap-4">
-      <CardHeader icon={Award} label={name ? t('yearReview.summary.label', { name, year }) : year} />
+      <CardHeader label={name ? t('yearReview.summary.label', { name, year }) : year} />
       <AppText variant="display" headingLevel={3} className="text-[32px]">{t('yearReview.summary.title')}</AppText>
       <View className="flex-1 gap-2.5">
         <View className="flex-1 flex-row gap-2.5">
@@ -515,10 +489,10 @@ export function SummaryCard({ review, name, weightUnit }: CardProps) {
         </View>
       </View>
       {fav ? (
-        <Card className="rounded-2xl px-3.5 py-3">
+        <Card className="rounded-xl px-3.5 py-3">
           <AppText variant="caption" color="muted" className="font-sans-semibold">{t('yearReview.summary.favourite')}</AppText>
           <AppText variant="bodySemibold" className="mt-0.5 text-lg">
-            {`${fav.name} · ${t('yearReview.top.workouts', { count: fav.workouts, value: big(fav.workouts) })}`}
+            {`${fav.name}, ${t('yearReview.top.workouts', { count: fav.workouts, value: big(fav.workouts) })}`}
           </AppText>
         </Card>
       ) : null}

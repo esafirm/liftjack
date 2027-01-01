@@ -1,72 +1,18 @@
 import { useState } from 'react'
 import { Platform, View } from 'react-native'
 import { haptic } from '../../lib/haptics'
-import Svg, { Circle, G, Line, Path, Rect, Text as SvgText } from 'react-native-svg'
-import { formatDay, formatNumber, useTranslation } from '@lyftr/shared'
+import Svg, { Line, Path, Rect, Text as SvgText } from 'react-native-svg'
+import { formatDay, formatNumber, useTranslation } from '@liftjack/shared'
 import { AppText, ChartTooltip } from '../ui'
 import { useTheme } from '../../theme/useTheme'
 import { MACRO_COLORS } from './nutritionMeta'
 
-// react-native-svg reimplementations of the web Nutrition page's recharts/SVG widgets:
-//  • MacroRing  — the per-macro progress ring (web drew a raw <svg> ring already).
-//  • MacroHistoryChart — web's stacked AreaChart of protein/carbs/fat over time. Web
-//    reads a day's values via a hover tooltip; on mobile we expose the same data via
-//    tap-to-read (the pattern shipped on Weight / ExerciseDetail / Dashboard).
+// MacroHistoryChart: protein, carbs and fat over time, stacked, read by tap or by pointer.
 // Any NaN/Infinity reaching react-native-svg geometry crashes the native renderer, so
 // every value fed to a path/rect/circle is coerced through fin() first.
 
 const fin = (n: number) => (Number.isFinite(n) ? n : 0)
 const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi)
-
-// ── MacroRing ───────────────────────────────────────────────────────────────
-// Direct port of web Food.tsx <MacroRing/>: a 72×72 ring, r=30, stroke 5, rotated so
-// the fill starts at 12 o'clock; center % + "{value}g" and "{label} / {target}g" below.
-export function MacroRing({ value, target, color, label }: {
-  value: number; target: number; color: string; label: string
-}) {
-  const r = 30
-  const size = 72
-  const cx = size / 2
-  const circ = 2 * Math.PI * r
-  // No macro target set (0) is a real state — don't divide-by-1 and read a false 100%.
-  // Show an empty ring + "—" and drop the "/ 0g" goal suffix instead.
-  const hasTarget = fin(target) > 0
-  const pct = hasTarget ? clamp(fin(value) / fin(target), 0, 1) : 0
-
-  return (
-    <View className="flex-col items-center gap-1.5">
-      <View style={{ width: size, height: size, overflow: 'hidden' }}>
-        <Svg width={size} height={size}>
-          {/* Rotate -90° so the arc starts at 12 o'clock. A transform string, not originX/originY:
-              on web those become a `transform-origin` attribute React rejects as an invalid DOM property. */}
-          <G transform={`rotate(-90 ${cx} ${cx})`}>
-            <Circle cx={cx} cy={cx} r={r} fill="none" stroke={color} strokeOpacity={0.15} strokeWidth={5} />
-            <Circle
-              cx={cx}
-              cy={cx}
-              r={r}
-              fill="none"
-              stroke={color}
-              strokeWidth={5}
-              strokeLinecap="round"
-              strokeDasharray={`${circ}`}
-              strokeDashoffset={circ * (1 - pct)}
-            />
-          </G>
-        </Svg>
-        <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}>
-          <AppText variant="caption" style={{ color, fontVariant: ['tabular-nums'], fontWeight: '700' }}>
-            {hasTarget ? `${Math.round(pct * 100)}%` : '—'}
-          </AppText>
-        </View>
-      </View>
-      <View className="items-center">
-        <AppText variant="bodySemibold" style={{ fontVariant: ['tabular-nums'] }}>{Math.round(fin(value))}g</AppText>
-        <AppText variant="caption" color="muted" style={{ fontSize: 10 }}>{hasTarget ? `${label} / ${Math.round(fin(target))}g` : label}</AppText>
-      </View>
-    </View>
-  )
-}
 
 // ── Macro history stacked-area chart ──────────────────────────────────────────
 export interface MacroHistoryPoint { date: string; protein: number; carbs: number; fat: number }

@@ -1,6 +1,6 @@
 import { lazy, Suspense, type ComponentProps } from 'react'
 import { ActivityIndicator, Modal, View } from 'react-native'
-import { useTranslation } from '@lyftr/shared'
+import { useTranslation } from '@liftjack/shared'
 
 // Web: expo-camera loads only when Scan is pressed. Expo CLI splits a bundle at an async
 // import on web (docs.expo.dev/guides/customizing-metro, "Bundle splitting"), so the log

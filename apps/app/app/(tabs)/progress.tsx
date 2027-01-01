@@ -4,7 +4,7 @@ import { useFocusEffect } from 'expo-router'
 import {
   displayWeight, entryDay, formatDay, formatNumber, trackingTypeOf, uiMessage, useTranslation, weightShort,
   type ProgressLift, type TrainingProgress, type UiMessage, type WeightLog,
-} from '@lyftr/shared'
+} from '@liftjack/shared'
 import { AppText, Button, ErrorState, Menu, Screen, scrollBleed, Skeleton, Toast } from '../../src/components/ui'
 import { ChevronDown, CloudOff } from '../../src/components/ui/icons'
 import { PlainRow } from '../../src/components/ui/PlainRow'
@@ -16,7 +16,7 @@ import { MuscleFigures } from '../../src/components/workouts/MuscleFigures'
 import { useBigSize } from '../../src/components/workouts/gym/BigEffort'
 import { effortLine, effortParts } from '../../src/components/workouts/gym/effort'
 import { useSessionPillInset } from '../../src/components/workouts/SessionPill'
-import { client, useSettingsStore } from '../../src/lib/lyftr'
+import { client, useSettingsStore } from '../../src/lib/liftjack'
 import { useSections } from '../../src/lib/sections'
 import { useBreakpoint } from '../../src/lib/useBreakpoint'
 import { useTheme } from '../../src/theme/useTheme'
@@ -208,7 +208,7 @@ export default function Progress() {
   ) : null
 
   return (
-    <Screen maxWidth="wide" className="px-7">
+    <Screen maxWidth="wide">
       <ScrollView
         style={scrollBleed}
         showsVerticalScrollIndicator={false}

@@ -1,7 +1,7 @@
 import mockAsyncStorage from '@react-native-async-storage/async-storage/jest/async-storage-mock'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native'
-import { i18n, type FoodLog, type FoodOutboxEntry } from '@lyftr/shared'
-import * as lyftr from '../../lib/lyftr'
+import { i18n, type FoodLog, type FoodOutboxEntry } from '@liftjack/shared'
+import * as app from '../../lib/liftjack'
 import { CopyDaySheet } from './CopyDaySheet'
 
 jest.mock('@react-native-async-storage/async-storage', () => mockAsyncStorage)
@@ -11,12 +11,12 @@ jest.mock('react-native-safe-area-context', () => ({
   SafeAreaProvider: ({ children }: { children: unknown }) => children,
 }))
 // The reachability probe behind a flush: the server answers and dedups.
-jest.mock('@lyftr/shared', () => ({
-  ...jest.requireActual('@lyftr/shared'),
+jest.mock('@liftjack/shared', () => ({
+  ...jest.requireActual('@liftjack/shared'),
   probeServer: jest.fn(async () => ({ ok: true, info: { log_client_id: true } })),
 }))
 
-const { client, useAuthStore, useLogOutbox } = lyftr
+const { client, useAuthStore, useLogOutbox } = app
 // A third of a serving, with figures no 0.1 rounding would give back.
 const oats = {
   id: 3, name: 'Oats', brand: 'B', meal: 'breakfast', calories: 126.67, protein: 4.33, carbs: 22.25, fat: 2.31, fiber: 3.37,

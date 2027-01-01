@@ -3,7 +3,7 @@ import { Modal, Pressable, StyleSheet, View } from 'react-native'
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 import { CameraView, useCameraPermissions } from 'expo-camera'
 import * as Haptics from 'expo-haptics'
-import { useTranslation } from '@lyftr/shared'
+import { useTranslation } from '@liftjack/shared'
 import { AlertCircle, X } from '../ui/icons'
 import { AppText, Button } from '../ui'
 import { useTheme } from '../../theme/useTheme'
@@ -13,18 +13,15 @@ interface Props {
   onClose: () => void
 }
 
-// Native equivalent of web components/BarcodeScanner (react-zxing): a full-screen
-// camera that resolves the first decoded EAN/UPC barcode exactly once, then hands the
-// code back to LogFood (→ foodAPI.barcode). Web buzzed via navigator.vibrate on a hit;
-// here that's a success haptic. Rendered inside a Modal so it fully covers the tab bar.
+// A full-screen camera that resolves the first decoded EAN/UPC barcode exactly once, then hands
+// the code back to the food log. Rendered inside a Modal so it fully covers the tab bar.
 export function BarcodeScanner({ onResult, onClose }: Props) {
   const { t } = useTranslation()
   const { colors } = useTheme()
   const [permission, requestPermission] = useCameraPermissions()
   const resolvedRef = useRef(false)
 
-  // Ask once as soon as we mount without a decision yet (mirrors the web flow, where
-  // opening the scanner triggers the browser camera prompt).
+  // Ask once as soon as we mount without a decision yet.
   useEffect(() => {
     if (permission && !permission.granted && permission.canAskAgain) requestPermission()
   }, [permission, requestPermission])

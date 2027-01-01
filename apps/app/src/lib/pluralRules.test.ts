@@ -20,11 +20,11 @@ describe('Intl.PluralRules on a runtime without it', () => {
     const errors = jest.spyOn(console, 'error').mockImplementation(() => {})
     const warns = jest.spyOn(console, 'warn').mockImplementation(() => {})
 
-    let shared: typeof import('@lyftr/shared')
+    let shared: typeof import('@liftjack/shared')
     /* eslint-disable @typescript-eslint/no-require-imports */
     jest.isolateModules(() => {
       require('./polyfills')
-      shared = require('@lyftr/shared')
+      shared = require('@liftjack/shared')
     })
 
     /* eslint-enable @typescript-eslint/no-require-imports */
@@ -32,9 +32,9 @@ describe('Intl.PluralRules on a runtime without it', () => {
 
     const { i18n } = shared!
     await i18n.changeLanguage('es')
-    const t = (count: number) => i18n.t('settings.library.refreshed', { count, amount: String(count) })
-    expect(t(1)).toBe('Se actualizó 1 ejercicio')
-    expect(t(2)).toBe('Se actualizaron 2 ejercicios')
+    const t = (count: number) => i18n.t('common.count.exercises', { count })
+    expect(t(1)).toBe('1 ejercicio')
+    expect(t(2)).toBe('2 ejercicios')
     // The polyfill lists the same es categories as Node's ICU, so the catalog guard's key
     // set is right on device. (Its `many` rule is older and does not fire for 1000000 the
     // way Node's does; that gap is a known difference, not something to pin here.)

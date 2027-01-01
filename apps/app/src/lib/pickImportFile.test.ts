@@ -1,7 +1,7 @@
 import { Platform } from 'react-native'
 import { pickImportFile } from './pickImportFile'
 import { pickImportFile as pickWeb } from './pickImportFile.web'  // eslint-disable-line import/no-duplicates
-import { apiErrorMessage } from '@lyftr/shared'
+import { apiErrorMessage } from '@liftjack/shared'
 
 const mockGet = jest.fn()
 jest.mock('./documentModules', () => ({ loadDocumentPicker: async () => ({ getDocumentAsync: (...a: unknown[]) => mockGet(...a) }) }))

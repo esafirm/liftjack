@@ -2,8 +2,6 @@ import type { Db } from './db.ts'
 
 /**
  * Each entry runs once, in order. Never change one that was deployed: add another.
- * The first is the schema the self-hosted server had after all its migrations, without the tables
- * of its catalog sync (the catalog ships with the app) and with photos as rows instead of files.
  */
 const MIGRATIONS: string[] = [
   `

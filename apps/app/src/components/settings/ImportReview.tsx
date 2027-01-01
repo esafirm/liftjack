@@ -7,11 +7,10 @@ import {
   importErrorMessage, isSkippedWarning, initialChoices, previewErrorMessage, previewOptions, resultSummary, reviewBlockers, useTranslation, warningText,
   type ImportBlocker, type ImportDateOrder, type ImportPreviewExercise, type ImportResult, type ImportUnit, type ResultSummary,
   type ReviewChoices, type RowChoice,
-} from '@lyftr/shared'
+} from '@liftjack/shared'
 import { ActivityIndicator } from 'react-native'
-import { Alert, AppText, Card, FieldHeader, FormPage, IconTileGroup, RequiredLegend, useDiscardGuard } from '../ui'
-import { CalendarDays, Scale } from '../ui/icons'
-import { client } from '../../lib/lyftr'
+import { Alert, AppText, Card, FieldHeader, FormPage, IconTileGroup, useDiscardGuard } from '../ui'
+import { client } from '../../lib/liftjack'
 import { useImportDraft } from '../../stores/importDraft'
 import { useTheme } from '../../theme/useTheme'
 import { ExercisePicker } from '../workouts/ExercisePicker'
@@ -23,7 +22,7 @@ import { ImportResultView } from './ImportResultView'
 import { ImportRunning } from './ImportRunning'
 import { ImportSummaryCard } from './ImportSummaryCard'
 
-const KEEP_AWAKE_TAG = 'lyftr-import'
+const KEEP_AWAKE_TAG = 'liftjack-import'
 const SCROLL_MARGIN = 12
 const FLASH_MS = 1600
 const UNMAPPED = 'IMPORT_EXERCISES_UNMAPPED'
@@ -240,12 +239,11 @@ export function ImportReview() {
             <View className="gap-2" onLayout={placeAsk}>
               <View className="flex-row items-center justify-between gap-3">
                 <AppText variant="heading">{t('settings.data.import.ask.title')}</AppText>
-                <RequiredLegend />
               </View>
               <Card className="gap-4">
                 {asked.unit ? (
                   <View className={ring('unit')} onLayout={placeUnit}>
-                    <FieldHeader icon={Scale} label={t('settings.data.import.unit.label')} required />
+                    <FieldHeader label={t('settings.data.import.unit.label')} required />
                     <IconTileGroup
                       label={t('settings.data.import.unit.label')}
                       options={[{ value: 'kg', label: t('settings.data.import.unit.kg') }, { value: 'lb', label: t('settings.data.import.unit.lb') }]}
@@ -258,7 +256,7 @@ export function ImportReview() {
                 {asked.unit && asked.dateOrder ? <View className="h-px bg-surface-border" /> : null}
                 {asked.dateOrder ? (
                   <View className={ring('date_order')} onLayout={placeDateOrder}>
-                    <FieldHeader icon={CalendarDays} label={t('settings.data.import.dateOrder.label')} required />
+                    <FieldHeader label={t('settings.data.import.dateOrder.label')} required />
                     <IconTileGroup
                       label={t('settings.data.import.dateOrder.label')}
                       options={[{ value: 'dmy', label: t('settings.data.import.dateOrder.dmy') }, { value: 'mdy', label: t('settings.data.import.dateOrder.mdy') }]}

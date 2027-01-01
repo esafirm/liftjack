@@ -1,7 +1,7 @@
 import mockAsyncStorage from '@react-native-async-storage/async-storage/jest/async-storage-mock'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
-import { blankSessionSet, i18n, type ActiveSession, type ExerciseSummary } from '@lyftr/shared'
-import { client, useSettingsStore, useWorkoutSession } from '../../lib/lyftr'
+import { blankSessionSet, i18n, type ActiveSession, type ExerciseSummary } from '@liftjack/shared'
+import { client, useSettingsStore, useWorkoutSession } from '../../lib/liftjack'
 import { ActiveExerciseCard } from './ActiveExerciseCard'
 import { GymModeWorkout } from './GymModeWorkout'
 
@@ -14,8 +14,8 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
   SafeAreaView: ({ children }: { children: unknown }) => children,
 }))
-jest.mock('@lyftr/shared', () => ({
-  ...jest.requireActual('@lyftr/shared'),
+jest.mock('@liftjack/shared', () => ({
+  ...jest.requireActual('@liftjack/shared'),
   useServerInfoFor: () => ({ exercise_history: true }),
 }))
 

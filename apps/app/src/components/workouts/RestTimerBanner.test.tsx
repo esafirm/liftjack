@@ -1,6 +1,6 @@
 import { act, render, screen } from '@testing-library/react-native'
-import { i18n, type ActiveSession } from '@lyftr/shared'
-import { useWorkoutSession } from '../../lib/lyftr'
+import { i18n, type ActiveSession } from '@liftjack/shared'
+import { useWorkoutSession } from '../../lib/liftjack'
 import { RestTimerBanner } from './RestTimerBanner'
 
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -36,7 +36,7 @@ it('names the next exercise when the next step is a superset partner', async () 
   useWorkoutSession.getState().startRest(60, 0, 0)
   await render(<RestTimerBanner />)
   await act(async () => {})
-  expect(screen.getByText('Set 1 done · Row next')).toBeTruthy()
+  expect(screen.getByText('Set 1 done, Row next')).toBeTruthy()
 })
 
 it('keeps the set number for an exercise outside a superset', async () => {
@@ -44,7 +44,7 @@ it('keeps the set number for an exercise outside a superset', async () => {
   useWorkoutSession.getState().startRest(60, 0, 0)
   await render(<RestTimerBanner />)
   await act(async () => {})
-  expect(screen.getByText('Set 1 done · set 2 next')).toBeTruthy()
+  expect(screen.getByText('Set 1 done, set 2 next')).toBeTruthy()
 })
 
 it('shows a round-done chip once every member has done the round', async () => {
@@ -70,5 +70,5 @@ it('names a warm-up and the working set after it by their own numbers', async ()
   useWorkoutSession.getState().startRest(60, 0, 0)
   await render(<RestTimerBanner />)
   await act(async () => {})
-  expect(screen.getByText('Warm-up 1 done · set 1 next')).toBeTruthy()
+  expect(screen.getByText('Warm-up 1 done, set 1 next')).toBeTruthy()
 })

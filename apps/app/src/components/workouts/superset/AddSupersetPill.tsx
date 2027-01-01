@@ -1,5 +1,5 @@
 import { Pressable, View } from 'react-native'
-import { useTranslation } from '@lyftr/shared'
+import { useTranslation } from '@liftjack/shared'
 import { AppText } from '../../ui'
 import { Icon } from '../../ui/Icon'
 import { Plus } from '../../ui/icons'
@@ -35,7 +35,7 @@ export function AddSupersetPill({ aName, bName, onPress, disabled = false }: Add
         className={`items-center justify-center ${disabled ? 'opacity-40' : ''} ${hit.outer} ${interactive('', { disabled })}`}
       >
         <View
-          className={`h-8 flex-row items-center justify-center gap-1 rounded-full border border-brand-500/40 bg-brand-500/10 px-3 group-hover/hit:bg-brand-500/20 ${hit.inner}`}
+          className={`h-8 flex-row items-center justify-center gap-1 rounded-xl bg-surface-muted px-3 group-hover/hit:bg-brand-500/20 ${hit.inner}`}
         >
           <Icon icon={Plus} size={14} color={accent} strokeWidth={2.6} />
           <AppText variant="caption" className="font-sans-bold" style={{ color: accent }}>{t('workouts.superset.addPill')}</AppText>

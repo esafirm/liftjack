@@ -13,8 +13,8 @@ jest.mock('react-native-safe-area-context', () => ({
 }))
 jest.mock('../../lib/pickImportFile', () => ({ pickImportFile: jest.fn() }))
 
-import type { ImportPreview } from '@lyftr/shared'
-import { client } from '../../lib/lyftr'
+import type { ImportPreview } from '@liftjack/shared'
+import { client } from '../../lib/liftjack'
 import { pickImportFile } from '../../lib/pickImportFile'
 import { useImportDraft } from '../../stores/importDraft'
 import { ImportSection } from './ImportSection'

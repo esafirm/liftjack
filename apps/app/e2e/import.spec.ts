@@ -32,8 +32,8 @@ test('import a CSV, create the unknown exercise, find the workouts, and a second
   await page.setViewportSize({ width: 390, height: 844 })
   await pickFile(page)
 
-  await expect(page.getByLabel('2 Workouts', { exact: true })).toBeVisible()
-  await expect(page.getByLabel('5 Sets', { exact: true })).toBeVisible()
+  await expect(page.getByLabel('Workouts: 2', { exact: true })).toBeVisible()
+  await expect(page.getByLabel('Sets: 5', { exact: true })).toBeVisible()
   const importBtn = primary(page, 'Import 2 workouts')
   // The file names no unit and one exercise is unknown: neither is guessed for the person.
   await expect(importBtn).toBeDisabled()

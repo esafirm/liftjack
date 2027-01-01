@@ -1,7 +1,7 @@
-import { DEFAULT_TRACKING_TYPE, TRACKING_TYPES, linesToText, type TrackingType } from '@lyftr/shared'
+import { DEFAULT_TRACKING_TYPE, TRACKING_TYPES, linesToText, type TrackingType } from '@liftjack/shared'
 
 export const MAX_SECONDARY_MUSCLES = 10
-// The server's limits on instructions (backend/models/steps.go), counted in characters as it does.
+// The server's limits on instructions, counted in characters as it does.
 export const MAX_STEPS = 30
 export const MAX_STEP_LENGTH = 300
 export const MAX_STEPS_TEXT = 2000
@@ -22,13 +22,13 @@ export interface CustomExerciseErrors {
   trackingType?: 'unknown'
 }
 
-// What the server picks for a category (backend/stores/tracking_type.go DefaultTrackingType), so the
+// What the server picks for a category, so the
 // form can start from the same answer until the user chooses.
 export const categoryTrackingType = (category: string): TrackingType =>
   category === 'cardio' ? 'distance_time' : category === 'stretching' ? 'time' : DEFAULT_TRACKING_TYPE
 
 // What a custom exercise needs before it can be sent, held to what the server checks
-// (backend/controllers/exercises.go: a name without control characters, steps within the
+// (a name without control characters, steps within the
 // count and length limits). The cap on other
 // muscles is the picker's `max`, from MAX_SECONDARY_MUSCLES, so it never needs an error here.
 // The form and its tests share this.

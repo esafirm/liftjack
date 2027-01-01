@@ -6,10 +6,11 @@ interface Props extends ViewProps {
   className?: string
 }
 
-// Card — raised surface with border, mirrors the web `.card` primitive.
+// A section of a page: a hairline above and nothing around it. The gap between sections is the
+// page's own.
 export function Card({ children, className = '', ...rest }: Props) {
   return (
-    <View className={`bg-surface-raised border border-surface-border rounded-2xl p-4 ${className}`} {...rest}>
+    <View className={`border-t border-surface-border pt-5 ${className}`} {...rest}>
       {children}
     </View>
   )

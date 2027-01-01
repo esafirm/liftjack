@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
-import { EXERCISE_PAGE_SIZE, exerciseFilterGroups, parseFilters } from '@lyftr/shared'
-import type { Exercise } from '@lyftr/shared'
+import { EXERCISE_PAGE_SIZE, exerciseFilterGroups, parseFilters } from '@liftjack/shared'
+import type { Exercise } from '@liftjack/shared'
 
 const mockPush = jest.fn()
 const mockSetParams = jest.fn()
@@ -29,7 +29,7 @@ jest.mock('./CustomBadge', () => {
 const mockMy = jest.fn()
 jest.mock('../../hooks/useMyExercises', () => ({ useMyExercises: (...a: unknown[]) => mockMy(...a) }))
 
-import { client } from '../../lib/lyftr'
+import { client } from '../../lib/liftjack'
 import { ExerciseBrowser } from './ExerciseBrowser'
 
 const bench: Exercise = {

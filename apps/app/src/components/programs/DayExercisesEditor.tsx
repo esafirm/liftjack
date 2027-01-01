@@ -1,15 +1,14 @@
 import { useState } from 'react'
-import { Pressable, Text, View } from 'react-native'
-import { Dumbbell, Plus } from '../ui/icons'
+import { View } from 'react-native'
+import { Plus } from '../ui/icons'
 import {
   moveItem, normaliseSupersets, occurrenceKeys, useTranslation, type Exercise,
-} from '@lyftr/shared'
+} from '@liftjack/shared'
 import { Button, EmptyState } from '../ui'
 import { ExerciseFormList } from '../workouts/ExerciseFormCard'
 import { ExercisePicker } from '../workouts/ExercisePicker'
 import { ReorderButton, ReorderExercisesSheet } from '../workouts/ReorderExercisesSheet'
 import { useStableCallback } from '../../hooks/useStableCallback'
-import { useTheme } from '../../theme/useTheme'
 import type { DayExerciseDraft } from './types'
 
 interface Props {
@@ -22,15 +21,11 @@ interface Props {
   inputAccessoryViewID?: string
 }
 
-// The per-exercise editing UI (name/notes/rest/target sets), unchanged from the
-// pre-multi-day flat editor (ExerciseFormCard) — just parameterized so each Day in
-// ProgramDaysEditor owns its own instance instead of the screen owning one flat
-// exercises array. Port of web/components/programs/DayExercisesEditor.tsx.
+// The exercises of one program day: name, notes, rest and target sets.
 export function DayExercisesEditor({
   exercises, onChange, pickerExercises, onCacheExercise, unit, restSecondsDefault, inputAccessoryViewID,
 }: Props) {
   const { t } = useTranslation()
-  const { accent } = useTheme()
   const [showPicker, setShowPicker] = useState(false)
   const [showReorder, setShowReorder] = useState(false)
 
@@ -95,9 +90,7 @@ export function DayExercisesEditor({
       </View>
 
       {exercises.length === 0 ? (
-        <View className="rounded-2xl border border-dashed border-surface-border">
-          <EmptyState compact icon={Dumbbell} title={t('programs.form.dayEditor.emptyTitle')} subtitle={t('programs.form.dayEditor.emptySubtitle')} />
-        </View>
+        <EmptyState compact title={t('programs.form.dayEditor.emptyTitle')} subtitle={t('programs.form.dayEditor.emptySubtitle')} />
       ) : (
         <View className="gap-4">
           <ExerciseFormList
@@ -114,15 +107,13 @@ export function DayExercisesEditor({
             onRestChange={setExRest}
             inputAccessoryViewID={inputAccessoryViewID}
           />
-          <Pressable
-            accessibilityRole="button"
+          <Button
+            variant="secondary"
+            icon={Plus}
+            title={t('common.addExercise')}
             accessibilityLabel={t('workouts.form.addExerciseLabel')}
             onPress={() => setShowPicker(true)}
-            className="h-11 flex-row items-center justify-center gap-1.5 rounded-2xl border border-dashed border-surface-border active:opacity-60"
-          >
-            <Plus size={14} color={accent} />
-            <Text className="font-sans-semibold text-xs" style={{ color: accent }}>{t('common.addExercise')}</Text>
-          </Pressable>
+          />
         </View>
       )}
 

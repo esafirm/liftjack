@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { useTranslation, type StarterDay, type StarterExercise } from '@lyftr/shared'
+import { useTranslation, type StarterDay, type StarterExercise } from '@liftjack/shared'
 
 // The names and notes of a starter program, in the app's language. They are saved with the
 // program, which is the person's own from then on.

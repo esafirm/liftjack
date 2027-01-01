@@ -1,5 +1,5 @@
 import { Redirect } from 'expo-router'
-import { useAuthStore } from '../src/lib/lyftr'
+import { useAuthStore } from '../src/lib/liftjack'
 
 // An unknown path is a stale link, not an error page. The root layout holds the app on its
 // loader until auth has hydrated, so the flag read here is settled.

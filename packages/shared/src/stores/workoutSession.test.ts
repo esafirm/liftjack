@@ -84,7 +84,7 @@ describe('workoutSession rest timer (ephemeral)', () => {
     expect(store().restEndsAt).not.toBeNull()
   })
 
-  it('adjustRest to 0 while paused finishes the rest (no stuck 0:00 · paused)', () => {
+  it('adjustRest to 0 while paused finishes the rest (no stuck 0:00, paused)', () => {
     const { store } = setup()
     store().startRest(10, 0, 0)
     store().pauseRest()
@@ -194,7 +194,7 @@ describe('workoutSession buildPayload — auto-progression (#40)', () => {
     expect(payload.program_day_id).toBe(3)
     expect(payload.exercises[0].sets[0].program_set_id).toBe(11)
     expect(payload.exercises[0].sets[1].program_set_id).toBe(12)
-    // logged actuals are what the backend compares against the target
+    // logged actuals are what the server compares against the target
     expect(payload.exercises[0].sets[0].weight).toBe(105)
     expect(payload.exercises[0].sets[1].reps).toBe(6)
   })
@@ -402,7 +402,7 @@ describe('workoutSession hydrate (async storage adaptation)', () => {
   // Valid JSON of the WRONG SHAPE used to sail past the JSON.parse try/catch and kill
   // the first consumer that walked it — a white screen on boot, still signed in, with
   // no in-app way out (a user cannot clear their own localStorage). Each of these was
-  // reproduced against the running web app before the guard went in.
+  // reproduced against the running app before the guard went in.
   it.each([
     ['a bare string', '"hello"'],
     ['an array', '[1,2,3]'],

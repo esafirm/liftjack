@@ -1,4 +1,4 @@
-import { displayVolume, displayWeight, formatNumber, i18n, weightShort, type ExerciseMetric } from '@lyftr/shared'
+import { displayVolume, displayWeight, formatNumber, i18n, weightShort, type ExerciseMetric } from '@liftjack/shared'
 
 // Words and figures for the history block. Server values are lbs (or reps); `unit` is the user's
 // weight_unit. Looked up when called, so callers render under useTranslation() to follow a language switch.

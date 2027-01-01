@@ -96,8 +96,8 @@ test.describe('Workouts', () => {
 
   test('workout list shows volume in correct unit', async ({ page }) => {
     // The seeded workout logged 10 x 135, so its card carries a volume in the account's unit
-    // (a fresh account defaults to lb). The volume sits beside the card's link, not inside it.
-    await expect(page.getByText('1,350 lb', { exact: true })).toBeVisible()
+    // (a fresh account defaults to lb). It reads "1 exercise, 1,350 lb".
+    await expect(page.getByText(/, 1,350 lb$/)).toBeVisible()
   })
 
   test('delete workout shows confirm dialog', async ({ page }) => {
@@ -157,7 +157,7 @@ test.describe('Workouts', () => {
     try {
       await page.goto('/workouts')
       // 1,350 lb is about 612 kg; no card may still say lb.
-      await expect(page.getByText(/^6\d\d kg$/)).toBeVisible()
+      await expect(page.getByText(/, 6\d\d kg$/)).toBeVisible()
       await expect(page.getByText(/ lb$/)).toHaveCount(0)
     } finally {
       await page.goto('/settings')
@@ -272,7 +272,7 @@ test.describe('Workouts', () => {
 
       // 8 x 100 lb = 800, not the three-set 2,400.
       await page.goto(`/workouts/${saved[0].id}`)
-      await expect(page.getByRole('heading', { name: '800 lb', exact: true })).toBeVisible()
+      await expect(page.getByText('800 lb', { exact: true }).first()).toBeVisible()
     } finally {
       for (const w of await savedPartials(request)) await request.delete(`${API}/workouts/${w.id}`, { headers })
     }
@@ -300,12 +300,6 @@ test.describe('Workouts', () => {
     }
   })
 
-  // /workout/active and /workout/start moved under /workouts (C09). Old bookmarks and the
-  // installed PWA's start URL must keep landing on the same screen.
-  test('the old /workout/active URL redirects to /workouts/active', async ({ page }) => {
-    await page.goto('/workout/active')
-    await expect(page).toHaveURL(/\/workouts\/active$/)
-  })
 })
 
 // -- Gym Mode (active workout route, alternative layout) ---------------------------------

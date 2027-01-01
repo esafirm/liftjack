@@ -1,7 +1,7 @@
 import { renderHook, act } from '@testing-library/react-native'
-import { useFavorites, type SavedFood } from '@lyftr/shared'
+import { useFavorites, type SavedFood } from '@liftjack/shared'
 
-// The hook lives in @lyftr/shared, whose plain-node jest has no React renderer; the suite
+// The hook lives in @liftjack/shared, whose plain-node jest has no React renderer; the suite
 // runs here, where @testing-library/react-native provides one.
 
 const OATS: SavedFood = {

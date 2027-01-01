@@ -1,4 +1,4 @@
-import { BARBELL_DROPPED } from '@lyftr/shared'
+import { BARBELL_DROPPED } from '@liftjack/shared'
 import { BarbellMark } from '../Logo'
 
 // The mark for "we could not load this": the barbell after the lift is over — bar tilted

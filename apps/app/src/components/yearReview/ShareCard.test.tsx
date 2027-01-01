@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react-native'
 import { ShareCard } from './ShareCard'
 import { CARD_KINDS, type CardKind } from './types'
-import type { YearReview } from '@lyftr/shared'
+import type { YearReview } from '@liftjack/shared'
 
 // en-US: the catalog language the test runner initialises with.
 const review: YearReview = {

@@ -1,5 +1,5 @@
 {
-  "//": "Superset group cases shared by packages/shared (supersets.test.ts) and backend (stores + controllers tests), so the TS and Go rules cannot drift. input/normalised are per-row superset_group values in row order (null = not in a superset). contiguous = every non-null label occupies one unbroken run; the server rejects false with SUPERSET_NOT_CONTIGUOUS, the client splits instead. normalised for a contiguous case is what both sides must produce; for a non-contiguous case it is the client's split result.",
+  "//": "Superset group cases shared by packages/shared (supersets.test.ts) and apps/api, so that both sides keep the same rules. input/normalised are per-row superset_group values in row order (null = not in a superset). contiguous = every non-null label occupies one unbroken run; the server rejects false with SUPERSET_NOT_CONTIGUOUS, the client splits instead. normalised for a contiguous case is what both sides must produce; for a non-contiguous case it is the client's split result.",
   "cases": [
     { "name": "empty", "input": [], "normalised": [], "contiguous": true },
     { "name": "no groups", "input": [null, null], "normalised": [null, null], "contiguous": true },

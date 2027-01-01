@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Pressable, View } from 'react-native'
-import { apiErrorMessage, trackingTypeOf, useTranslation, type Exercise, type TrackingType } from '@lyftr/shared'
-import { Timer } from '../ui/icons'
+import { apiErrorMessage, trackingTypeOf, useTranslation, type Exercise, type TrackingType } from '@liftjack/shared'
 import { AppText, ConfirmSheet, IconTileGroup } from '../ui'
 import { interactive, TOUCH_MIN } from '../ui/interaction'
-import { client } from '../../lib/lyftr'
+import { client } from '../../lib/liftjack'
 import { TRACKING_TYPE_OPTIONS } from './exerciseOptions'
 
 interface Props {
@@ -44,7 +43,6 @@ export function TrackingTypeSheet({ exercise, open, onClose, onChanged }: Props)
   return (
     <ConfirmSheet
       open={open}
-      icon={Timer}
       title={t('exercises.tracking.sheetTitle')}
       message={exercise.name}
       confirmLabel={t('common.save')}

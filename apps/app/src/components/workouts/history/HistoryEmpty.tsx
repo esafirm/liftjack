@@ -1,8 +1,7 @@
 import { router, type Href } from 'expo-router'
-import { defaultWorkoutName, useTranslation, type Exercise } from '@lyftr/shared'
+import { defaultWorkoutName, useTranslation, type Exercise } from '@liftjack/shared'
 import { Button, Card, EmptyState } from '../../ui'
-import { TrendingUp } from '../../ui/icons'
-import { useWorkoutSession } from '../../../lib/lyftr'
+import { useWorkoutSession } from '../../../lib/liftjack'
 import { newSessionExercise } from '../../../lib/sessionExercise'
 
 // What the button does depends on the workout in progress: none, so start one with this exercise;
@@ -26,10 +25,9 @@ export function HistoryEmpty({ exercise }: { exercise: Exercise }) {
   const { t } = useTranslation()
   const start = useStartWithExercise(exercise)
   return (
-    <Card className="rounded-2xl">
+    <Card>
       <EmptyState
         compact
-        icon={TrendingUp}
         title={t('exercises.history.empty.title')}
         subtitle={t('exercises.history.empty.body')}
         action={<Button title={t(start.labelKey)} onPress={start.run} />}

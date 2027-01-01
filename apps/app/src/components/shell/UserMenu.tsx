@@ -1,9 +1,9 @@
 import { View } from 'react-native'
 import { router } from 'expo-router'
-import { nameInitial, useTranslation } from '@lyftr/shared'
+import { nameInitial, useTranslation } from '@liftjack/shared'
 import { AppText, Icon, Menu } from '../ui'
 import { ChevronsUpDown, LogOut, Moon, Sun, User } from '../ui/icons'
-import { useAuthStore, useDisplayName } from '../../lib/lyftr'
+import { useAuthStore, useDisplayName } from '../../lib/liftjack'
 import { useTheme } from '../../theme/useTheme'
 import { useSignOut } from './useSignOut'
 

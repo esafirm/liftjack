@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
 import { Modal, View } from 'react-native'
 import { useIsFocused } from 'expo-router'
-import { useTranslation } from '@lyftr/shared'
+import { useTranslation } from '@liftjack/shared'
 import { useBreakpoint } from '../../lib/useBreakpoint'
+import { animatesMoves } from '../../lib/pageTransition'
 import { useMotion } from '../../lib/useMotion'
 import { KeepAwakeNotice } from './KeepAwakeNotice'
 
@@ -27,7 +28,8 @@ export function GymFrame({ onClose, children }: { onClose: () => void; children:
     <Modal
       visible
       transparent
-      animationType={reduced ? 'none' : 'fade'}
+      // Opening and closing are page moves, where the browser animates those.
+      animationType={reduced || animatesMoves() ? 'none' : 'fade'}
       onRequestClose={onClose}
       {...({ 'aria-label': t('gym.workout') } as object)}
     >

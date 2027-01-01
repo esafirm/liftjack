@@ -1,5 +1,5 @@
 import { render } from '@testing-library/react-native'
-import { Text, useWindowDimensions, View } from 'react-native'
+import { Text, useWindowDimensions } from 'react-native'
 import { ResponsiveGrid } from './ResponsiveGrid'
 
 jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({

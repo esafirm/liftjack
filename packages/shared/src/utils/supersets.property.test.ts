@@ -2,7 +2,7 @@
 // and repeated exercises. Seeded, so a failure reproduces.
 import {
   normaliseSupersets, linkWithNext, unlinkFromNext, pairWith, groupOf, isLinkedToNext,
-  supersetSteps, nextSupersetTarget, roundRest, totalRounds, currentRound, groupColorIndex,
+  supersetSteps, nextSupersetTarget, roundRest, totalRounds, currentRound,
 } from './supersets'
 
 type Row = { id: number; superset_group: number | null | undefined; sets: { completed: boolean }[] }

@@ -55,7 +55,7 @@ export function webToggle(checked: boolean, onPress: () => void): object {
 
 // A boxed text field: the ring is drawn on a plain wrapper that shares the box's radius (a
 // Reanimated View takes no className on web) and the input's own square UA outline is off.
-export const FIELD_FOCUS_RING = Platform.OS === 'web' ? 'focus-within:outline focus-within:outline-2 focus-within:outline-focus focus-within:outline-offset-2' : ''
+export const FIELD_FOCUS_RING = Platform.OS === 'web' ? 'focus-within:outline focus-within:outline-2 focus-within:outline-focus focus-within:-outline-offset-2' : ''
 export const NO_INPUT_OUTLINE = (Platform.OS === 'web' ? { outlineStyle: 'none' } : null) as object
 
 // A tap lands on the pressable's own box: react-native-web ignores hitSlop, and native hit

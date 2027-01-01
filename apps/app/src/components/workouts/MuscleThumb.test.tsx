@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react-native'
 import mockAsyncStorage from '@react-native-async-storage/async-storage/jest/async-storage-mock'
 import { muscleToBodySlugs } from '../../utils/exerciseUtils'
-import { useThemeStore } from '../../lib/lyftr'
+import { useThemeStore } from '../../lib/liftjack'
 import { MuscleThumb, muscleFigure } from './MuscleThumb'
 
 jest.mock('@react-native-async-storage/async-storage', () => mockAsyncStorage)

@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react-native'
-import { i18n } from '@lyftr/shared'
+import { i18n } from '@liftjack/shared'
 
 // Same transitive-import stubs as DayPickerSheet.test.tsx (ui barrel → useTheme →
-// lib/lyftr → expo-router; storage adapter → AsyncStorage; Sheet → safe-area).
+// lib/liftjack → expo-router; storage adapter → AsyncStorage; Sheet → safe-area).
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), navigate: jest.fn(), replace: jest.fn() },
 }))
@@ -52,13 +52,13 @@ describe('ProgramDaysEditor', () => {
       />
     )
     try {
-      expect(screen.getByText('Día de entrenamiento')).toBeTruthy()
+      expect(screen.getByText('Día de entreno')).toBeTruthy()
       expect(screen.getByText('Día de descanso')).toBeTruthy()
       expect(screen.getByText('1 ejercicio')).toBeTruthy()
       expect(screen.getAllByLabelText('Quitar día')).toHaveLength(2)
       expect(screen.getByLabelText('Subir el día 1')).toBeTruthy()
       expect(screen.getByPlaceholderText('Día de descanso 2')).toBeTruthy()
-      expect(screen.queryByText('Add workout day')).toBeNull()
+      expect(screen.queryByText('Workout day')).toBeNull()
     } finally {
       // Unmount first: restoring English under a mounted tree is a state update outside act.
       await view.unmount()
@@ -73,7 +73,7 @@ describe('ProgramDaysEditor', () => {
 
   it('Add workout day appends a workout day with a reindexed order_index', async () => {
     const onChange = await renderEditor([dayDraft({ name: 'Push' })])
-    await fireEvent.press(screen.getByText('Add workout day'))
+    await fireEvent.press(screen.getByText('Workout day'))
     const next: DayDraft[] = onChange.mock.calls[0][0]
     expect(next).toHaveLength(2)
     expect(next[1]).toMatchObject({ order_index: 1, is_rest_day: false, exercises: [] })
@@ -81,7 +81,7 @@ describe('ProgramDaysEditor', () => {
 
   it('Add rest day appends a rest day', async () => {
     const onChange = await renderEditor([])
-    await fireEvent.press(screen.getByText('Add rest day'))
+    await fireEvent.press(screen.getByText('Rest day'))
     expect(onChange.mock.calls[0][0]).toEqual([dayDraft({ is_rest_day: true })])
   })
 

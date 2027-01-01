@@ -1,5 +1,5 @@
 import mockAsyncStorage from '@react-native-async-storage/async-storage/jest/async-storage-mock'
-import { createWorkoutOutbox, type StorageAdapter } from '@lyftr/shared'
+import { createWorkoutOutbox, type StorageAdapter } from '@liftjack/shared'
 import { runFinish, FINISH_WAIT_MS, type FinishDeps } from './finishWorkout'
 
 jest.mock('@react-native-async-storage/async-storage', () => mockAsyncStorage)
@@ -75,14 +75,14 @@ describe('runFinish', () => {
     expect(t.remove).not.toHaveBeenCalled()
   })
 
-  // Through the real outbox, so the verdict on the 402 is the one the app will reach.
-  it('a 402 leaves a Not uploaded row', async () => {
-    const lapsed = { response: { status: 402, data: { error: 'Your plan has ended.', code: 'SUBSCRIPTION_REQUIRED' } } }
+  // Through the real outbox, so the verdict on a server that is down is the one the app will reach.
+  it('a 503 leaves a Not uploaded row', async () => {
+    const down = { response: { status: 503, data: '<html>Service Unavailable</html>' } }
     const identity = () => ({ userId: 7, serverUrl: 'https://s.example' })
-    const send = jest.fn(async () => { throw lapsed })
+    const send = jest.fn(async () => { throw down })
     const outbox = createWorkoutOutbox(memoryStorage(), {
       send,
-      probe: async () => ({ ok: true as const, info: { name: 'lyftr', version: '1', workout_client_id: true } }),
+      probe: async () => ({ ok: true as const, info: { name: 'liftjack', version: '1', workout_client_id: true } }),
       identity,
     })
     const t = make(async () => ({ outcome: 'sent' }))
@@ -91,7 +91,7 @@ describe('runFinish', () => {
     expect(t.setOutcome).toHaveBeenCalledWith({ kind: 'queued', clientId: 'cid-1' })
     expect(t.cancelSession).toHaveBeenCalled()
     expect(outbox.getState().entries).toEqual([
-      expect.objectContaining({ client_id: 'cid-1', state: 'pending', last_error: 'Your plan has ended.' }),
+      expect.objectContaining({ client_id: 'cid-1', state: 'pending' }),
     ])
   })
 

@@ -5,7 +5,7 @@ jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'))
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }))
 let mockInfo: Record<string, unknown> | null = null
-jest.mock('../../lib/lyftr', () => ({ ...jest.requireActual('../../lib/lyftr'), useServerInfo: () => mockInfo }))
+jest.mock('../../lib/liftjack', () => ({ ...jest.requireActual('../../lib/liftjack'), useServerInfo: () => mockInfo }))
 
 describe('signing in (en-US)', () => {
   it('offers Google and nothing else', async () => {

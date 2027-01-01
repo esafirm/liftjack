@@ -1,7 +1,7 @@
 import { memo, useMemo, useState } from 'react'
 import { Platform, View } from 'react-native'
 import Body, { type Slug } from 'react-native-body-highlighter'
-import { useTranslation, type YearReviewMuscle } from '@lyftr/shared'
+import { useTranslation, type YearReviewMuscle } from '@liftjack/shared'
 import { muscleChipLabel, muscleToBodySlugs } from '../../utils/exerciseUtils'
 import { useTheme } from '../../theme/useTheme'
 import { AppText } from '../ui'

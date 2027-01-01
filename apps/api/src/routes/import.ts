@@ -209,8 +209,8 @@ export function importRoutes(api: App, ctx: Ctx) {
 
   /**
    * Nothing is written before every name has an exercise. After that each batch is a transaction of
-   * its own, as each workout was on the self-hosted server: an import that is cut off (by the free
-   * plan's daily row writes, say) keeps what it stored, and sending the file again adds the rest.
+   * its own: an import that is cut off (by the free plan's daily row writes, say) keeps what it
+   * stored, and sending the file again adds the rest.
    */
   api.post('/import', async (c) => {
     const uid = c.get('uid')

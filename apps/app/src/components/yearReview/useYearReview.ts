@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { apiErrorMessage, useTranslation, type YearReview } from '@lyftr/shared'
-import { client } from '../../lib/lyftr'
+import { apiErrorMessage, useTranslation, type YearReview } from '@liftjack/shared'
+import { client } from '../../lib/liftjack'
 
 // One year's rollup. `retry` re-asks without clearing what is already on screen's skeleton
 // state, and a stale answer for a year the screen has since left is dropped.

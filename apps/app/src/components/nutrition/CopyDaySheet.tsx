@@ -3,9 +3,9 @@ import { View } from 'react-native'
 import { format, subDays } from 'date-fns'
 import {
   dayToLocalDate, formatDay, mergePendingFood, uiMessage, useAsyncAction, useTranslation, type FoodLog, type UiMessage,
-} from '@lyftr/shared'
+} from '@liftjack/shared'
 import { Alert, AppText, Button, DateInput, ErrorState, Sheet, Skeleton } from '../ui'
-import { client, useAuthStore, SERVER_URL } from '../../lib/lyftr'
+import { client, useAuthStore, SERVER_URL } from '../../lib/liftjack'
 import { pendingAsFoodLog, useLogUploads } from '../../lib/pendingUploads'
 import { copyFood } from '../../lib/saveLog'
 
@@ -60,7 +60,7 @@ export function CopyDaySheet({ open, day, onClose, onCopied }: {
 
   return (
     <Sheet open={open} onClose={onClose} haptic="selection" labelledBy={titleId}>
-      <View className="gap-4 px-5 pb-2">
+      <View className="gap-4 px-6 pb-2">
         <View className="gap-1">
           <AppText nativeID={titleId} variant="heading">{t('food.copyDay.title')}</AppText>
           <AppText variant="caption" color="muted">{t('food.copyDay.into', { day: formatDay(day, 'monthDayYear') })}</AppText>

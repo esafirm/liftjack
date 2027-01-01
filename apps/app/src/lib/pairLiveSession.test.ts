@@ -1,7 +1,7 @@
 import mockAsyncStorage from '@react-native-async-storage/async-storage/jest/async-storage-mock'
-import { pairWith, type ActiveSessionExercise } from '@lyftr/shared'
+import { pairWith, type ActiveSessionExercise } from '@liftjack/shared'
 import { pairLive } from './pairLiveSession'
-import { useWorkoutSession } from './lyftr'
+import { useWorkoutSession } from './liftjack'
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), navigate: jest.fn(), replace: jest.fn() } }))
 jest.mock('@react-native-async-storage/async-storage', () => mockAsyncStorage)

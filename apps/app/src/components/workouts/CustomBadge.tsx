@@ -1,18 +1,7 @@
-import { View } from 'react-native'
-import { useTranslation } from '@lyftr/shared'
+import { useTranslation } from '@liftjack/shared'
 import { AppText } from '../ui'
 
-
-// `pill` is MuscleBadge's: the exercise page sets the badge among its pill tags.
-export function CustomBadge({ className = '', pill = false }: { className?: string; pill?: boolean }) {
+export function CustomBadge() {
   const { t } = useTranslation()
-  return (
-    <View
-      accessible
-      accessibilityLabel={t('exercises.custom.badgeLabel')}
-      className={`bg-surface-muted ${pill ? 'rounded-full border border-surface-border px-3 py-1' : 'self-start rounded px-1.5 py-0.5'} ${className}`}
-    >
-      <AppText variant="caption" color="secondary">{t('exercises.custom.badge')}</AppText>
-    </View>
-  )
+  return <AppText variant="caption" color="secondary" accessibilityLabel={t('exercises.custom.badgeLabel')}>{t('exercises.custom.badge')}</AppText>
 }

@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
-import type { Exercise } from '@lyftr/shared'
+import type { Exercise } from '@liftjack/shared'
 
 const mockPush = jest.fn()
 let mockPathname = '/workouts/new'
@@ -16,7 +16,7 @@ jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: ({ children }: { children: unknown }) => children,
 }))
 
-import { client } from '../../lib/lyftr'
+import { client } from '../../lib/liftjack'
 import { useMyExercises } from '../../hooks/useMyExercises'
 import { resolveExerciseCreate } from '../../lib/exerciseCreateRequests'
 import { ExercisePicker } from './ExercisePicker'
@@ -68,7 +68,7 @@ describe('ExercisePicker (mobile)', () => {
     await renderPicker()
 
     expect(await screen.findByText("Couldn't load exercises")).toBeTruthy()
-    expect(screen.getByText(/didn't respond in time/i)).toBeTruthy()
+    expect(screen.getByText(/didn't answer in time/i)).toBeTruthy()
     expect(screen.getByText('Try again')).toBeTruthy()
     expect(screen.queryByText('The exercise library is still loading')).toBeNull()
     expect(screen.queryByText('No exercises found')).toBeNull()

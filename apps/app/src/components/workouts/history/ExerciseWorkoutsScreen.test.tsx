@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native'
-import { daysAgoStr, type ExerciseWorkoutEntry } from '@lyftr/shared'
+import { daysAgoStr, type ExerciseWorkoutEntry } from '@liftjack/shared'
 
 const mockPush = jest.fn()
 jest.mock('expo-router', () => ({
@@ -15,7 +15,7 @@ jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: ({ children }: { children: unknown }) => children,
 }))
 
-import { client } from '../../../lib/lyftr'
+import { client } from '../../../lib/liftjack'
 import { ExerciseWorkoutsScreen } from './ExerciseWorkoutsScreen'
 
 const row = (id: number): ExerciseWorkoutEntry => ({

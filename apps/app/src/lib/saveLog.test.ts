@@ -1,5 +1,5 @@
 import mockAsyncStorage from '@react-native-async-storage/async-storage/jest/async-storage-mock'
-import { useAuthStore, useLogOutbox } from './lyftr'
+import { useAuthStore, useLogOutbox } from './liftjack'
 import { saveFoodLog, saveWeightLog } from './saveLog'
 
 jest.mock('@react-native-async-storage/async-storage', () => mockAsyncStorage)

@@ -1,7 +1,7 @@
 import { Platform } from 'react-native'
 import { act, fireEvent, render, screen } from '@testing-library/react-native'
 import mockAsyncStorage from '@react-native-async-storage/async-storage/jest/async-storage-mock'
-import type { YearReview } from '@lyftr/shared'
+import type { YearReview } from '@liftjack/shared'
 import { ShareCardSheet } from './ShareCardSheet'
 import * as shareImage from './shareImage'
 

@@ -1,0 +1,74 @@
+/* What lib/pageTransition.web.ts sets in motion. Pages slide a short way along the line between
+   them: forward to the left, back to the right. A workout rises from the button that starts it. */
+::view-transition {
+  /* A tap meant for the new page lands on it, not on its picture. */
+  pointer-events: none;
+}
+
+::view-transition-group(*) {
+  animation-duration: 300ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+::view-transition-old(root) {
+  animation: move-out 100ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+::view-transition-new(root) {
+  animation: move-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1) 80ms both;
+}
+
+[data-move='push'] { --out: -24px 0; --in: 32px 0; }
+[data-move='pop'] { --out: 24px 0; --in: -32px 0; }
+[data-move='next'] { --out: -16px 0; --in: 20px 0; }
+[data-move='previous'] { --out: 16px 0; --in: -20px 0; }
+[data-move='rise'] { --out: 0 -12px; --in: 0 56px; }
+[data-move='lower'] { --out: 0 56px; --in: 0 -12px; }
+[data-move='step'] { --out: 0 -8px; --in: 0 16px; }
+[data-move='enter'] { --out: 0 24px; --in: 0 48px; }
+[data-move='leave'] { --out: 0 24px; --in: 0 24px; }
+
+@keyframes move-out {
+  to { opacity: 0; translate: var(--out, 0 0); }
+}
+
+@keyframes move-in {
+  from { opacity: 0; translate: var(--in, 0 0); }
+}
+
+/* Something that travels but has nothing to become goes with the page. */
+::view-transition-old(page-title):only-child,
+::view-transition-old(page-cta):only-child,
+::view-transition-old(page-figure):only-child {
+  animation: move-out 100ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+::view-transition-new(page-title):only-child,
+::view-transition-new(page-cta):only-child,
+::view-transition-new(page-figure):only-child {
+  animation: move-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1) 80ms both;
+}
+
+/* The bar on the sign-in page: signing in presses it off the top, signing out sets it down. */
+::view-transition-old(page-barbell):only-child {
+  animation: bar-up 420ms cubic-bezier(0.5, 0, 0.2, 1) both;
+}
+
+::view-transition-new(page-barbell):only-child {
+  animation: bar-down 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes bar-up {
+  25% { translate: 0 14px; }
+  100% { translate: 0 -70vh; }
+}
+
+@keyframes bar-down {
+  from { translate: 0 -70vh; }
+  70% { translate: 0 8px; }
+}
+
+/* The muscles of the day light up as they become known. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-part='figure'] path { transition: fill 420ms ease-out; }
+}

@@ -259,7 +259,7 @@ const clip = (text: string) => (text.length > DETAIL_TEXT_MAX ? `${text.slice(0,
 
 // Where the first occurrence of a warning is, in words ("First: weight on line 4."); empty when the
 // code has nothing to point at or its detail is not a shape this client knows. Shapes are the
-// importer's (backend/importer/parse.go; workout_too_large is built in controllers/import.go).
+// importer's (apps/api/src/importer/parse.ts).
 export function warningDetail(w: ImportWarning, t: Translate): string {
   const d = (w.detail ?? '').trim()
   if (!d) return ''
@@ -310,7 +310,7 @@ export function previewErrorMessage(err: unknown, t: Translate, fallbackKey: Imp
   return apiErrorMessage(err, t(fallbackKey))
 }
 
-// The server's own bound (backend MaxImportBytes). A known size over it is refused before any
+// The server's own bound (apps/api's import route). A known size over it is refused before any
 // upload, with the same sentence the server's refusal gets.
 export const IMPORT_MAX_BYTES = 20 * 1024 * 1024
 

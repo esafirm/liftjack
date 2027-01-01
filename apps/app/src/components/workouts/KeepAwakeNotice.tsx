@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { create } from 'zustand'
-import { useTranslation } from '@lyftr/shared'
+import { useTranslation } from '@liftjack/shared'
 import { Toast } from '../ui/Toast'
 
 // The "screen may sleep" warning is shown from two places: WorkoutSessionLayer, and inside the

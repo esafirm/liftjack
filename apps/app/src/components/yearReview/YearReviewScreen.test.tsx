@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native'
-import type { YearReview } from '@lyftr/shared'
+import type { YearReview } from '@liftjack/shared'
 
 const mockRouter = { back: jest.fn(), replace: jest.fn(), canGoBack: jest.fn(() => true) }
 jest.mock('expo-router', () => ({
@@ -19,7 +19,7 @@ jest.mock('./ShareCardSheet', () => ({
   ShareCardSheet: (p: { open: boolean; kind: string }) => { mockSheet(p); return null },
 }), { virtual: true })
 
-import { client, useSettingsStore } from '../../lib/lyftr'
+import { client, useSettingsStore } from '../../lib/liftjack'
 import { YearReviewScreen } from './YearReviewScreen'
 
 const review = (over: Partial<YearReview> = {}): YearReview => ({

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ActivityIndicator, Pressable, Text } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
-import { useTranslation } from '@lyftr/shared'
+import { useTranslation } from '@liftjack/shared'
 import { goToGoogle, type GoogleReturn } from '../../lib/google'
 import { useTheme } from '../../theme/useTheme'
 import { interactive } from '../ui/interaction'

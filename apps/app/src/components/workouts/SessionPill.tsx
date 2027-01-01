@@ -1,14 +1,13 @@
 import { Platform, Pressable, Text, View } from 'react-native'
 import { router, usePathname } from 'expo-router'
-import { ChevronRight, Timer } from '../ui/icons'
-import { useSettingsStore, useWorkoutSession } from '../../lib/lyftr'
+import { useSettingsStore, useWorkoutSession } from '../../lib/liftjack'
 import { useRestTimer } from '../../hooks/useRestTimer'
 import { useBreakpoint } from '../../lib/useBreakpoint'
+import { part } from '../../lib/pageTransition'
 import { interactive } from '../ui/interaction'
-import { useTheme } from '../../theme/useTheme'
-import { fmtClock, formatElapsed, sessionProgress, useElapsedSeconds, useTranslation } from '@lyftr/shared'
+import { fmtClock, formatElapsed, sessionProgress, useElapsedSeconds, useTranslation } from '@liftjack/shared'
 
-// Port of web Layout's ActiveSessionBar — the minimized session pill. Floats above the
+// The minimized session pill. Floats above the
 // tab bar on every screen except: the gym overlay (gym layout, open) and the active
 // screen itself (list layout). Tapping opens the gym overlay (gym) or the active
 // screen (list). Carries the rest-countdown chip so "rest over" clears while minimized.
@@ -17,11 +16,10 @@ import { fmtClock, formatElapsed, sessionProgress, useElapsedSeconds, useTransla
 // Selects a boolean, not the session: 29 screens call this and stay mounted under a live workout,
 // and selecting the session object re-rendered all of them on every set tick.
 export function useSessionPillInset(): number {
-  return useWorkoutSession((s) => s.session !== null) ? 64 : 0
+  return useWorkoutSession((s) => s.session !== null) ? 72 : 0
 }
 
 export function SessionPill() {
-  const { colors } = useTheme()
   const { t } = useTranslation()
   const session = useWorkoutSession((s) => s.session)
   const openGym = useWorkoutSession((s) => s.openGym)
@@ -55,24 +53,20 @@ export function SessionPill() {
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', left: inset, right: 0, bottom: beside ? 24 : 90, zIndex: 40 }} className="items-center">
       <Pressable
+        {...part('cta')}
         accessibilityRole="button"
         onPress={handlePress}
-        className={`flex-row items-center gap-2.5 rounded-full bg-primary px-4 py-2.5 shadow-lg active:scale-95 ${interactive('hover:bg-primary-hover')}`}
+        className={`min-h-[52px] flex-row items-center gap-4 rounded-xl bg-primary px-5 active:scale-95 ${interactive('hover:bg-primary-hover')}`}
       >
-        <View className="h-6 w-6 items-center justify-center rounded-full bg-tx-inverse/20">
-          <Timer size={12} color={colors.txInverse} />
-        </View>
         <View>
-          <Text className="font-sans-bold text-xs text-tx-inverse" numberOfLines={1} style={{ maxWidth: 140 }}>{session.name}</Text>
-          <Text className="text-[11px] text-tx-inverse/70">{t('workouts.active.setProgress', { done: completedSets, total: totalSets })} · {formatElapsed(elapsed)}</Text>
+          <Text className="font-sans-semibold text-base text-tx-inverse" numberOfLines={1} style={{ maxWidth: 190 }}>{session.name}</Text>
+          <Text className="text-[13px] text-tx-inverse/70">{t('workouts.active.setProgress', { done: completedSets, total: totalSets })}, {formatElapsed(elapsed)}</Text>
         </View>
         {resting ? (
-          <View className="flex-row items-center gap-1.5 rounded-full bg-tx-inverse/15 px-2.5 py-1">
-            <Text className="text-[10px] font-sans-semibold text-tx-inverse/70">{done ? t('workouts.rest.label.over') : paused ? t('workouts.rest.label.paused') : t('nav.session.rest')}</Text>
-            {!done ? <Text className="font-sans-bold text-xs text-tx-inverse" style={{ fontVariant: ['tabular-nums'] }}>{fmtClock(left)}</Text> : null}
-          </View>
+          <Text className="font-sans-semibold text-lg text-tx-inverse" style={{ fontVariant: ['tabular-nums'] }}>
+            {done ? t('workouts.rest.label.over') : paused ? t('workouts.rest.label.paused') : fmtClock(left)}
+          </Text>
         ) : null}
-        <ChevronRight size={16} color={colors.txInverse} />
       </Pressable>
     </View>
   )

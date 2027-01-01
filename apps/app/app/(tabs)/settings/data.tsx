@@ -1,6 +1,6 @@
 import { ScrollView, View } from 'react-native'
 import { router } from 'expo-router'
-import { useTranslation } from '@lyftr/shared'
+import { useTranslation } from '@liftjack/shared'
 import { PageHeader, Screen, scrollBleed } from '../../../src/components/ui'
 import { ExportSection } from '../../../src/components/settings/ExportSection'
 import { ImportSection } from '../../../src/components/settings/ImportSection'

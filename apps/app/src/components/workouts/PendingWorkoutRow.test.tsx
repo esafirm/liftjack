@@ -1,15 +1,15 @@
-import { act, fireEvent, render, renderHook, screen } from '@testing-library/react-native'
+import { fireEvent, render, renderHook, screen } from '@testing-library/react-native'
 import mockAsyncStorage from '@react-native-async-storage/async-storage/jest/async-storage-mock'
-import type { OutboxEntry } from '@lyftr/shared'
+import type { OutboxEntry } from '@liftjack/shared'
 import { PendingWorkouts } from './PendingWorkoutRow'
-import { useAuthStore, useWorkoutOutbox, useWorkoutSession } from '../../lib/lyftr'
+import { useAuthStore, useWorkoutOutbox, useWorkoutSession } from '../../lib/liftjack'
 import { countUploads, usePendingUploads, useUploadCounts } from '../../lib/pendingUploads'
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), navigate: jest.fn(), replace: jest.fn() } }))
 jest.mock('@react-native-async-storage/async-storage', () => mockAsyncStorage)
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }))
-jest.mock('../../lib/lyftr', () => ({
-  ...jest.requireActual('../../lib/lyftr'),
+jest.mock('../../lib/liftjack', () => ({
+  ...jest.requireActual('../../lib/liftjack'),
   useServerInfo: () => ({ name: 'Liftjack', version: 'x', workout_client_id: true }),
 }))
 

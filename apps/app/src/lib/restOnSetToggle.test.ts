@@ -1,5 +1,5 @@
 import { applyRestOnToggle } from './restOnSetToggle'
-import { useSettingsStore, useWorkoutSession } from './lyftr'
+import { useSettingsStore, useWorkoutSession } from './liftjack'
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'))

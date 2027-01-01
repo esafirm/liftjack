@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { type Exercise } from '@lyftr/shared'
-import { client } from '../lib/lyftr'
+import { type Exercise } from '@liftjack/shared'
+import { client } from '../lib/liftjack'
 
 // One user's cap on custom exercises: apps/api/src/stores/exercises.ts.
 export const MAX_CUSTOM_EXERCISES = 500

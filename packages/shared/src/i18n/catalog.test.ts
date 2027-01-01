@@ -104,17 +104,17 @@ describe('plural selection', () => {
   afterEach(async () => { await i18n.changeLanguage('en') })
 
   it('en picks one / other', () => {
-    expect(i18n.t('settings.library.refreshed', { count: 1, amount: '1' })).toBe(en.settings.library.refreshed_one.replace('{{amount}}', '1'))
-    expect(i18n.t('settings.library.refreshed', { count: 2, amount: '2' })).toBe(en.settings.library.refreshed_other.replace('{{amount}}', '2'))
-    expect(i18n.t('settings.library.refreshed', { count: 0, amount: '0' })).toBe(en.settings.library.refreshed_other.replace('{{amount}}', '0'))
+    expect(i18n.t('common.count.sets', { count: 1 })).toBe(en.common.count.sets_one.replace('{{count}}', '1'))
+    expect(i18n.t('common.count.sets', { count: 2 })).toBe(en.common.count.sets_other.replace('{{count}}', '2'))
+    expect(i18n.t('common.count.sets', { count: 0 })).toBe(en.common.count.sets_other.replace('{{count}}', '0'))
   })
 
   it('es picks one / other / many', async () => {
     await i18n.changeLanguage('es')
-    const lib = es.settings.library
-    expect(i18n.t('settings.library.refreshed', { count: 1, amount: '1' })).toBe(lib.refreshed_one.replace('{{amount}}', '1'))
-    expect(i18n.t('settings.library.refreshed', { count: 2, amount: '2' })).toBe(lib.refreshed_other.replace('{{amount}}', '2'))
-    expect(i18n.t('settings.library.refreshed', { count: 1000000, amount: '1.000.000' })).toBe(lib.refreshed_many.replace('{{amount}}', '1.000.000'))
+    const sets = es.common.count
+    expect(i18n.t('common.count.sets', { count: 1 })).toBe(sets.sets_one.replace('{{count}}', '1'))
+    expect(i18n.t('common.count.sets', { count: 2 })).toBe(sets.sets_other.replace('{{count}}', '2'))
+    expect(i18n.t('common.count.sets', { count: 1000000 })).toBe(sets.sets_many.replace('{{count}}', '1000000'))
   })
 
   // "1 de 1 series completadas" shipped because the total was interpolated, not counted.

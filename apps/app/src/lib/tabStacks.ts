@@ -16,8 +16,8 @@ type Handled = { state: TabsState; affectedRouteKey: string | undefined }
 
 const ROOT = 'index'
 // Kept on the nested stack state: the stack routers spread state, and browser history restores whole snapshots.
-const LINKED = 'lyftrOpenedByLink'
-const RESET_TAB = 'LYFTR_RESET_TAB_TO_ROOT'
+const LINKED = 'openedByLink'
+const RESET_TAB = 'RESET_TAB_TO_ROOT'
 const SWITCHING = new Set(['NAVIGATE', 'PUSH', 'JUMP_TO', 'REPLACE'])
 
 export const resetTabToRoot = (name: string) => ({ type: RESET_TAB, payload: { name } }) as const

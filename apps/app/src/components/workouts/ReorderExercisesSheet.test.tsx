@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { AccessibilityInfo } from 'react-native'
 import { act, fireEvent, render, screen } from '@testing-library/react-native'
 import mockAsyncStorage from '@react-native-async-storage/async-storage/jest/async-storage-mock'
-import { moveItem, normaliseSupersets, occurrenceKeys } from '@lyftr/shared'
+import { moveItem, normaliseSupersets, occurrenceKeys } from '@liftjack/shared'
 import { ReorderExercisesSheet, dragTarget, shiftFor } from './ReorderExercisesSheet'
 
 jest.mock('@react-native-async-storage/async-storage', () => mockAsyncStorage)

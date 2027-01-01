@@ -168,7 +168,7 @@ test.describe('the sidebar', () => {
     const pill = page.getByText('E2E Shell Session', { exact: true })
     await expect(pill).toBeVisible()
     const side = (await sidebar(page).boundingBox())!
-    const box = (await pill.locator('xpath=ancestor::*[contains(@class, "rounded-full")][1]').boundingBox())!
+    const box = (await pill.locator('xpath=ancestor::*[contains(@class, "rounded-xl")][1]').boundingBox())!
     const contentCentre = side.x + side.width + (1280 - side.x - side.width) / 2
     expect(Math.abs(box.x + box.width / 2 - contentCentre)).toBeLessThanOrEqual(2)
     expect(box.y + box.height).toBeGreaterThan(800 - 60)

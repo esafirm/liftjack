@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { Pressable, View } from 'react-native'
-import { ChevronDown, ChevronRight, ChevronUp, Dumbbell, Moon, Plus, Trash2 } from '../ui/icons'
-import { useTranslation, type Exercise } from '@lyftr/shared'
+import { ChevronDown, ChevronRight, ChevronUp, Plus, Trash2 } from '../ui/icons'
+import { useTranslation, type Exercise } from '@liftjack/shared'
 import { AppText, Button, Field, IconButton, SegmentedControl, interactive } from '../ui'
 import { useTheme } from '../../theme/useTheme'
 import { DayExercisesEditor } from './DayExercisesEditor'
 import type { DayDraft } from './types'
-import { appendDay, removeDayAt, moveDayBy, patchDayAt } from '@lyftr/shared'
+import { appendDay, removeDayAt, moveDayBy, patchDayAt } from '@liftjack/shared'
 
 interface Props {
   days: DayDraft[]
@@ -28,13 +28,12 @@ const MOVE_UP = { ...ARROW, paddingTop: 6, marginTop: -6 }
 const MOVE_DOWN = { ...ARROW, paddingBottom: 6, marginBottom: -6 }
 
 // The program's day/rest-day cycle, in order. Add/remove/reorder days here; each
-// workout day expands to the (unchanged) per-day exercise editor. The array operations
-// come from @lyftr/shared — only the `expanded` row bookkeeping below is mobile's.
+// workout day expands to its exercise editor.
 export function ProgramDaysEditor({
   days, onChange, pickerExercises, onCacheExercise, unit, restSecondsDefault, inputAccessoryViewID,
 }: Props) {
   const { t } = useTranslation()
-  const { colors, accent } = useTheme()
+  const { colors } = useTheme()
   const [expanded, setExpanded] = useState<number | null>(() => days.findIndex((d) => !d.is_rest_day))
 
   const addDay = (isRest: boolean) => {
@@ -68,7 +67,7 @@ export function ProgramDaysEditor({
   return (
     <View className="gap-3">
       {days.length === 0 ? (
-        <AppText variant="caption" color="muted" className="py-4 text-center">
+        <AppText variant="caption" color="muted" className="py-4">
           {t('programs.form.daysEditor.empty')}
         </AppText>
       ) : null}
@@ -78,9 +77,9 @@ export function ProgramDaysEditor({
         return (
           <View
             key={idx}
-            className={`overflow-hidden rounded-2xl border ${day.is_rest_day ? 'border-surface-border bg-surface-muted/20' : 'border-surface-border bg-surface-raised'}`}
+            className="border-t border-surface-border"
           >
-            <View className="flex-row items-center gap-2 p-3">
+            <View className="flex-row items-center gap-2 pb-3 pt-4">
               <View className="flex-shrink-0" style={{ zIndex: 1 }}>
                 <Pressable accessibilityRole="button" accessibilityLabel={t('programs.form.daysEditor.moveUpNumbered', { number: idx + 1 })} onPress={() => moveDay(idx, -1)} disabled={idx === 0} style={MOVE_UP} className={idx === 0 ? 'opacity-20' : 'active:opacity-60'}>
                   <ChevronUp size={16} color={colors.txMuted} />
@@ -88,10 +87,6 @@ export function ProgramDaysEditor({
                 <Pressable accessibilityRole="button" accessibilityLabel={t('programs.form.daysEditor.moveDownNumbered', { number: idx + 1 })} onPress={() => moveDay(idx, 1)} disabled={idx === days.length - 1} style={MOVE_DOWN} className={idx === days.length - 1 ? 'opacity-20' : 'active:opacity-60'}>
                   <ChevronDown size={16} color={colors.txMuted} />
                 </Pressable>
-              </View>
-
-              <View className={`h-8 w-8 items-center justify-center rounded-lg ${day.is_rest_day ? 'bg-surface-muted' : 'bg-brand-500/15'}`}>
-                {day.is_rest_day ? <Moon size={16} color={colors.txMuted} /> : <Dumbbell size={16} color={accent} />}
               </View>
 
               <View className="flex-1">
@@ -105,7 +100,7 @@ export function ProgramDaysEditor({
               <IconButton icon={Trash2} label={t('programs.form.daysEditor.remove')} variant="ghost" size="sm" onPress={() => removeDay(idx)} />
             </View>
 
-            <View className="px-3 pb-3">
+            <View className="pb-3">
               <SegmentedControl
                 size="sm"
                 options={[{ value: 'workout', label: t('programs.form.daysEditor.workout') }, { value: 'rest', label: t('programs.form.daysEditor.rest') }] as const}
@@ -118,7 +113,7 @@ export function ProgramDaysEditor({
               <Pressable
                 accessibilityRole="button"
                 onPress={() => setExpanded(isOpen ? null : idx)}
-                className={`flex-row items-center justify-between border-t border-surface-border/60 px-3 py-2.5 active:bg-surface-muted/40 ${interactive('hover:bg-surface-muted/40', { inset: true })}`}
+                className={`min-h-11 flex-row items-center justify-between active:bg-surface-muted/40 ${interactive('hover:bg-surface-muted/40', { inset: true })}`}
               >
                 <AppText variant="caption" color="muted">
                   {t('common.count.exercises', { count: day.exercises.length })}
@@ -128,7 +123,7 @@ export function ProgramDaysEditor({
             )}
 
             {!day.is_rest_day && isOpen && (
-              <View className="border-t border-surface-border/60 p-3">
+              <View className="pb-5 pt-1">
                 <DayExercisesEditor
                   exercises={day.exercises}
                   onChange={(exercises) => updateDay(idx, { exercises })}
@@ -146,7 +141,7 @@ export function ProgramDaysEditor({
 
       <View className="flex-row flex-wrap gap-2">
         <Button variant="secondary" icon={Plus} title={t('programs.form.daysEditor.addWorkoutDay')} onPress={() => addDay(false)} className="grow basis-[150px]" />
-        <Button variant="secondary" icon={Moon} title={t('programs.form.daysEditor.addRestDay')} onPress={() => addDay(true)} className="grow basis-[150px]" />
+        <Button variant="secondary" icon={Plus} title={t('programs.form.daysEditor.addRestDay')} onPress={() => addDay(true)} className="grow basis-[150px]" />
       </View>
     </View>
   )

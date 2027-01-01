@@ -1,5 +1,5 @@
 import { useImportDraft } from './importDraft'
-import type { ImportPreview } from '@lyftr/shared'
+import type { ImportPreview } from '@liftjack/shared'
 
 const preview = { workouts: 1 } as ImportPreview
 const file = () => ({ part: {}, name: 'a.csv', size: 1, dispose: jest.fn() })

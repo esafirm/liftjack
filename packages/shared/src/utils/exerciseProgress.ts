@@ -62,7 +62,7 @@ export const trend = (series: { value: number }[]): Trend | null => {
   return { first, last, delta, pct: first > 0 ? Math.round((delta / first) * 100) : null }
 }
 
-export const SET_SEPARATOR = ' · '
+export const SET_SEPARATOR = ', '
 
 export function formatSets(sets: HistorySet[] | null | undefined, unit: string, bodyweight: boolean): string {
   const list = sets ?? []

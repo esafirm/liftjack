@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Platform, View } from 'react-native'
 import * as Haptics from 'expo-haptics'
 import Svg, { Path, Circle, Line, Text as SvgText, Defs, LinearGradient, Stop } from 'react-native-svg'
-import { formatNumber, useTranslation } from '@lyftr/shared'
+import { formatNumber, useTranslation } from '@liftjack/shared'
 import { AppText, ChartTooltip } from '../ui'
 import { niceScale, pickXTicks } from './chartTicks'
 import { useTheme } from '../../theme/useTheme'
@@ -74,7 +74,7 @@ export function ExerciseHistoryChart({
   width: number
   unit: string
   height?: number
-  /** Trailing descriptor in the tap bubble's first line ("{weight} {unit} · {note}").
+  /** Trailing descriptor in the tap bubble's first line ("{weight} {unit}, {note}").
    *  Defaults to "Max weight" (ExerciseDetail); pass '' to drop it (e.g. bodyweight). */
   readoutNote?: string
   /** Accessible name (ChartTooltip). Defaults to the weight-progression title. */
@@ -95,7 +95,7 @@ export function ExerciseHistoryChart({
   /** Whole-number y ticks, for counts. */
   integerTicks?: boolean
 }) {
-  const { colors, brand } = useTheme()
+  const { colors } = useTheme()
   const { t } = useTranslation()
   const note = readoutNote ?? t('exercises.detail.maxWeight')
   const [inner, setInner] = useState<number | null>(null)
@@ -174,7 +174,7 @@ export function ExerciseHistoryChart({
           if (hl.has(i)) {
             return (
               <Circle key={i} cx={p.x} cy={p.y} r={active === i ? 8 : 7}
-                fill={brand.warning} stroke="#ffffff" strokeWidth={2.5} />
+                fill={colors.txPrimary} stroke={colors.base} strokeWidth={3} />
             )
           }
           if (dense && active !== i) return null
@@ -225,9 +225,8 @@ export function ExerciseHistoryChart({
       </Svg>
       <ChartTooltip label={label ?? t('exercises.detail.weightProgression')} width={width} height={height}
         selected={active} onSelect={setSelected} onPick={onPick} points={pts} tooltip={selected != null}
-        describe={(i) => [`${fmt(data[i].weight)}${note ? ` · ${note}` : ''}`, data[i].sub ?? data[i].date]} />
-      {/* Tap-to-read bubble: mirrors web tooltip content "{weight} {unit} · Max weight". Web
-          reads it through ChartTooltip instead. */}
+        describe={(i) => [`${fmt(data[i].weight)}${note ? `, ${note}` : ''}`, data[i].sub ?? data[i].date]} />
+      {/* Tap-to-read bubble. Web reads it through ChartTooltip instead. */}
       {sel && selected != null && !hideBubble && Platform.OS !== 'web' ? (
         <View
           pointerEvents="none"
@@ -238,7 +237,7 @@ export function ExerciseHistoryChart({
           }}
         >
           <AppText variant="caption" style={{ fontVariant: ['tabular-nums'] }}>
-            {fmt(data[selected].weight)}{note ? ` · ${note}` : ''}
+            {fmt(data[selected].weight)}{note ? `, ${note}` : ''}
           </AppText>
           {data[selected].sub ? (
             <AppText variant="caption" color="muted">{data[selected].sub}</AppText>

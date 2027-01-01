@@ -1,4 +1,4 @@
-import type { Exercise } from '@lyftr/shared'
+import type { Exercise } from '@liftjack/shared'
 
 // The create page is a route, so it cannot be handed a callback. The caller registers what it
 // wants done with the new exercise and passes the returned id in the route params; the page

@@ -47,7 +47,6 @@ export function durableDb(storage: DurableObjectStorage): Db {
 }
 
 const message = (err: unknown) => (err instanceof Error ? err.message : String(err))
-export const isUniqueViolation = (err: unknown) => /UNIQUE constraint failed|PRIMARY KEY constraint/i.test(message(err))
 export const isForeignKeyViolation = (err: unknown) => /FOREIGN KEY constraint failed/i.test(message(err))
 
 /** `?, ?, ?` for an IN list. SQLite in a Durable Object takes 100 parameters per query: chunk longer lists. */

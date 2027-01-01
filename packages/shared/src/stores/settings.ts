@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import * as types from '../types'
 import { StorageAdapter } from '../storage'
-import { LyftrClient } from '../client'
+import { LiftjackClient } from '../client'
 
 // Client-only pref keys (device storage, not server-side).
 const LAYOUT_KEY = 'lyftr_workout_layout'
@@ -12,7 +12,7 @@ const HIDDEN_KEY = 'lyftr_hidden_sections'
 
 type ClientPrefs = Pick<types.UserSettings, 'workout_layout' | 'rest_enabled' | 'rest_seconds_default'>
 
-// Client-only prefs — re-applied over any backend fetch so a settings GET/PUT never
+// Client-only prefs — re-applied over any server fetch so a settings GET/PUT never
 // clobbers them.
 async function clientPrefs(storage: StorageAdapter): Promise<ClientPrefs> {
   const [layout, restOn, restSec] = await Promise.all([
@@ -78,12 +78,12 @@ export interface SettingsStore {
 export type TimezoneDetector = () => string | null
 
 export function createSettingsStore(
-  client: LyftrClient,
+  client: LiftjackClient,
   storage: StorageAdapter,
   detectTimezone?: TimezoneDetector,
 ) {
   // Push the device zone up if it differs from what the server has. Runs after
-  // every settings fetch, which both apps already do on launch, so travel and a
+  // every settings fetch, which the app does on launch, so travel and a
   // moved device are picked up without any explicit "sync timezone" step.
   //
   // Failures are swallowed: a wrong timezone degrades the day boundaries, but a

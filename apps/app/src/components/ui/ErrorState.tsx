@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { View } from 'react-native'
-import { useTranslation } from '@lyftr/shared'
+import { useTranslation } from '@liftjack/shared'
 import { semanticInk } from '../../theme/theme'
 import { useTheme } from '../../theme/useTheme'
 import { AppText } from './Typography'
@@ -8,8 +8,6 @@ import { Button } from './Button'
 import { BarbellBroken } from './BarbellBroken'
 
 // A load that failed, said as a state rather than as an alert over the wreckage.
-// Mirrors web ui/ErrorState beat for beat — same mark, same anatomy, same sizes — so the
-// two platforms do not merely behave alike, they read as one screen.
 //
 // Empty and error are different outcomes: empty means we heard back and there is nothing,
 // error means we did not hear back at all. Drawing the screen's components anyway — a KPI

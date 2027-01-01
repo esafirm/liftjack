@@ -2,12 +2,12 @@ import { useEffect, useId, useState } from 'react'
 import { Pressable, View } from 'react-native'
 import * as Haptics from 'expo-haptics'
 import { Scale, X } from '../ui/icons'
-import { useAsyncAction, displayToLbs, maxWeight, todayStr, weightError, weightShort, type WeightLog, entryDay, weighInConflict, withinCap, displayWeight, formatDay, formatNumber, BODYWEIGHT_STEP, clampStep, useTranslation } from '@lyftr/shared'
+import { useAsyncAction, displayToLbs, maxWeight, todayStr, weightError, weightShort, type WeightLog, entryDay, weighInConflict, withinCap, displayWeight, formatDay, formatNumber, BODYWEIGHT_STEP, clampStep, useTranslation } from '@liftjack/shared'
 import {
   Alert, AppText, Button, DateInput, Field, NumberField, KeyboardDoneAccessory, KEYBOARD_DONE_ID,
-  RequiredLegend, Sheet, StepperTile,
+  Sheet, StepperTile,
 } from '../ui'
-import { useSettingsStore } from '../../lib/lyftr'
+import { useSettingsStore } from '../../lib/liftjack'
 import { saveWeightLog } from '../../lib/saveLog'
 import { useTheme } from '../../theme/useTheme'
 
@@ -23,8 +23,7 @@ interface Props {
   onQueued: () => void
 }
 
-// Mobile port of web QuickWeighInSheet: a bottom-sheet weight logger reused by the
-// Dashboard. Same logic as the Weight page's log form (prefill, same-day duplicate
+// The bottom-sheet weight logger of the Dashboard. Same logic as the Weight page's log form (prefill, same-day duplicate
 // guard, collapsible date/note, validation) but self-contained in a Sheet.
 export function QuickWeighInSheet({ open, lastValue, lastLog, onClose, onSuccess, onQueued }: Props) {
   const { t } = useTranslation()
@@ -44,7 +43,7 @@ export function QuickWeighInSheet({ open, lastValue, lastLog, onClose, onSuccess
   // The weigh-in (lbs) the picked day already has, while the sheet asks whether to replace it.
   const [taken, setTaken] = useState<{ day: string; weight: number } | null>(null)
 
-  // Reset every time the sheet opens (mirrors web's isOpen effect).
+  // Reset every time the sheet opens.
   useEffect(() => {
     if (!open) return
     setValue(lastValue && lastValue > 0 ? String(lastValue) : '')
@@ -91,11 +90,11 @@ export function QuickWeighInSheet({ open, lastValue, lastLog, onClose, onSuccess
 
   return (
     <Sheet open={open} onClose={onClose} haptic="selection" labelledBy={titleId}>
-      <View className="px-5 pb-2">
+      <View className="px-6 pb-2">
         {/* Header */}
         <View className="mb-4 flex-row items-center justify-between">
           <View className="flex-row items-center gap-2">
-            <View className="h-8 w-8 items-center justify-center rounded-lg border border-brand-500/20 bg-brand-500/10">
+            <View className="h-8 w-8 items-center justify-center rounded-lg bg-surface-muted">
               <Scale size={16} color={accent} />
             </View>
             <AppText nativeID={titleId} variant="heading">{t('home.quickWeighIn.title')}</AppText>
@@ -106,7 +105,6 @@ export function QuickWeighInSheet({ open, lastValue, lastLog, onClose, onSuccess
         </View>
 
         <View className="gap-4">
-          <RequiredLegend />
           {(error || save.error) ? (
             <Alert variant="error" size="compact">{error || save.error}</Alert>
           ) : null}
@@ -128,7 +126,6 @@ export function QuickWeighInSheet({ open, lastValue, lastLog, onClose, onSuccess
           ) : null}
 
           <StepperTile
-            icon={Scale}
             label={t('common.weightWithUnit', { unit: wUnit })}
             required
             name={t('common.weightName')}

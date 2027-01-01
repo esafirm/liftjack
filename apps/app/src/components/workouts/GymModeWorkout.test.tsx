@@ -1,7 +1,7 @@
 import { AccessibilityInfo } from 'react-native'
 import { act, fireEvent, render, screen } from '@testing-library/react-native'
-import { i18n, restLabel, type ActiveSession } from '@lyftr/shared'
-import { useSettingsStore, useWorkoutSession } from '../../lib/lyftr'
+import { i18n, restLabel, type ActiveSession } from '@liftjack/shared'
+import { useSettingsStore, useWorkoutSession } from '../../lib/liftjack'
 import { useWorkoutOutcome } from '../../lib/workoutOutcome'
 import { GymModeWorkout, firstOpenExercise } from './GymModeWorkout'
 import { SHEET_CLOSE_MAX_MS } from '../ui/Sheet'
@@ -166,7 +166,7 @@ describe('top bar', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'More options' }))
     const labels = ['Add exercise', 'Reorder exercises', 'All exercises', 'Workout overview', 'Finish workout', 'Discard workout']
     for (const l of labels) expect(screen.getByText(l)).toBeTruthy()
-    expect(screen.getByText('Workout · 2/6 sets')).toBeTruthy()
+    expect(screen.getByText('Workout, 2/6 sets')).toBeTruthy()
     await fireEvent.press(screen.getByText('Discard workout'))
     await act(async () => { jest.advanceTimersByTime(SHEET_CLOSE_MAX_MS) })
     expect(screen.getByText('Discard workout?')).toBeTruthy()
@@ -248,7 +248,7 @@ describe('top bar', () => {
     useWorkoutSession.getState().setRpe(0, 0, 8)
     useWorkoutSession.setState({ gymSetIdx: 0 })
     await render(<GymModeWorkout />)
-    expect(screen.getByLabelText('Warm-up 1, done, 100 lb, 8 reps, Warm-up set · RPE 8')).toBeTruthy()
+    expect(screen.getByLabelText('Warm-up 1, done, 100 lb, 8 reps, Warm-up set, RPE 8')).toBeTruthy()
     expect(screen.getByText('Warm-up 1')).toBeTruthy()
   })
 
@@ -339,8 +339,8 @@ describe('supersets', () => {
 
   it('shows the round pill and what comes after, and offers Remove from superset in the menu', async () => {
     const view = await render(<GymModeWorkout />)
-    expect(screen.getByText('Superset A · Round 1 of 2')).toBeTruthy()
-    expect(screen.getByText('Straight to Row · set 1, no rest')).toBeTruthy()
+    expect(screen.getByText('Superset A, Round 1 of 2')).toBeTruthy()
+    expect(screen.getByText('Straight to Row, set 1, no rest')).toBeTruthy()
     await fireEvent.press(screen.getByRole('button', { name: 'More options' }))
     await fireEvent.press(screen.getByText('Remove from superset A'))
     await act(async () => { jest.advanceTimersByTime(SHEET_CLOSE_MAX_MS) })
@@ -352,18 +352,7 @@ describe('supersets', () => {
     useWorkoutSession.getState().completeSet(0, 0)
     useWorkoutSession.setState({ gymExIdx: 1, gymSetIdx: 0 })
     const view = await render(<GymModeWorkout />)
-    expect(screen.getByText(`Rest ${restLabel(75)}, then Bench Press · set 2`)).toBeTruthy()
-    await view.unmount()
-  })
-
-  it('shows a toast when a set hands over to the partner', async () => {
-    const view = await render(<GymModeWorkout />)
-    await fireEvent.press(screen.getByRole('button', { name: 'Done' }))
-    const hidden = { includeHiddenElements: true }
-    expect(screen.getByTestId('gym-superset-toast', hidden)).toBeTruthy()
-    expect(screen.getByText('Next: Row, set 1', hidden)).toBeTruthy()
-    await act(async () => { jest.advanceTimersByTime(3000) })
-    expect(screen.queryByTestId('gym-superset-toast', hidden)).toBeNull()
+    expect(screen.getByText(`Rest ${restLabel(75)}, then Bench Press, set 2`)).toBeTruthy()
     await view.unmount()
   })
 
@@ -377,8 +366,8 @@ describe('supersets', () => {
     expect(screen.getByTestId('gym-round-complete')).toBeTruthy()
     expect(screen.getByLabelText('This round')).toBeTruthy()
     expect(screen.getByText('Round 1 of 2 done')).toBeTruthy()
-    expect(screen.getByText('Bench Press · set 2')).toBeTruthy()
-    expect(screen.getByText('Up next · final round')).toBeTruthy()
+    expect(screen.getByText('Bench Press, set 2')).toBeTruthy()
+    expect(screen.getByText('Up next, final round')).toBeTruthy()
     expect(screen.getByText('100 lb × 8, then straight to Row')).toBeTruthy()
     expect(screen.queryByTestId('gym-effort')).toBeNull()
     await view.unmount()

@@ -1,5 +1,5 @@
 import { Text, View } from 'react-native'
-import { formatElapsed, useElapsedSeconds, useTranslation } from '@lyftr/shared'
+import { formatElapsed, useElapsedSeconds, useTranslation } from '@liftjack/shared'
 
 /** The workout's running time over its set count. Its own component so the once-a-second tick
  *  re-renders these two lines, not the whole gym screen. */

@@ -4,14 +4,14 @@ import { FileText, Link2, Plus, Timer, Trash2, Unlink2, X } from '../ui/icons'
 import {
   formatRpe, groupColorIndex, groupOf, isLinkedToNext, normaliseSupersets, pairWith, restLabel, setOrdinals, totalRounds, trackingTypeOf,
   type Exercise, type TrackingType,
-} from '@lyftr/shared'
+} from '@liftjack/shared'
 import { AppText, IconButton, Label, Menu, TOUCH_MIN, touchPad } from '../ui'
 import { SR_ONLY } from '../ui/interaction'
 import { ExerciseImage } from './ExerciseImage'
 import { RestPicker } from './RestPicker'
 import { SetOptionsButton, setOrdinalLabel } from './SetOptionsSheet'
 import { SetFields, WarmupMark, setColumnLabel, setFieldColumns, type SetField, type SetFieldsHandle } from './SetFields'
-import { equipmentLabel, muscleLabel, useTranslation } from '@lyftr/shared'
+import { equipmentLabel, muscleLabel, useTranslation } from '@liftjack/shared'
 import { useTheme } from '../../theme/useTheme'
 import {
   AddSupersetPill, ExerciseThumb, SupersetBlock, SupersetConnector, SupersetRestFooter, SupersetSheet,
@@ -106,31 +106,17 @@ function ExerciseFormCardBase({
   }
 
   return (
-    <View className={inSuperset ? 'p-4' : 'rounded-2xl border border-surface-border bg-surface-muted/30 p-4'}>
-      {/* Header: exercise thumbnail (with the order number tucked into a corner
-          badge), name, muscle • equipment; muted (not red) remove — destructive
-          styling is reserved for the confirm step, like the list screens. */}
+    <View className={inSuperset ? 'p-4' : 'rounded-xl bg-surface-muted p-4'}>
       <View className="mb-3 flex-row items-center gap-3">
         {inSuperset ? (
           <ExerciseThumb url={exercise?.image_url} muscles={exercise} photo={exercise ? { exerciseId: exercise.id, photoId: exercise.photo_id } : undefined} tag={`${supersetLetter}${supersetPosition}`} colorIndex={supersetColor} />
         ) : (
-        <View className="relative">
-          <ExerciseImage url={exercise?.image_url} muscles={exercise} photo={exercise ? { exerciseId: exercise.id, photoId: exercise.photo_id } : undefined} />
-          {/* Order number rides the thumbnail's corner so the image stays the anchor
-              and we don't spend a second leading chip on it. */}
-          <View className="absolute -left-1.5 -top-1.5 h-5 min-w-[20px] items-center justify-center rounded-full border-2 border-surface-base bg-primary px-1">
-            {/* Nudge the digit up to optically center it in the circle (iOS renders the
-                glyph a hair low within its line box). */}
-            <AppText variant="caption" color="white" style={{ fontVariant: ['tabular-nums'], transform: [{ translateY: -1 }] }}>
-              {index + 1}
-            </AppText>
-          </View>
-        </View>
+        <ExerciseImage url={exercise?.image_url} muscles={exercise} photo={exercise ? { exerciseId: exercise.id, photoId: exercise.photo_id } : undefined} />
         )}
         <View className="flex-1">
           <AppText variant="bodySemibold" numberOfLines={1}>{exercise?.name}</AppText>
           <AppText variant="caption" color="muted" numberOfLines={1} className="capitalize">
-            {muscleLabel(exercise?.muscle_group)} • {equipmentLabel(exercise?.equipment)}
+            {muscleLabel(exercise?.muscle_group)}, {equipmentLabel(exercise?.equipment)}
           </AppText>
         </View>
         {onSuperset ? (
@@ -220,7 +206,7 @@ function ExerciseFormCardBase({
           style={ROW_BUTTON}
           className="flex-1 active:opacity-60"
         >
-          <View className="h-9 flex-row items-center justify-center gap-1.5 rounded-lg border border-dashed border-surface-border">
+          <View className="h-9 flex-row items-center justify-center gap-1.5 rounded-lg bg-surface-muted">
             <Plus size={13} color={accent} />
             {/* accent (not text-brand-500): raw brand cyan washes out on light. */}
             <Text className="font-sans-semibold text-xs" style={{ color: accent }}>{t('workouts.form.addSet')}</Text>
@@ -378,13 +364,12 @@ export function ExerciseFormList<T extends FormRow>({
             <SupersetRestFooter
               rest={restLabel(last.rest_seconds ?? 90)}
               afterName={nameAt(end)}
-              colorIndex={colorIndex}
             />
           }
         >
           {Array.from({ length: end - i + 1 }, (_, k) => (
             <Fragment key={rowKeys[i + k]}>
-              {k > 0 ? <SupersetConnector nextName={nameAt(i + k)} colorIndex={colorIndex} /> : null}
+              {k > 0 ? <SupersetConnector nextName={nameAt(i + k)} /> : null}
               {card(i + k, g)}
             </Fragment>
           ))}

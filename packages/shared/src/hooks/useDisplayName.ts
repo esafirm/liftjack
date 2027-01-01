@@ -1,7 +1,7 @@
 import { displayName } from '../utils/profile'
 
 // Bound per app the way createUseRestTimer is, because the store instances live in each
-// app's lib/lyftr.ts rather than in this package.
+// app's lib/liftjack.ts rather than in this package.
 //
 // `displayName` collapsed four ad-hoc derivations of a name from an email into one
 // function (#170) — but the four CALL SITES still had to wire the same two fields from

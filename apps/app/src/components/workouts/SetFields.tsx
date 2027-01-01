@@ -1,16 +1,13 @@
 import { forwardRef, useEffect, useImperativeHandle, useReducer, useRef, useState, type ReactNode } from 'react'
 import { Text, TextInput, View, useWindowDimensions, type TextInputInstance } from 'react-native'
-import { Dumbbell, Repeat, Route, Timer } from '../ui/icons'
-import type { LucideIcon } from '../ui/icons'
 import {
   PLATE_STEP, REP_STEP, applyDurationInput, type DurationEdit, clampStep, clampValue, displayToMeters, durationEditOf, formatDuration,
   metersToDisplay, parseDistanceInput, sanitizeNumericInput, setInputs,
   useTranslation, withinCap, maxDistance, MAX_DURATION_SECONDS, type TrackingType,
-} from '@lyftr/shared'
+} from '@liftjack/shared'
 import type { TFunction } from 'i18next'
 import { AppText, NumberField, StepperTile } from '../ui'
 import { useTheme } from '../../theme/useTheme'
-import { semanticInk } from '../../theme/theme'
 
 export type SetField = 'weight' | 'reps' | 'distance' | 'duration'
 
@@ -270,8 +267,6 @@ function DurationCell({ seconds, onChange, ...cell }: CellProps & { seconds: num
   )
 }
 
-const TILE_ICONS: Record<SetField, LucideIcon> = { weight: Dumbbell, reps: Repeat, distance: Route, duration: Timer }
-
 const TIME_STEP = 5
 const DISTANCE_STEP = 0.1
 
@@ -304,7 +299,7 @@ function TileFields({ fields, value, onChange, unit, disabled = false, placehold
         const key = `${field}-${resetKey}`
         return (
           <View key={field} className="flex-1">
-            <StepperTile icon={TILE_ICONS[field]} label={label} name={name} step={steps[field]} disabled={disabled || (field === DURATION && runningSince != null)} onStep={(d) => step(field, d)}>
+            <StepperTile label={label} name={name} step={steps[field]} disabled={disabled || (field === DURATION && runningSince != null)} onStep={(d) => step(field, d)}>
               {field === 'duration' ? (
                 runningSince != null
                   ? <RunningClock since={runningSince} base={value.duration ?? 0} />
@@ -398,15 +393,11 @@ function TileDuration({ seconds, onChange, placeholder, disabled, accessibilityL
 }
 
 // Where a warm-up set's number would sit: a "W" read as "Warm-up set". Text, not colour alone.
-// An amber status tile, so a warm-up is told apart without reading the letter.
 export function WarmupMark({ label }: { label?: string }) {
   const { t } = useTranslation()
-  const { mode } = useTheme()
   return (
-    <View className="h-6 w-6 items-center justify-center rounded-md bg-warning-500/20">
-      <Text accessibilityLabel={label ?? t('workouts.set.warmup')} className="font-sans-bold text-sm" style={{ color: semanticInk[mode].warning }}>
+    <AppText variant="subheading" color="muted" accessibilityLabel={label ?? t('workouts.set.warmup')}>
         {t('workouts.set.warmupShort')}
-      </Text>
-    </View>
+    </AppText>
   )
 }

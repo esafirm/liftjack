@@ -1,5 +1,4 @@
-// Pure weight helpers — ported verbatim from web/src/stores/settings.ts. Backend
-// always stores lbs; use these everywhere weight values are read/written/shown.
+// Pure weight helpers. The server always stores lbs; use these everywhere weight values are read/written/shown.
 
 import { i18n } from '../i18n'
 
@@ -27,7 +26,7 @@ export const targetWeightLabel = (lbs: number, unit: string): string =>
 // Volume/aggregate (sum of reps×weight) in the user's unit, as a whole number.
 export const displayVolume = (lbs: number, unit: string): number => Math.round(lbsToDisplay(lbs, unit))
 
-// Bodyweight bounds — mirror the backend (LogWeightRequest: gt=0, lte=2000 lbs) so
+// Bodyweight bounds — the server's (above 0, at most 2000 lbs) so
 // the user gets instant feedback instead of a round-trip 400.
 export const MAX_WEIGHT_LBS = 2000
 
@@ -43,9 +42,6 @@ export const weightError = (value: number, unit: string): string | null => {
   }
   return null
 }
-
-export const isValidWeight = (value: number, unit: string): boolean =>
-  weightError(value, unit) === null
 
 // Resolve the lbs value to store when saving an edited weight. Weights are shown
 // rounded to 0.1 in the display unit, so re-converting the shown value back to lbs

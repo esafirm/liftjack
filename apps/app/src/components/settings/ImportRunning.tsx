@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { ActivityIndicator, View } from 'react-native'
 import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated'
-import { countParams, formatDay, formatNumber, palette, useTranslation } from '@lyftr/shared'
-import { Alert, AppText, Card, IconTile, SR_ONLY } from '../ui'
-import { FileText } from '../ui/icons'
+import { countParams, formatDay, formatNumber, palette, useTranslation } from '@liftjack/shared'
+import { Alert, AppText, Card, SR_ONLY } from '../ui'
 import { useMotion } from '../../lib/useMotion'
 import { AMBIENT, EASING } from '../../theme/motion'
 import { useTheme } from '../../theme/useTheme'
@@ -70,19 +69,16 @@ export function ImportRunning({ name, workouts, firstDate, lastDate, leaveNote =
   return (
     <View className="gap-8">
       {leaveNote ? <Alert variant="warning" size="compact">{t('settings.data.import.importing.leaveNote')}</Alert> : null}
-      <Card className="flex-row items-center gap-3">
-        <IconTile icon={FileText} />
+      <Card>
         <View className="min-w-0 flex-1">
           <AppText variant="bodySemibold" numberOfLines={1}>{name}</AppText>
           <AppText variant="caption" color="secondary">
-            {[t('settings.data.import.summary.workouts', countParams(workouts)), range].filter(Boolean).join(' · ')}
+            {[t('settings.data.import.summary.workouts', countParams(workouts)), range].filter(Boolean).join(', ')}
           </AppText>
         </View>
       </Card>
       <View className="items-center gap-4 px-2 py-6">
-        <View className="h-16 w-16 items-center justify-center rounded-full bg-brand-500/10">
           <ActivityIndicator size="large" color={accent} />
-        </View>
         <AppText variant="heading" headingLevel={2} className="text-center text-[22px]">{t('settings.data.import.importing.title', countParams(workouts))}</AppText>
         <AppText variant="body" color="secondary" className="text-center">{t('settings.data.import.importing.body')}</AppText>
         <IndeterminateBar />

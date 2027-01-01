@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { StorageAdapter } from '../storage'
 
-// Mirrors web/src/hooks/useTheme.ts: theme is 'light' | 'dark', persisted under the
+// The theme is 'light' | 'dark', persisted under the
 // 'theme' key, with a toggle. The default is a parameter so web (dark-first) and mobile
 // (light-first, per product) can share this logic while choosing their own default.
 export type ThemeMode = 'light' | 'dark'

@@ -3,14 +3,13 @@ import { Pressable, View } from 'react-native'
 import { Minus, Plus } from './icons'
 import type { LucideIcon } from './icons'
 import * as Haptics from 'expo-haptics'
-import { useTranslation } from '@lyftr/shared'
+import { useTranslation } from '@liftjack/shared'
 import { useTheme } from '../../theme/useTheme'
 import { TOUCH_MIN, touchTarget } from './interaction'
 import { Label } from './Typography'
 import { RequiredMark } from './FieldHeader'
 
 interface Props {
-  icon: LucideIcon
   label: string
   /** The value must be entered: a "*" after the label (the field inside carries aria-required). */
   required?: boolean
@@ -23,12 +22,8 @@ interface Props {
   children: ReactNode
 }
 
-// Mirrors web ui/StepperTile: a metric tile — icon header, a full-width value field,
-// and a split decrement/increment footer — so reps + weight entry share one layout.
-// Not built on Card: the ± footer needs edge-to-edge buttons, which Card's p-4 padding
-// would fight.
+// A figure to enter: its name, the value field, and minus and plus under it.
 export function StepperTile({
-  icon: Icon,
   label,
   name,
   step,
@@ -38,7 +33,7 @@ export function StepperTile({
   children,
 }: Props) {
   const { t } = useTranslation()
-  const { colors, accent } = useTheme()
+  const { colors } = useTheme()
   // Each half is far wider than 44, so only the 40px height is padded out.
   const stepHit = touchTarget(TOUCH_MIN, 40, { disabled, inset: true })
 
@@ -61,17 +56,16 @@ export function StepperTile({
       style={stepHit.style}
       className={`flex-1 ${stepHit.outer}`}
     >
-      <View className={`py-2.5 items-center justify-center group-active/hit:bg-surface-muted ${disabled ? 'opacity-30' : 'group-hover/hit:bg-surface-muted'} ${stepHit.inner} ${side}`}>
+      <View className={`py-2.5 items-center justify-center group-active/hit:bg-surface-border ${disabled ? 'opacity-30' : 'group-hover/hit:bg-surface-border'} ${stepHit.inner} ${side}`}>
         <StepIcon size={20} color={colors.txSecondary} strokeWidth={2.2} />
       </View>
     </Pressable>
   )
 
   return (
-    <View className="grow bg-surface-raised border border-surface-border rounded-xl">
+    <View className="grow rounded-xl bg-surface-muted">
       <View className="grow px-3 pt-3 pb-1.5 items-center gap-1">
         <View className="flex-row items-center gap-1.5">
-          <Icon size={14} color={accent} strokeWidth={2.2} />
           <View className="flex-row items-center gap-0.5">
             <Label color="muted">{label}</Label>
             {required ? <RequiredMark input /> : null}

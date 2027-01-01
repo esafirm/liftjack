@@ -1,6 +1,6 @@
 import { ReactNode } from 'react'
 import { Text as RNText, TextProps, TextStyle } from 'react-native'
-import { semanticInk, type SemanticTone } from '@lyftr/shared'
+import { semanticInk, type SemanticTone } from '@liftjack/shared'
 import { useTheme } from '../../theme/useTheme'
 
 // The ONLY sanctioned way to render text. The font (Archivo, a little wide, in assets/fonts) is
@@ -10,7 +10,8 @@ import { useTheme } from '../../theme/useTheme'
 
 export type TextVariant =
   | 'display' // hero / brand moments
-  | 'title' // page titles — the H1
+  | 'page' // page titles — the H1
+  | 'title' // a sheet's or a big section's title
   | 'heading' // card / modal headings
   | 'subheading' // row titles, small headings
   | 'body' // default copy
@@ -32,19 +33,20 @@ export type TextColor =
 
 const VARIANT: Record<TextVariant, string> = {
   display: 'font-display-heavy text-[32px] tracking-tight',
-  title: 'font-display text-2xl tracking-tight',
-  heading: 'font-display text-lg',
-  subheading: 'font-sans-bold text-sm',
-  body: 'font-sans text-[15px]',
-  bodySemibold: 'font-sans-semibold text-[15px]',
-  caption: 'font-sans text-xs',
+  page: 'font-display text-[34px] leading-[38px] tracking-tight',
+  title: 'font-display text-[26px] leading-[30px] tracking-tight',
+  heading: 'font-display text-[20px] leading-[26px]',
+  subheading: 'font-sans-bold text-[17px] leading-[22px]',
+  body: 'font-sans text-base',
+  bodySemibold: 'font-sans-semibold text-base',
+  caption: 'font-sans text-[13px] leading-[18px]',
   label: 'font-sans-semibold text-[13px]',
   numeric: 'font-display-heavy text-3xl',
 }
 
 // Headings are real headings on both platforms: react-native-web renders role=heading +
 // aria-level as <h1>/<h2>, native maps role=heading to the header accessibility trait.
-const HEADING_LEVEL: Partial<Record<TextVariant, 1 | 2>> = { title: 1, heading: 2 }
+const HEADING_LEVEL: Partial<Record<TextVariant, 1 | 2>> = { page: 1, title: 1, heading: 2 }
 
 const COLOR: Record<TextColor, string> = {
   primary: 'text-tx-primary',
@@ -74,6 +76,7 @@ const SEMANTIC: Partial<Record<TextColor, SemanticTone>> = {
 // Small print defaults to the softer text color so callers don't have to repeat it.
 const DEFAULT_COLOR: Record<TextVariant, TextColor> = {
   display: 'primary',
+  page: 'primary',
   title: 'primary',
   heading: 'primary',
   subheading: 'primary',
@@ -85,7 +88,7 @@ const DEFAULT_COLOR: Record<TextVariant, TextColor> = {
 }
 
 // `fontVariant` has no NativeWind utility, so numeric gets it inline — tabular digits
-// stop metric values from jittering as they tick (mirrors the web's tabular-nums).
+// stop metric values from jittering as they tick.
 const TABULAR: TextStyle = { fontVariant: ['tabular-nums'] }
 
 export interface AppTextProps extends TextProps {

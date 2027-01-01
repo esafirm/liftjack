@@ -22,7 +22,7 @@ export function ContentColumn({ children, maxWidth = 'default', className = '', 
   // exactly what it did before this component existed.
   const web = Platform.OS === 'web' ? `mx-auto w-full ${MAX_WIDTH[maxWidth]}` : ''
   return (
-    <View role={role} className={`flex-1 px-5 ${web} ${className}`.replace(/  +/g, ' ')}>
+    <View role={role} className={`flex-1 px-6 ${web} ${className}`.replace(/  +/g, ' ')}>
       {children}
     </View>
   )

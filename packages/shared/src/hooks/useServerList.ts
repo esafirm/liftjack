@@ -1,11 +1,8 @@
-// Offset-paginated list state against a server fetcher, shared by both apps.
+// Offset-paginated list state against a server fetcher.
 //
-// Pagination is driven by an explicit loadMore() rather than a scroll sentinel, because
-// the trigger is the one genuinely platform-specific part: React Native wires it to
-// FlatList onEndReached, the web wraps this with an IntersectionObserver (see
-// web/src/hooks/useServerInfiniteList.ts).
+// Pagination is driven by an explicit loadMore(), which a list calls from onEndReached.
 //
-// Two behaviours here that web's own copy lacked before this moved:
+// Two things it takes care of:
 //
 //  - A monotonic request id. Responses that do not match the latest id are dropped, so a
 //    slow request for an old query ("a") cannot overwrite the results of a newer one
@@ -101,7 +98,7 @@ export function useServerList<T>({
       // the spread below throws, React unmounts the tree, and with no error boundary
       // anywhere the screen goes white — no nav, nothing to click, dead until a manual
       // reload. Measured with {"data": null} and with {} from a stubbed endpoint, which
-      // is what a half-deployed backend or a proxy in front of the wrong service sends.
+      // is what a half-deployed server or a proxy in front of the wrong service sends.
       //
       // Reported as a failure rather than coerced to []: an empty array here would draw
       // "No workouts found", which is the same lie about the user's data that the rest

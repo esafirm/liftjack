@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { client, useAuthStore, SERVER_URL, useWorkoutOutbox } from './lyftr'
+import { client, useAuthStore, SERVER_URL, useWorkoutOutbox } from './liftjack'
 import { storage } from './storage'
 
 // The hints of a person's first workout: log a set, the rest timer, finish. What is left to show

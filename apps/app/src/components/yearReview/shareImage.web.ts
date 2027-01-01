@@ -68,7 +68,7 @@ export const canShareImageFiles = (): boolean => {
     return false
   }
   try {
-    return navigator.canShare({ files: [new File([], 'lyftr.png', { type: 'image/png' })] })
+    return navigator.canShare({ files: [new File([], 'liftjack.png', { type: 'image/png' })] })
   } catch {
     return false
   }

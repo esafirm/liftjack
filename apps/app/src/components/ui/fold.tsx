@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Pressable, View } from 'react-native'
-import { useTranslation } from '@lyftr/shared'
+import { useTranslation } from '@liftjack/shared'
 import { ChevronDown, ChevronUp, type LucideIcon } from './icons'
 import { AppText } from './Typography'
 import { interactive, TOUCH_MIN } from './interaction'
@@ -54,7 +54,7 @@ export function FoldToggle({ open, hidden, onPress, variant = 'chip', tileStyle 
       <Pressable
         {...a11y}
         style={tileStyle}
-        className={`items-center justify-center gap-1.5 rounded-xl border border-dashed border-surface-border px-1 py-2 active:opacity-70 ${interactive('hover:bg-surface-muted')}`}
+        className={`items-center justify-center gap-1.5 rounded-xl bg-surface-muted px-1 py-2 active:opacity-70 ${interactive('hover:bg-surface-muted')}`}
       >
         <Icon size={22} color={colors.txMuted} strokeWidth={2} />
         <AppText variant="caption" color="secondary" className="text-center text-[12px]">{text}</AppText>
@@ -65,7 +65,7 @@ export function FoldToggle({ open, hidden, onPress, variant = 'chip', tileStyle 
     // Drawn as a badge; the tap area is still 44px tall.
     return (
       <Pressable {...a11y} style={{ minHeight: TOUCH_MIN }} className="justify-center active:opacity-70">
-        <View className={`rounded border border-dashed border-surface-border px-2 py-0.5 ${interactive('hover:bg-surface-muted')}`}>
+        <View className={`rounded bg-surface-muted px-2 py-0.5 ${interactive('hover:bg-surface-muted')}`}>
           <AppText variant="caption" color="secondary">{text}</AppText>
         </View>
       </Pressable>
@@ -75,7 +75,7 @@ export function FoldToggle({ open, hidden, onPress, variant = 'chip', tileStyle 
     <Pressable
       {...a11y}
       style={{ minHeight: TOUCH_MIN }}
-      className={`justify-center rounded-full border border-dashed border-surface-border px-3 active:opacity-70 ${interactive('hover:bg-surface-muted')}`}
+      className={`justify-center rounded-xl bg-surface-muted px-3 active:opacity-70 ${interactive('hover:bg-surface-muted')}`}
     >
       <AppText variant="bodySemibold" color="secondary" className="text-[13px]">{text}</AppText>
     </Pressable>

@@ -34,7 +34,7 @@ export interface FoodAmount {
   ) => void
 }
 
-// The amount field on the Log Food screen, for both apps.
+// The amount field on the Log Food screen.
 //
 // It is a weight or a volume when OpenFoodFacts knows what a serving measures, and a
 // servings multiplier when nothing does — which is half of OpenFoodFacts and every

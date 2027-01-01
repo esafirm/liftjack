@@ -200,7 +200,7 @@ describe('muscle filter chips', () => {
 })
 
 describe('custom exercise taxonomy', () => {
-  // The server holds itself to the same JSON (backend/stores/taxonomy_test.go).
+  // The server holds itself to the same JSON.
   it('offers the muscles the catalogue uses, which are the filter chips; no alias, no "none", no repeats', () => {
     expect([...CUSTOM_EXERCISE_MUSCLES].sort()).toEqual([...EXERCISE_FILTER_MUSCLES].sort())
     for (const dead of ['back', 'abs', 'core', 'legs', 'obliques', 'full-body', 'other']) expect(CUSTOM_EXERCISE_MUSCLES).not.toContain(dead)

@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Theme tokens — mirrors web/src/index.css exactly: light = :root defaults,
+/* Theme tokens: light = :root defaults,
    dark = .dark:root overrides (NativeWind's class-strategy selector). The
    colorScheme is driven from useThemeStore in app/_layout.tsx, so these flip
    the same way the web's `.dark` class does. RGB channels (space-separated)

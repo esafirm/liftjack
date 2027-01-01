@@ -3,6 +3,8 @@ import { View } from 'react-native'
 import Animated, { cancelAnimation, interpolate, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withTiming } from 'react-native-reanimated'
 import { AMBIENT, EASING } from '../../theme/motion'
 import { useMotion } from '../../lib/useMotion'
+import { part } from '../../lib/pageTransition'
+import { useTheme } from '../../theme/useTheme'
 
 /** `load` slides the plates on once, `rep` lifts the bar over and over, for a wait. */
 export type BarbellMotion = 'none' | 'load' | 'rep'
@@ -29,8 +31,9 @@ function Plate({ index, side, scale, motion }: { index: number; side: -1 | 1; sc
     opacity: Math.min(1, on.value * 3),
     transform: [{ translateX: side * (1 - on.value) * TRAVEL * scale }],
   }))
+  const { colors } = useTheme()
   const [height, width] = PLATES[index]
-  return <Animated.View className="rounded-[3px] bg-tx-primary" style={[{ height: height * scale, width: width * scale }, slide]} />
+  return <Animated.View style={[{ height: height * scale, width: width * scale, borderRadius: 3, backgroundColor: colors.txPrimary }, slide]} />
 }
 
 /** A loaded bar, as wide as what it is in. Decorative: the words beside it say what is going on. */
@@ -53,8 +56,8 @@ export function Barbell({ motion = 'none', scale = 1 }: { motion?: BarbellMotion
     </View>
   )
   return (
-    <View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" className="w-full" style={{ height: PLATES[0][0] * scale }}>
-      <Animated.View className="h-full flex-row items-center justify-between" style={rep}>
+    <View {...part('barbell')} aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" className="w-full" style={{ height: PLATES[0][0] * scale }}>
+      <Animated.View style={[{ height: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }, rep]}>
         <View className="absolute left-0 right-0 rounded-full bg-tx-muted" style={{ height: 5 * scale }} />
         {end(-1)}
         {end(1)}

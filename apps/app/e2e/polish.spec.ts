@@ -2,7 +2,7 @@ import type { Page, TestInfo } from '@playwright/test'
 import { test, expect } from './fixtures'
 import { API_BASE as API } from './config'
 
-// The route walk behind the polish checklist in docs/TESTING.md. Every route, at the four
+// The route walk behind the polish checklist in docs/guides/testing-and-ci.md. Every route, at the four
 // widths the layouts are designed for, in both themes: nothing scrolls sideways, nothing
 // logs an error, and each screen carries exactly one h1. The screenshots are for a person
 // to look at (no pixel baselines), so they are attached to the report rather than compared.

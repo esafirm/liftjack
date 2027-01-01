@@ -1,4 +1,4 @@
-// The Liftjack mobile primitive library — read apps/app/CONVENTIONS.md before adding to
+// The Liftjack primitive library — read docs/guides/design.md before adding to
 // it. This barrel resolves the same '../../src/components/ui' path the screens
 // already import, so it fully replaces the old single-file ui.tsx.
 
@@ -17,8 +17,9 @@ export { ErrorState } from './ErrorState'
 export { BarbellBroken } from './BarbellBroken'
 export { StatFailure } from './StatFailure'
 
-// Headers (web-parity)
+// Headers
 export { PageHeader } from './PageHeader'
+export { DetailPage } from './DetailPage'
 export { SectionHeader } from './SectionHeader'
 
 // Controls
@@ -42,13 +43,12 @@ export { CollapsibleChips } from './CollapsibleChips'
 
 // Inputs
 export { Field } from './Field'
-export { FieldHeader, FieldTitle, RequiredLegend, RequiredMark } from './FieldHeader'
+export { FieldHeader, FieldTitle, RequiredMark } from './FieldHeader'
 export { SearchField } from './SearchField'
 export { NumberField } from './NumberField'
 export { KeyboardDoneAccessory, KEYBOARD_DONE_ID } from './KeyboardDoneAccessory'
 export { StepperTile } from './StepperTile'
 export { IconTileGroup } from './IconTileGroup'
-export { Checkbox } from './Checkbox'
 export type { TileOption } from './IconTileGroup'
 export { PhotoSlot } from './PhotoSlot'
 export type { PhotoSlotLabels } from './PhotoSlot'
@@ -58,12 +58,7 @@ export { DateInput } from './DateInput'
 
 // Data display
 export { ListRow } from './ListRow'
-export { HistoryStatTile } from './HistoryStatTile'
-export type { HistoryTileTone } from './HistoryStatTile'
-export { IconTile } from './IconTile'
-export type { IconTileTone } from './IconTile'
-export { StatRow } from './StatRow'
-export type { StatItem } from './StatRow'
+export { ListEntry } from './ListEntry'
 export { StatTile } from './StatTile'
 export { MonthBars } from './MonthBars'
 export type { MonthBar } from './MonthBars'
@@ -72,7 +67,7 @@ export type { ProportionTone } from './ProportionBar'
 export { Tag } from './Tag'
 export { ActionChip } from './ActionChip'
 
-// Settings list — grouped iOS-style rows, reusable for any preferences screen
+// Settings list — titled groups of rows
 export { SettingsGroup } from './SettingsGroup'
 export { SettingsRow } from './SettingsRow'
 export { Toggle } from './Toggle'

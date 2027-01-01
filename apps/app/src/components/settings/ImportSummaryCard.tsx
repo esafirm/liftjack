@@ -1,8 +1,6 @@
 import { View } from 'react-native'
-import { countParams, formatDay, formatNumber, semanticInk, useTranslation, type ImportMonth, type ImportPreview, type Translate } from '@lyftr/shared'
-import { AppText, Card, IconTile, MonthBars, StatRow } from '../ui'
-import { FileText, Info } from '../ui/icons'
-import { useTheme } from '../../theme/useTheme'
+import { countParams, formatDay, formatNumber, useTranslation, type ImportMonth, type ImportPreview, type Translate } from '@liftjack/shared'
+import { AppText, Card, MonthBars, StatTile } from '../ui'
 
 const num = (n: number) => formatNumber(n, { grouped: true })
 
@@ -25,7 +23,6 @@ export function ImportSummaryCard({ name, preview, count, datesPending = false, 
   name: string; preview: ImportPreview; count: number; datesPending?: boolean; showPlan?: boolean
 }) {
   const { t } = useTranslation()
-  const { isDark } = useTheme()
   const months = preview.months ?? []
   const range = datesPending
     ? t('settings.data.import.summary.datePending')
@@ -35,37 +32,26 @@ export function ImportSummaryCard({ name, preview, count, datesPending = false, 
   const dupes = preview.already_imported
   return (
     <Card className="gap-4">
-      <View className="flex-row items-center gap-3">
-        <IconTile icon={FileText} />
-        <View className="min-w-0 flex-1">
-          <AppText variant="bodySemibold" numberOfLines={1}>{name}</AppText>
-          {range ? <AppText variant="caption" color="secondary">{range}</AppText> : null}
-        </View>
+      <View>
+        <AppText variant="subheading" numberOfLines={1}>{name}</AppText>
+        {range ? <AppText variant="caption" color="muted">{range}</AppText> : null}
       </View>
-      <StatRow
-        items={[
-          { value: num(preview.workouts), label: t('settings.data.import.summary.stats.workouts') },
-          { value: num(preview.sets), label: t('settings.data.import.summary.stats.sets') },
-          { value: num(preview.exercises?.length ?? 0), label: t('settings.data.import.summary.stats.exercises') },
-        ]}
-      />
+      <View className="flex-row gap-4">
+        <StatTile value={num(preview.workouts)} label={t('settings.data.import.summary.stats.workouts')} />
+        <StatTile value={num(preview.sets)} label={t('settings.data.import.summary.stats.sets')} />
+        <StatTile value={num(preview.exercises?.length ?? 0)} label={t('settings.data.import.summary.stats.exercises')} />
+      </View>
       {!datesPending && months.length >= 2 ? (
         <View className="gap-2">
-          <AppText variant="label" color="secondary" style={{ letterSpacing: 0.6 }}>{t('settings.data.import.summary.perMonth')}</AppText>
+          <AppText variant="caption" color="muted">{t('settings.data.import.summary.perMonth')}</AppText>
           <MonthBars months={months.map((m) => ({ month: m.month, amount: m.workouts }))} label={monthsLabel(months, t)} />
         </View>
       ) : null}
       {showPlan && !datesPending && (count > 0 || dupes > 0) ? (
-        <>
-          <View className="h-px bg-surface-border" />
-          <View className="flex-row items-start gap-2">
-            <View className="pt-0.5"><Info size={16} color={semanticInk[isDark ? 'dark' : 'light'].info} /></View>
-            <AppText variant="caption" color="secondary" className="flex-1">
-              {count > 0 ? <AppText variant="caption" className="font-sans-semibold">{t('settings.data.import.summary.willImport', countParams(count))} </AppText> : null}
-              {dupes > 0 ? t('settings.data.import.summary.alreadyImported', countParams(dupes)) : null}
-            </AppText>
-          </View>
-        </>
+        <AppText variant="caption" color="secondary">
+          {count > 0 ? <AppText variant="caption" className="font-sans-semibold">{t('settings.data.import.summary.willImport', countParams(count))} </AppText> : null}
+          {dupes > 0 ? t('settings.data.import.summary.alreadyImported', countParams(dupes)) : null}
+        </AppText>
       ) : null}
     </Card>
   )

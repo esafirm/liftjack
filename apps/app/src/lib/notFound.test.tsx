@@ -1,7 +1,7 @@
 import { Text } from 'react-native'
 import { renderRouter, screen } from 'expo-router/testing-library'
 import NotFound from '../../app/+not-found'
-import { useAuthStore } from './lyftr'
+import { useAuthStore } from './liftjack'
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   // eslint-disable-next-line @typescript-eslint/no-require-imports

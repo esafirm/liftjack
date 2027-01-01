@@ -1,12 +1,7 @@
-// @lyftr/shared — platform-agnostic core shared by the web and mobile apps.
-// Contains: domain types, the storage-injected API client, Zustand store factories,
-// and pure utilities. NO UI and NO platform APIs (storage is injected).
+// The core of the app without its screens: types, the API client, stores and plain functions.
+// Nothing of a platform: storage is passed in.
 
 export * from './types'
-// Also grouped under a `types` namespace. Mobile imports domain types by name; web
-// reads them as `types.Workout` at ~28 call sites. Both spellings resolve to the same
-// declarations, so neither app has to adopt the other's import style to share them.
-export * as types from './types'
 export * from './storage'
 export * from './client'
 export * from './utils/networkError'
@@ -29,10 +24,8 @@ export * from './utils/programDrafts'
 export * from './utils/starterProgram'
 export * from './utils/food'
 export * from './utils/offImage'
-export * from './utils/exerciseThumb'
 export * from './utils/dashboard'
 export * from './utils/planTime'
-export * from './utils/version'
 export * from './utils/profile'
 export * from './utils/exerciseProgress'
 export * from './utils/yearReview'

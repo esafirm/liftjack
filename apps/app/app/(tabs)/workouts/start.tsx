@@ -1,34 +1,49 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { ActivityIndicator, Platform, Pressable, ScrollView, View } from 'react-native'
 import { router } from 'expo-router'
-import { BookOpen, ChevronRight, Play, Timer, Trash2, Zap } from '../../../src/components/ui/icons'
-import type { Program, ProgramDay } from '@lyftr/shared'
-import { activeSessionExercisesForDay, sessionNameForDay, defaultWorkoutName, uiMessage, useTranslation, type UiMessage } from '@lyftr/shared'
-import { AppText, ErrorState, PageHeader, ResponsiveGrid, Screen, scrollBleed } from '../../../src/components/ui'
+import { Play } from '../../../src/components/ui/icons'
+import type { Program, ProgramDay } from '@liftjack/shared'
+import { activeSessionExercisesForDay, sessionNameForDay, defaultWorkoutName, uiMessage, useTranslation, type UiMessage } from '@liftjack/shared'
+import { AppText, Button, EmptyState, ErrorState, PageHeader, ResponsiveGrid, Screen, scrollBleed } from '../../../src/components/ui'
+import { HeroButton } from '../../../src/components/ui/HeroButton'
 import { PRESS, WEB_BUTTON, interactive } from '../../../src/components/ui/interaction'
-import { linkProps } from '../../../src/components/ui/link'
 import { DayPickerSheet, pickProgramDay } from '../../../src/components/programs/DayPickerSheet'
-import { client, useWorkoutSession } from '../../../src/lib/lyftr'
+import { client, useWorkoutSession } from '../../../src/lib/liftjack'
 import { useBreakpoint } from '../../../src/lib/useBreakpoint'
 import { useTheme } from '../../../src/theme/useTheme'
 import { useSessionPillInset } from '../../../src/components/workouts/SessionPill'
 
 
 function ProgramRows({ wide, children }: { wide: boolean; children: ReactNode }) {
-  if (wide) return <ResponsiveGrid columns={{ base: 2, md: 2, lg: 2 }} gap={8}>{children}</ResponsiveGrid>
-  return <View className="gap-2">{children}</View>
+  if (wide) return <ResponsiveGrid columns={{ base: 2, md: 2, lg: 2 }} gap={40}>{children}</ResponsiveGrid>
+  return <View>{children}</View>
 }
 
-// Port of web/pages/StartWorkout.tsx. Quick-start (blank), start-from-program, and a
-// resume/discard banner for an in-progress session. Navigates to /workouts/active,
-// which itself opens the gym overlay when the layout pref is 'gym'.
+function StartRow({ title, hint, onPress }: { title: string; hint: string; onPress: () => void }) {
+  const { colors } = useTheme()
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole={WEB_BUTTON}
+      className={`flex-row items-center gap-3 border-b border-surface-border py-4 ${PRESS.card} ${interactive('hover:bg-surface-muted/40')}`}
+    >
+      <View className="min-w-0 flex-1">
+        <AppText variant="subheading" numberOfLines={1}>{title}</AppText>
+        <AppText variant="caption" color="muted">{hint}</AppText>
+      </View>
+      <Play size={18} color={colors.txPrimary} />
+    </Pressable>
+  )
+}
+
+// An empty workout, a day of a program, or the one in progress.
 export default function StartWorkout() {
   const pillInset = useSessionPillInset()
   const { t } = useTranslation()
   const session = useWorkoutSession((s) => s.session)
   const startSession = useWorkoutSession((s) => s.startSession)
   const cancelSession = useWorkoutSession((s) => s.cancelSession)
-  const { colors, accent } = useTheme()
+  const { accent } = useTheme()
   const { lg } = useBreakpoint()
   // Web from lg: the programs sit two to a row.
   const wide = Platform.OS === 'web' && lg
@@ -70,59 +85,21 @@ export default function StartWorkout() {
 
           {/* Active session — resume or discard */}
           {session ? (
-            <View className="rounded-2xl bg-surface-overlay p-4">
-              <View className="mb-4 flex-row items-center gap-3">
-                <View className="h-10 w-10 items-center justify-center rounded-xl bg-surface-muted">
-                  <Timer size={20} color={colors.txPrimary} />
-                </View>
-                <View className="flex-1">
-                  <AppText variant="bodySemibold" numberOfLines={1}>{session.name}</AppText>
-                  <AppText variant="caption" color="muted">{t('workouts.start.inProgress')}</AppText>
-                </View>
+            <View className="gap-4">
+              <View>
+                <AppText variant="heading" numberOfLines={2}>{session.name}</AppText>
+                <AppText color="muted">{t('workouts.start.inProgress')}</AppText>
               </View>
-              <View className="flex-row gap-2">
-                <Pressable
-                  onPress={() => router.push('/workouts/active')}
-                  accessibilityRole={WEB_BUTTON}
-                  className={`flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-primary py-2.5 active:scale-95 ${interactive('hover:bg-primary-hover')}`}
-                >
-                  <Play size={16} color={colors.txInverse} />
-                  <AppText variant="bodySemibold" color="inverse">{t('workouts.start.resume')}</AppText>
-                </Pressable>
-                <Pressable
-                  onPress={() => cancelSession()}
-                  accessibilityRole={WEB_BUTTON}
-                  className={`flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-surface-border bg-surface-muted py-2.5 active:scale-95 ${interactive('hover:bg-surface-border')}`}
-                >
-                  <Trash2 size={16} color={colors.txMuted} />
-                  <AppText variant="bodySemibold" color="secondary">{t('workouts.start.discard')}</AppText>
-                </Pressable>
-              </View>
+              <HeroButton title={t('workouts.start.resume')} onPress={() => router.push('/workouts/active')} />
+              <Button variant="ghost" title={t('workouts.start.discard')} onPress={() => cancelSession()} />
             </View>
           ) : null}
 
-          {/* Quick start */}
-          <Pressable
-            onPress={startQuick}
-            accessibilityRole={WEB_BUTTON}
-            className={`flex-row items-center gap-4 rounded-2xl border border-brand-500/20 bg-brand-500/10 p-5 ${PRESS.card} ${interactive('hover:border-brand-500/40 hover:bg-brand-500/15')}`}
-          >
-            <View className="h-12 w-12 items-center justify-center rounded-xl bg-primary">
-              <Zap size={24} color={colors.txInverse} />
-            </View>
-            <View className="flex-1">
-              <AppText variant="heading">{t('workouts.start.quick')}</AppText>
-              <AppText variant="caption" color="muted" className="mt-0.5">{t('workouts.start.quickHint')}</AppText>
-            </View>
-            <ChevronRight size={20} color={colors.txMuted} />
-          </Pressable>
+          <StartRow title={t('workouts.start.quick')} hint={t('workouts.start.quickHint')} onPress={startQuick} />
 
           {/* Start from Program */}
           <View>
-            <View className="mb-3 flex-row items-center gap-2">
-              <BookOpen size={16} color={accent} />
-              <AppText variant="subheading">{t('workouts.start.fromProgram')}</AppText>
-            </View>
+            <AppText variant="heading" className="mb-1">{t('workouts.start.fromProgram')}</AppText>
 
             {/* Section-scoped: starting an empty workout does not need this list, so
                 only the program picker area is replaced. */}
@@ -146,41 +123,23 @@ export default function StartWorkout() {
               // that they have none.
               null
             ) : programs.length === 0 ? (
-              <View className="items-center rounded-2xl border border-surface-border bg-surface-raised py-10">
-                <BookOpen size={32} color={colors.txMuted} />
-                <AppText variant="body" color="muted" className="mt-2">{t('workouts.start.noPrograms')}</AppText>
-                <Pressable
-                  // A page, so a real link on web; native keeps its plain pressable.
-                  {...(Platform.OS === 'web' ? linkProps('/programs/new', () => router.navigate('/programs/new')) : { onPress: () => router.navigate('/programs/new') })}
-                  className={`mt-3 rounded-md active:opacity-60 ${interactive('hover:opacity-80')}`}
-                >
-                  <AppText variant="caption" style={{ color: accent }}>{t('workouts.start.createFirst')}</AppText>
-                </Pressable>
-              </View>
+              <EmptyState
+                compact
+                title={t('workouts.start.noPrograms')}
+                action={<Button size="sm" title={t('workouts.start.createFirst')} onPress={() => router.navigate('/programs/new')} />}
+              />
             ) : (
               <ProgramRows wide={wide}>
                 {programs.map((p) => {
                   const dayCount = p.days?.length ?? 0
                   return (
-                    <Pressable
+                    <StartRow
                       key={p.id}
-                      // onEmpty: a program with zero workout days has nothing to load —
-                      // open its detail page (add a day there) instead of a dead tap.
+                      title={p.name}
+                      hint={dayCount > 0 ? t('common.count.days', { count: dayCount }) : t('workouts.start.noDays')}
+                      // A program with no workout days has nothing to start: open it, so a day can be added.
                       onPress={() => pickProgramDay(p, startFromProgram, setDayPickFor, () => router.push(`/programs/${p.id}`))}
-                      accessibilityRole={WEB_BUTTON}
-                      className={`flex-row items-center gap-3 rounded-2xl border border-surface-border bg-surface-raised p-4 ${PRESS.card} ${interactive('hover:border-brand-500/40')}`}
-                    >
-                      <View className="h-10 w-10 items-center justify-center rounded-xl border border-brand-500/20 bg-brand-500/10">
-                        <BookOpen size={20} color={accent} />
-                      </View>
-                      <View className="flex-1">
-                        <AppText variant="bodySemibold" numberOfLines={1}>{p.name}</AppText>
-                        <AppText variant="caption" color="muted" className="mt-0.5">
-                          {dayCount > 0 ? t('common.count.days', { count: dayCount }) : t('workouts.start.noDays')}
-                        </AppText>
-                      </View>
-                      <Play size={16} color={accent} />
-                    </Pressable>
+                    />
                   )
                 })}
               </ProgramRows>

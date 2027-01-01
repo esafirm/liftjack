@@ -1,7 +1,7 @@
 import { useLayoutEffect } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import type { BottomTabBarProps } from 'expo-router/js-tabs'
-import { useTranslation } from '@lyftr/shared'
+import { useTranslation } from '@liftjack/shared'
 import { BarbellMark } from '../Logo'
 import { AppText, Icon, interactive, isPlainClick, type Click } from '../ui'
 import { Apple, BookOpen, Dumbbell, House, Scale, TrendingUp, type LucideIcon } from '../ui/icons'

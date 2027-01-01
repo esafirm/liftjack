@@ -1,5 +1,5 @@
 import * as Localization from 'expo-localization'
-import type { UserSettings } from '@lyftr/shared'
+import type { UserSettings } from '@liftjack/shared'
 
 // Kilograms unless the phone is set to American English: what the first step starts on.
 export const deviceWeightUnit = (): UserSettings['weight_unit'] =>

@@ -30,11 +30,11 @@ export async function blackholeUntilSignal(page: Page, pattern: string): Promise
   return () => { silent = false }
 }
 
-/** The proxy is up, the backend is not — `docker compose up -d` mid-workout. */
+/** Something answers in front of the server, which is not there. */
 export const gateway = (page: Page, pattern: string, status: 502 | 503 | 504 = 502) =>
   page.route(pattern, r => r.fulfill({ status, contentType: 'text/html', body: '<html><body>502 Bad Gateway</body></html>' }))
 
-/** The backend answered, and it broke. Still not a verdict on the session. */
+/** The server answered, and it broke. Still not a verdict on the session. */
 export const serverError = (page: Page, pattern: string) =>
   page.route(pattern, r => r.fulfill({ status: 500, json: { error: 'boom' } }))
 

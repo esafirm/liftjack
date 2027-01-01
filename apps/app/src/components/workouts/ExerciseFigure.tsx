@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, View } from 'react-native'
-import type { Exercise } from '@lyftr/shared'
+import type { Exercise } from '@liftjack/shared'
 import { MuscleFigures, worked } from './MuscleFigures'
 
 export interface ClipProps {

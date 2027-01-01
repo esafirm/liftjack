@@ -1,13 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Platform, Pressable, ScrollView, Text, View, type ScrollViewInstance } from 'react-native'
+import { Platform, ScrollView, View, type ScrollViewInstance } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
 import {
-  AlertCircle, CalendarDays, Clock, Dumbbell, FileText, Plus, Zap,
+  Plus,
 } from '../../../../src/components/ui/icons'
-import { useAsyncAction, formatNumber, moveItem, normaliseSupersets, occurrenceKeys, dayToInstant, weightShort, apiSetToForm, formSetToReq, formSummary, newFormSet, removeFormSet, setFormSetRpe, setFormSetWarmup, type FormSet, type Exercise, workoutDay, uiMessage, useTranslation, type UiMessage } from '@lyftr/shared'
-import { AppText, Button, DateInput, EmptyState, ErrorState, Field, Loading, PageHeader, Screen, scrollBleed } from '../../../../src/components/ui'
-import { FieldHeader, FieldTitle, RequiredLegend } from '../../../../src/components/ui/FieldHeader'
-import { interactive } from '../../../../src/components/ui/interaction'
+import { useAsyncAction, formatNumber, moveItem, normaliseSupersets, occurrenceKeys, dayToInstant, weightShort, apiSetToForm, formSetToReq, formSummary, newFormSet, removeFormSet, setFormSetRpe, setFormSetWarmup, type FormSet, type Exercise, workoutDay, uiMessage, useTranslation, type UiMessage } from '@liftjack/shared'
+import { Alert, Button, DateInput, EmptyState, ErrorState, Field, Loading, PageHeader, Screen, scrollBleed } from '../../../../src/components/ui'
+import { FieldHeader, FieldTitle } from '../../../../src/components/ui/FieldHeader'
 
 // Wider than 44 and 32 tall, so only the height is padded.
 import { ExerciseFormList } from '../../../../src/components/workouts/ExerciseFormCard'
@@ -17,11 +16,10 @@ import { ExercisePicker } from '../../../../src/components/workouts/ExercisePick
 import { ReorderButton, ReorderExercisesSheet } from '../../../../src/components/workouts/ReorderExercisesSheet'
 import { KeyboardDoneAccessory } from '../../../../src/components/ui/KeyboardDoneAccessory'
 import { KeyboardAvoid } from '../../../../src/components/ui/KeyboardAvoid'
-import { client, useSettingsStore } from '../../../../src/lib/lyftr'
+import { client, useSettingsStore } from '../../../../src/lib/liftjack'
 import { useSettingsReady } from '../../../../src/lib/useSettingsReady'
 import { useBreakpoint } from '../../../../src/lib/useBreakpoint'
 import { useMotion } from '../../../../src/lib/useMotion'
-import { useTheme } from '../../../../src/theme/useTheme'
 
 // Edit-form shape. Mobile is a superset of web's edit form: it lets you correct the
 // workout's `date` (local YYYY-MM-DD) and per-exercise `rest_seconds` too. Weights/
@@ -54,7 +52,6 @@ export default function EditWorkout() {
   const settings = useSettingsStore((s) => s.settings)
   const settingsGate = useSettingsReady()
   const wUnit = weightShort(settings.weight_unit)
-  const { brand, accent, isDark } = useTheme()
   const { lg } = useBreakpoint()
   // Below 360 the half-width duration stepper has no room for three digits and "min": stack Date and Duration.
   const narrow = useNarrow()
@@ -292,18 +289,13 @@ export default function EditWorkout() {
         <View className="gap-6 py-4">
           <PageHeader back={{ onPress: goBack, label: t('common.goBack') }} title={t('workouts.form.editTitle')} subtitle={summary} />
 
-          <RequiredLegend />
-
           {error || save.error ? (
-            <View role={Platform.OS === 'web' ? 'alert' : undefined} className="flex-row items-center gap-2 rounded-xl border border-error-500/20 bg-error-500/10 p-4">
-              <AlertCircle size={16} color={isDark ? brand.errorSoft : brand.error} />
-              <AppText variant="body" color="error" className="flex-1">{error ? uiMessage(error) : save.error}</AppText>
-            </View>
+            <Alert variant="error">{error ? uiMessage(error) : save.error}</Alert>
           ) : null}
 
           <View className={wide ? 'flex-row gap-4' : 'gap-6'}>
             <View className={wide ? 'flex-1' : ''}>
-              <FieldHeader icon={Dumbbell} label={t('workouts.form.name')} requiredInput />
+              <FieldHeader label={t('workouts.form.name')} requiredInput />
               <Field
                 // The header above is not tied to the input in the DOM, so web names it here.
                 accessibilityLabel={Platform.OS === 'web' ? t('workouts.form.name') : undefined}
@@ -317,7 +309,7 @@ export default function EditWorkout() {
                 shifts the day; the original time-of-day is preserved on submit. */}
             <View className={narrow ? 'gap-3' : 'flex-row gap-3'}>
               <View className={wide ? 'w-44' : narrow ? '' : 'flex-[2]'}>
-                <FieldHeader icon={CalendarDays} label={t('workouts.form.date')} />
+                <FieldHeader label={t('workouts.form.date')} />
                 <DateInput
                   value={formData.date}
                   onChange={(d) => setFormData((prev) => ({ ...prev, date: d }))}
@@ -326,7 +318,7 @@ export default function EditWorkout() {
               </View>
               <View className={wide ? 'w-36' : narrow ? '' : 'flex-1'}>
                 {/* "min" already rides the value, so the label stays just "Duration". */}
-                <FieldHeader icon={Clock} label={t('workouts.form.duration')} />
+                <FieldHeader label={t('workouts.form.duration')} />
                 <DurationField
                   value={formData.duration}
                   onChange={(m) => setFormData((prev) => ({ ...prev, duration: m }))}
@@ -337,7 +329,7 @@ export default function EditWorkout() {
           </View>
 
           <View>
-            <FieldHeader icon={FileText} label={t('common.notes')} />
+            <FieldHeader label={t('common.notes')} />
             <Field
               accessibilityLabel={Platform.OS === 'web' ? t('common.notes') : undefined}
               value={formData.notes}
@@ -352,23 +344,20 @@ export default function EditWorkout() {
                 the buttons drop to their own row, still on the right. */}
             <View className="mb-3 flex-row flex-wrap items-center justify-between gap-x-2 gap-y-2.5">
               <View className="flex-row items-center gap-2">
-                <FieldTitle icon={Zap} label={t('workouts.form.exercises')} required />
+                <FieldTitle label={t('workouts.form.exercises')} required />
               </View>
               <View className="ml-auto flex-row items-center gap-2">
-                {formData.exercises.length > 1 ? <ReorderButton onPress={openReorder} size="compact" /> : null}
+                {formData.exercises.length > 1 ? <ReorderButton onPress={openReorder} /> : null}
                 <Button size="sm" icon={Plus} title={t('common.addExercise')} onPress={() => setShowPicker(true)} />
               </View>
             </View>
 
             {formData.exercises.length === 0 && (
-              <View className="rounded-2xl border border-dashed border-surface-border">
-                <EmptyState
-                  compact
-                  icon={Dumbbell}
-                  title={t('workouts.form.empty.editTitle')}
-                  subtitle={t('workouts.form.empty.editHint')}
-                />
-              </View>
+              <EmptyState
+                compact
+                title={t('workouts.form.empty.editTitle')}
+                subtitle={t('workouts.form.empty.editHint')}
+              />
             )}
 
             <View className="gap-4">
@@ -393,15 +382,13 @@ export default function EditWorkout() {
                   as cards stack up, so the "next exercise" tap lands where the thumb
                   already is (right after the last card) — no scroll-to-top round trip. */}
               {formData.exercises.length > 0 && (
-                <Pressable
-                  accessibilityRole="button"
+                <Button
+                  variant="secondary"
+                  icon={Plus}
+                  title={t('common.addExercise')}
                   accessibilityLabel={t('workouts.form.addExerciseLabel')}
                   onPress={() => setShowPicker(true)}
-                  className={`h-11 flex-row items-center justify-center gap-1.5 rounded-2xl border border-dashed border-surface-border active:opacity-60 ${interactive('hover:border-brand-500/40 hover:bg-brand-500/5')}`}
-                >
-                  <Plus size={14} color={accent} />
-                  <Text className="font-sans-semibold text-xs" style={{ color: accent }}>{t('common.addExercise')}</Text>
-                </Pressable>
+                />
               )}
             </View>
           </View>
@@ -410,8 +397,8 @@ export default function EditWorkout() {
       </ScrollView>
 
       {/* Sticky footer actions — Save stays reachable however long the form grows.
-          -mx-5 lets the divider span edge-to-edge past Screen's px-5. */}
-      <View className={`-mx-5 flex-row gap-3 border-t border-surface-border bg-surface-base px-5 pb-2 pt-3 ${wide ? 'justify-end' : ''}`}>
+          -mx-6 lets the divider span edge-to-edge past Screen's px-6. */}
+      <View className={`-mx-6 flex-row gap-3 bg-surface-base px-6 pb-2 pt-3 ${wide ? 'justify-end' : ''}`}>
         <Button title={t('common.cancel')} variant="secondary" className={wide ? 'min-w-32' : 'flex-1'} onPress={goBack} />
         <Button title={t('common.saveChanges')} className={wide ? 'min-w-40' : 'flex-1'} onPress={handleSubmit} loading={save.busy} />
       </View>

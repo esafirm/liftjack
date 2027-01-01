@@ -1,7 +1,7 @@
 import { useId, useRef, type ReactNode } from 'react'
 import { View } from 'react-native'
 import type { LucideIcon } from './icons'
-import { useTranslation } from '@lyftr/shared'
+import { useTranslation } from '@liftjack/shared'
 import { AppText } from './Typography'
 import { SheetButton } from './SheetButton'
 import { Sheet } from './Sheet'
@@ -63,7 +63,7 @@ export function ActionSheet({
       // Row buttons are narrow → center their content; stacked buttons read as menu
       // rows → left-align. Normal actions match the detail Edit pill (brand outline).
       align={layout === 'row' ? 'center' : 'left'}
-      variant={a.destructive ? 'destructive' : 'brandOutline'}
+      variant={a.destructive ? 'destructive' : 'neutral'}
       onPress={() => run(a.onPress)}
     />
   )

@@ -4,40 +4,41 @@ import { router, useLocalSearchParams } from 'expo-router'
 import { haptic } from '../../../src/lib/haptics'
 import { PRESS } from '../../../src/components/ui/interaction'
 import {
-  AlertCircle, ChevronRight, Minus, Plus, Scan, Star, Utensils, Zap,
+  AlertCircle, ChevronRight, Minus, Plus, Scan,
 } from '../../../src/components/ui/icons'
 import {
   useAsyncAction, useTranslation, uiMessage, dayToInstant, entryDay, todayStr,
   type FoodLog, type FoodSearchResult, type UiMessage,
-} from '@lyftr/shared'
+} from '@liftjack/shared'
 import {
   Alert, AppText, Button, Card, DateInput, EmptyState, ErrorState, IconButton, interactive, Label, NumberField, PageHeader, Toast,
   KeyboardDoneAccessory, KEYBOARD_DONE_ID, Screen, scrollBleed, SearchField, SegmentedControl,
 } from '../../../src/components/ui'
 
 import { BarcodeScanner, cameraAvailable } from '../../../src/components/nutrition/BarcodeScannerLoader'
+import { MacroFigures } from '../../../src/components/nutrition/MacroFigures'
 import { BarcodeLookup } from '../../../src/components/nutrition/BarcodeLookup'
 import { FoodHero } from '../../../src/components/nutrition/FoodImage'
 import { FavoriteStar, FoodResultRow } from '../../../src/components/nutrition/FoodResultRow'
 import {
-  MACRO_COLORS, MACRO_INK, MEALS, MEAL_COLORS, MEAL_ICONS, mealLabel, type Meal,
+  MEALS, mealLabel, type Meal,
 } from '../../../src/components/nutrition/nutritionMeta'
-import { client, useLogOutbox } from '../../../src/lib/lyftr'
+import { client, useLogOutbox } from '../../../src/lib/liftjack'
 import { pendingAsFoodLog } from '../../../src/lib/pendingUploads'
 import { saveFoodLog } from '../../../src/lib/saveLog'
 import { useTheme } from '../../../src/theme/useTheme'
-import { entryAsLogged, entryToResult, foodResultKey, isNotFound, savedToResult, scaleServing, storedServingSize, scaledFigures, useFavorites, useFoodAmount } from '@lyftr/shared'
+import { entryAsLogged, entryToResult, foodResultKey, isNotFound, savedToResult, scaleServing, storedServingSize, scaledFigures, useFavorites, useFoodAmount } from '@liftjack/shared'
 import { useSessionPillInset } from '../../../src/components/workouts/SessionPill'
 
 type Phase = 'search' | 'detail' | 'scan'
 type SearchTab = 'recent' | 'myfoods' | 'all'
 
 
-// Port of web/pages/LogFood.tsx — the search / detail / scan food-logging flow.
+// The search, detail and scan food-logging flow.
 export default function LogFood() {
   const pillInset = useSessionPillInset()
   const { t } = useTranslation()
-  const { colors, brand, accent, isDark, mode } = useTheme()
+  const { colors, accent } = useTheme()
   const params = useLocalSearchParams<{ meal?: string; date?: string; edit?: string; pending?: string }>()
   const editId = params.edit ? Number(params.edit) : null
   // "Edit and retry": the refused entry this form was opened from. Saving makes a new entry (a new
@@ -264,9 +265,6 @@ export default function LogFood() {
   }
 
   const figures = selected ? scaledFigures(selected, servings) : null
-  const pro = figures?.protein ?? 0
-  const carb = figures?.carbs ?? 0
-  const fat_ = figures?.fat ?? 0
   const quickAddCals = /^\d+([.,]\d+)?$/.test(query.trim()) ? Number(query.trim().replace(',', '.')) : null
 
   return (
@@ -345,7 +343,7 @@ export default function LogFood() {
                   accessibilityRole={Platform.OS === 'web' ? 'button' : undefined}
                   accessibilityLabel={t('food.log.scanLabel')}
                   accessibilityState={{ disabled: lookingUp }}
-                  className={`h-12 flex-row items-center gap-1.5 rounded-xl border border-surface-border bg-surface-muted px-3.5 active:opacity-70 ${lookingUp ? 'opacity-40' : ''} ${interactive('hover:bg-surface-border', { disabled: lookingUp })}`}
+                  className={`h-12 flex-row items-center gap-1.5 rounded-xl bg-surface-muted px-3.5 active:opacity-70 ${lookingUp ? 'opacity-40' : ''} ${interactive('hover:bg-surface-border', { disabled: lookingUp })}`}
                 >
                   <Scan size={20} color={colors.txSecondary} />
                   <AppText variant="caption" color="secondary" style={{ fontWeight: '600' }}>{t('food.log.scan')}</AppText>
@@ -366,18 +364,8 @@ export default function LogFood() {
 
             {/* Above the tab content, not inside one branch: the star is on every tab, so
                 a failure starring a search result has to be visible on the search tab. */}
-            {rateLimited ? (
-              <View className="flex-row items-center gap-2 rounded-xl border border-warning-500/20 bg-warning-500/10 px-3.5 py-3">
-                <AlertCircle size={16} color={isDark ? brand.warningSoft : brand.warning} />
-                <AppText variant="caption" style={{ color: isDark ? brand.warningSoft : brand.warning }}>{t('food.log.rateLimited')}</AppText>
-              </View>
-            ) : null}
-            {searchError ? (
-              <View className="flex-row items-center gap-2 rounded-xl border border-error-500/20 bg-error-500/10 px-3.5 py-3">
-                <AlertCircle size={16} color={isDark ? brand.errorSoft : brand.error} />
-                <AppText variant="caption" color="error">{uiMessage(searchError)}</AppText>
-              </View>
-            ) : null}
+            {rateLimited ? <Alert variant="warning">{t('food.log.rateLimited')}</Alert> : null}
+            {searchError ? <Alert variant="error">{uiMessage(searchError)}</Alert> : null}
 
             {/* Results */}
             {lookup && lookup.error === null ? (
@@ -385,35 +373,29 @@ export default function LogFood() {
             ) : lookup?.error ? (
               // In place of the results rather than a banner above them: the lookup is
               // what failed, and both ways forward keep the code already scanned.
-              <Card>
-                <ErrorState
-                  title={t('food.log.lookupFailed')}
-                  message={uiMessage(lookup.error)}
-                  onRetry={() => lookUpBarcode(lookup.code)}
-                  secondary={<Button title={t('food.log.enterManually')} variant="secondary" onPress={enterManually} />}
-                />
-              </Card>
+              <ErrorState
+                title={t('food.log.lookupFailed')}
+                message={uiMessage(lookup.error)}
+                onRetry={() => lookUpBarcode(lookup.code)}
+                secondary={<Button title={t('food.log.enterManually')} variant="secondary" onPress={enterManually} />}
+              />
             ) : (
-            <View className="overflow-hidden rounded-2xl border border-surface-border bg-surface-raised">
+            <View>
               {tab === 'all' && quickAddCals !== null ? (
                 <Pressable
                   onPress={() => selectResult({ name: `${quickAddCals} kcal`, calories: quickAddCals, protein: 0, carbs: 0, fat: 0, fiber: 0, serving_size: storedServingSize(), source: 'off' })}
-                  className={`w-full flex-row items-center gap-3 px-4 py-3 ${PRESS.row}`}
+                  className={`w-full flex-row items-center gap-3 border-b border-surface-border py-4 ${PRESS.row}`}
                 >
-                  <View className="h-11 w-11 items-center justify-center rounded-xl border border-brand-500/20 bg-brand-500/10">
-                    <Zap size={20} color={accent} />
-                  </View>
                   <View className="min-w-0 flex-1">
-                    <AppText variant="bodySemibold">{t('food.log.quickAdd', { kcal: quickAddCals })}</AppText>
+                    <AppText variant="subheading">{t('food.log.quickAdd', { kcal: quickAddCals })}</AppText>
                     <AppText variant="caption" color="muted" className="mt-0.5">{t('food.log.noMacroBreakdown')}</AppText>
                   </View>
-                  <ChevronRight size={16} color={colors.txMuted} />
                 </Pressable>
               ) : null}
 
               {tab === 'recent' ? (
                 recentItems.length === 0 ? (
-                  <EmptyState compact icon={Utensils} title={t('food.log.recent.empty.title')} subtitle={t('food.log.recent.empty.hint')} />
+                  <EmptyState compact title={t('food.log.recent.empty.title')} subtitle={t('food.log.recent.empty.hint')} />
                 ) : (
                   recentItems.map((item, i) => (
                     <FoodResultRow
@@ -431,7 +413,7 @@ export default function LogFood() {
 
               {tab === 'myfoods' ? (
                 savedFoods.length === 0 ? (
-                  <EmptyState compact icon={Star} title={t('food.favorites.empty.title')} subtitle={t('food.favorites.empty.hint')} />
+                  <EmptyState compact title={t('food.favorites.empty.title')} subtitle={t('food.favorites.empty.hint')} />
                 ) : (
                   <>
                     {savedFoods.map((sf, i) => (
@@ -450,20 +432,19 @@ export default function LogFood() {
               ) : null}
 
               {tab === 'all' && !query.trim() ? (
-                <EmptyState compact icon={Utensils} title={t('food.log.search.emptyTitle')} subtitle={t('food.log.search.emptyHint')} />
+                <EmptyState compact title={t('food.log.search.emptyTitle')} subtitle={t('food.log.search.emptyHint')} />
               ) : null}
               {tab === 'all' && query.trim() && searching ? (
-                <View className="px-4 py-14"><AppText variant="body" color="muted" className="text-center">{t('food.log.search.searching')}</AppText></View>
+                <View className="py-10"><AppText color="muted">{t('food.log.search.searching')}</AppText></View>
               ) : null}
               {tab === 'all' && query.trim() && !searching && searchResults.length === 0 && !searchError && !rateLimited ? (
-                <View className="items-center gap-3 px-4 py-14">
+                <View className="items-start gap-3 py-10">
                   <AppText variant="body" color="muted">{t('food.log.search.noResults', { query })}</AppText>
-                  <Pressable
+                  <Button
+                    variant="secondary"
+                    title={t('food.log.search.manualEntryWide', { query: query.trim() })}
                     onPress={() => selectResult({ name: query.trim(), calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, serving_size: storedServingSize(), source: 'off' })}
-                    className="rounded-lg border border-surface-border bg-surface-overlay px-3 py-2 active:opacity-70"
-                  >
-                    <AppText variant="caption" color="secondary">{t('food.log.search.manualEntryWide', { query: query.trim() })}</AppText>
-                  </Pressable>
+                  />
                 </View>
               ) : null}
               {tab === 'all' && !searching ? searchResults.map((item, i) => (
@@ -488,13 +469,8 @@ export default function LogFood() {
       {phase === 'detail' && selected ? (
         <>
           <ScrollView style={scrollBleed} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 120 }}>
-            <View className="gap-4">
-              {save.error ? (
-                <View className="flex-row items-center gap-2 rounded-xl border border-error-500/20 bg-error-500/10 px-4 py-3">
-                  <AlertCircle size={18} color={isDark ? brand.errorSoft : brand.error} />
-                  <AppText variant="body" color="error" className="flex-1">{save.error}</AppText>
-                </View>
-              ) : null}
+            <View className="gap-6">
+              {save.error ? <Alert variant="error">{save.error}</Alert> : null}
 
               {/* The product couldn't be re-read, so these are the search index's
                   figures: per 100 g, whatever the pack's own serving is. Say so rather
@@ -506,60 +482,17 @@ export default function LogFood() {
               ) : null}
 
               {/* Food hero + macros */}
-              <Card className="overflow-hidden p-0">
-                <FoodHero src={selected.image_url} />
-                <View className="p-5">
-                  {/* Calorie hero */}
-                  <View className="mb-5 flex-row items-end justify-between">
-                    <View>
-                      <View className="flex-row items-baseline gap-1.5">
-                        <AppText variant="display" style={{ fontSize: 44, lineHeight: 46, fontVariant: ['tabular-nums'] }}>{figures?.calories ?? '—'}</AppText>
-                        <AppText variant="body" color="muted">kcal</AppText>
-                      </View>
-                      {selected.serving_size ? (
-                        <AppText variant="caption" color="muted" className="mt-1">{t('food.log.per', { serving: `${servingsLabel === 1 || !figures ? '' : `${servingsLabel} × `}${selected.serving_size}` })}</AppText>
-                      ) : null}
-                    </View>
-                    {pro + carb + fat_ > 0 ? (
-                      <View className="w-24 flex-col items-end gap-1">
-                        {([
-                          { key: 'protein', value: pro, color: MACRO_COLORS[mode].protein },
-                          { key: 'carbs', value: carb, color: MACRO_COLORS[mode].carbs },
-                          { key: 'fat', value: fat_, color: MACRO_COLORS[mode].fat },
-                        ] as const).map((m) => {
-                          const total = pro + carb + fat_
-                          const pct = total > 0 ? Math.round((m.value / total) * 100) : 0
-                          return (
-                            <View key={m.key} className="w-full flex-row items-center gap-1.5">
-                              <AppText variant="caption" color="muted" style={{ fontSize: 10, width: 10, textAlign: 'right' }}>{t(`food.macro.${m.key}Initial`)}</AppText>
-                              <View className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-muted">
-                                {/* inline height:'100%' — the h-full class expands on native (see index.tsx) */}
-                                <View style={{ width: `${pct}%`, height: '100%', borderRadius: 999, backgroundColor: m.color }} />
-                              </View>
-                              <AppText variant="caption" style={{ fontSize: 10, width: 24, textAlign: 'right', color: MACRO_INK[mode][m.key], fontVariant: ['tabular-nums'] }}>{pct}%</AppText>
-                            </View>
-                          )
-                        })}
-                      </View>
-                    ) : null}
-                  </View>
-
-                  {/* Macro grid */}
-                  <View className="flex-row gap-2">
-                    {([
-                      { key: 'protein', value: figures ? `${pro}g` : '—', color: MACRO_INK[mode].protein, bg: 'rgba(128,128,128,0.10)', border: 'rgba(128,128,128,0.20)' },
-                      { key: 'carbs', value: figures ? `${carb}g` : '—', color: MACRO_INK[mode].carbs, bg: 'rgba(128,128,128,0.10)', border: 'rgba(128,128,128,0.20)' },
-                      { key: 'fat', value: figures ? `${fat_}g` : '—', color: MACRO_INK[mode].fat, bg: 'rgba(128,128,128,0.10)', border: 'rgba(128,128,128,0.20)' },
-                      { key: 'fiber', value: figures ? `${figures.fiber}g` : '—', color: colors.txSecondary, bg: colors.muted, border: colors.border },
-                    ] as const).map((m) => (
-                      <View key={m.key} className="flex-1 items-center rounded-xl border p-2.5" style={{ backgroundColor: m.bg, borderColor: m.border }}>
-                        <AppText variant="bodySemibold" style={{ color: m.color, fontVariant: ['tabular-nums'] }}>{m.value}</AppText>
-                        <AppText variant="caption" color="muted" style={{ fontSize: 10 }} className="mt-0.5">{t(`food.macro.${m.key}`)}</AppText>
-                      </View>
-                    ))}
-                  </View>
+              <FoodHero src={selected.image_url} />
+              <View>
+                <View className="flex-row items-baseline gap-2">
+                  <AppText variant="display" style={{ fontSize: 62, lineHeight: 64, letterSpacing: -2.5, fontVariant: ['tabular-nums'] }}>{figures?.calories ?? '—'}</AppText>
+                  <AppText color="muted" className="text-lg">kcal</AppText>
                 </View>
-              </Card>
+                {selected.serving_size ? (
+                  <AppText color="muted">{t('food.log.per', { serving: `${servingsLabel === 1 || !figures ? '' : `${servingsLabel} × `}${selected.serving_size}` })}</AppText>
+                ) : null}
+              </View>
+              <MacroFigures values={{ protein: figures?.protein, carbs: figures?.carbs, fat: figures?.fat, fiber: figures?.fiber }} />
 
               {/* Amount */}
               <Card className="gap-3">
@@ -591,7 +524,7 @@ export default function LogFood() {
                     first time, and a dead button with no words beside it says what, not why.
                     Shown without a basis too, where the field counts servings. */}
                 {basis || servings <= 0 || limitHint ? (
-                  <AppText variant="caption" color={limitHint ? 'warning' : 'muted'} className="text-center">
+                  <AppText variant="caption" color={limitHint ? 'warning' : 'muted'}>
                     {servings <= 0
                       ? (basis ? t('food.log.enterAmountIn', { unit: basis.unit }) : t('food.log.enterAmount'))
                       : limitHint
@@ -605,28 +538,8 @@ export default function LogFood() {
               <Card className="gap-5">
                 <View className="gap-3">
                   <Label>{t('food.entry.meal')}</Label>
-                  <View className="flex-row flex-wrap gap-2">
-                    {MEALS.map((m) => {
-                      const MealIcon = MEAL_ICONS[m]
-                      const active = meal === m
-                      return (
-                        <Pressable
-                          key={m}
-                          accessibilityRole={Platform.OS === 'web' ? 'button' : undefined}
-                          aria-pressed={Platform.OS === 'web' ? active : undefined}
-                          onPress={() => { haptic.select(); setMeal(m) }}
-                          style={{ width: '48%' }}
-                          className={`flex-row items-center gap-2.5 rounded-xl border px-3.5 py-3 ${active ? 'border-brand-500/40 bg-brand-500/10' : 'border-surface-border bg-surface-muted'}`}
-                        >
-                          <MealIcon size={16} color={active ? MEAL_COLORS[m] : colors.txMuted} />
-                          <AppText variant="bodySemibold" style={{ fontSize: 13 }} color={active ? 'primary' : 'secondary'}>{mealLabel(m)}</AppText>
-                        </Pressable>
-                      )
-                    })}
-                  </View>
+                  <SegmentedControl options={MEALS.map((m) => ({ value: m, label: mealLabel(m) }))} value={meal} onChange={setMeal} />
                 </View>
-
-                <View className="h-px bg-surface-border" />
 
                 <DateInput label={t('food.log.when')} value={date} onChange={setDate} maximumDate={new Date()} />
               </Card>

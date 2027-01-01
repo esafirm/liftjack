@@ -1,5 +1,5 @@
 import { Pressable, View } from 'react-native'
-import { useTranslation } from '@lyftr/shared'
+import { useTranslation } from '@liftjack/shared'
 import { AppText, interactive } from '../ui'
 import { RefreshCw } from '../ui/icons'
 import { useTheme } from '../../theme/useTheme'

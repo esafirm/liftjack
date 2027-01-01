@@ -157,17 +157,6 @@ export const RPE_CHOICES: readonly number[] = [6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 1
 // An RPE in the reader's notation (8.5 / 8,5). 0 or absent is unset: empty.
 export const formatRpe = (n: number | null | undefined): string => (n ? formatNumber(n, { decimals: 1 }) : '')
 
-// One value per exercise, 0..1: the share of its working sets completed (all of its sets when it
-// has only warm-ups). An exercise with no sets is 0, never NaN. Gym Mode draws one progress
-// segment from each.
-export function exerciseFractions(exercises: { sets: Tickable[] }[]): number[] {
-  return exercises.map(({ sets }) => {
-    const working = workingSets(sets)
-    const counted = working.length > 0 ? working : sets
-    return counted.length ? counted.filter((s) => s.completed).length / counted.length : 0
-  })
-}
-
 // Elapsed time for a running workout: h:mm:ss once past an hour, mm:ss below it.
 // Both parts are zero-padded — unlike fmtClock, which leaves the minute bare. That is
 // deliberate: this one sits in a fixed-width slot (the session pill, the active-workout
@@ -180,18 +169,9 @@ export function formatElapsed(seconds: number): string {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
 }
 
-// Rest interval as a compact label: whole minutes collapse to "2m", anything else
-// stays in seconds ("90s"). Shown on program and workout set rows.
-export const restLabel = (s: number): string =>
-  s % 60 === 0 && s >= 60
-    ? i18n.t('common.duration.minutes', { value: s / 60 })
-    : i18n.t('common.duration.seconds', { value: s })
-
-// "8", "8–12", or an em dash when there's nothing to show. Used for the planned
-// reps/weight spread across an exercise's sets in gym mode.
-export const numericRange = (values: number[]): string => {
-  if (values.length === 0) return '—'
-  const lo = Math.min(...values)
-  const hi = Math.max(...values)
-  return lo === hi ? String(lo) : `${lo}–${hi}`
+// Rest as a short label: "90s", "2m", "3m 30s".
+export const restLabel = (s: number): string => {
+  if (s < 120 && s !== 60) return i18n.t('common.duration.seconds', { value: s })
+  const minutes = i18n.t('common.duration.minutes', { value: Math.floor(s / 60) })
+  return s % 60 ? `${minutes} ${i18n.t('common.duration.seconds', { value: s % 60 })}` : minutes
 }

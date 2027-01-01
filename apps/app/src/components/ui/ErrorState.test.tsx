@@ -1,11 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react-native'
 import mockAsyncStorage from '@react-native-async-storage/async-storage/jest/async-storage-mock'
 import { Button } from './Button'
-import { i18n } from '@lyftr/shared'
+import { i18n } from '@liftjack/shared'
 import { ErrorState } from './ErrorState'
 
 // Same preamble as the other component tests: expo-router can't load under bare jest, and
-// the ui barrel reaches it via useTheme → lib/lyftr.
+// the ui barrel reaches it via useTheme → lib/liftjack.
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), navigate: jest.fn(), replace: jest.fn() },
 }))
@@ -14,12 +14,6 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }))
 
-// Mobile gets no e2e — it is not in the Playwright suite and never will be — so these
-// component tests are the only gate standing under the mobile half of this feature.
-//
-// They mirror web's ErrorState.test.tsx case for case on purpose: the two platforms are
-// supposed to read as one screen, and a test that only exists on one side is how they
-// quietly stop matching.
 describe('ErrorState', () => {
   it('reads its retry label from the catalog in Spanish', async () => {
     await i18n.changeLanguage('es')
@@ -35,9 +29,9 @@ describe('ErrorState', () => {
   })
 
   it('names what failed and why', async () => {
-    await render(<ErrorState title="Couldn't load your dashboard" message="The server didn't respond in time." />)
+    await render(<ErrorState title="Couldn't load your dashboard" message="Liftjack didn't answer in time." />)
     expect(screen.getByText("Couldn't load your dashboard")).toBeTruthy()
-    expect(screen.getByText("The server didn't respond in time.")).toBeTruthy()
+    expect(screen.getByText("Liftjack didn't answer in time.")).toBeTruthy()
   })
 
   // Asserted on the root props rather than via getByRole: the role is not queryable

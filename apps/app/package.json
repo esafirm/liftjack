@@ -1,9 +1,8 @@
 {
-  "name": "@lyftr/mobile",
+  "name": "@liftjack/app",
   "version": "0.1.0",
   "private": true,
   "main": "expo-router/entry",
-  "//": "Expo SDK 54. After a fresh clone run `npx expo install --fix` to align native module versions to the installed Expo SDK, then `npx expo start`.",
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",
@@ -19,13 +18,12 @@
   },
   "dependencies": {
     "@expo/metro-runtime": "~58.0.15",
-    "@lyftr/shared": "*",
+    "@liftjack/shared": "*",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-native-community/datetimepicker": "9.2.1",
     "axios": "^1.20.0",
     "date-fns": "^3.0.0",
     "expo": "~58.0.21",
-    "expo-build-properties": "~58.0.11",
     "expo-camera": "~58.0.14",
     "expo-constants": "~58.0.14",
     "expo-document-picker": "~58.0.5",
@@ -38,7 +36,6 @@
     "expo-linear-gradient": "~58.0.3",
     "expo-linking": "~58.0.15",
     "expo-localization": "58.0.5",
-    "expo-network-security-config": "^1.1.2",
     "expo-router": "~58.0.28",
     "expo-secure-store": "~58.0.2",
     "expo-sharing": "~58.0.24",
@@ -66,7 +63,6 @@
   "devDependencies": {
     "@axe-core/playwright": "~4.13.0",
     "@babel/core": "^7.25.0",
-    "@expo/ngrok": "^4.1.3",
     "@playwright/test": "^1.59.1",
     "@react-native/jest-preset": "^0.88.1",
     "@testing-library/react-native": "^14.1.0",

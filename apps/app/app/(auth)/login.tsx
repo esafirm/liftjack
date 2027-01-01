@@ -1,8 +1,8 @@
-import { registrationOpen, useTranslation } from '@lyftr/shared'
+import { registrationOpen, useTranslation } from '@liftjack/shared'
 import { AuthScreen } from '../../src/components/auth/AuthScreen'
 import { GoogleButton } from '../../src/components/auth/GoogleButton'
 import { AppText } from '../../src/components/ui'
-import { useServerInfo } from '../../src/lib/lyftr'
+import { useServerInfo } from '../../src/lib/liftjack'
 
 export default function Login() {
   const { t } = useTranslation()

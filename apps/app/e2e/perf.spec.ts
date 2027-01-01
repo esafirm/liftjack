@@ -3,7 +3,7 @@ import { test, expect } from './fixtures'
 
 // A regression tripwire, not a benchmark. CLS uses Google's own 0.1 "good" bound. The LCP
 // bound is the 4s "poor" line from web.dev rather than the 2.5s "good" one, because this
-// runs on a shared CI runner under a cold nginx cache with one Chromium worker.
+// runs on a shared CI runner with one Chromium worker.
 // https://web.dev/articles/lcp  https://web.dev/articles/cls
 const LCP_BUDGET_MS = 4000
 const CLS_BUDGET = 0.1

@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { View } from 'react-native'
 import { CalendarDays } from './icons'
-import { dateToDay, formatDay, useTranslation } from '@lyftr/shared'
+import { dateToDay, formatDay, useTranslation } from '@liftjack/shared'
 import { useTheme } from '../../theme/useTheme'
 import { AppText, Label } from './Typography'
 
@@ -17,7 +17,7 @@ interface Props {
 }
 
 // The real input is transparent, so the ring is drawn on the visible box instead.
-const RING = 'outline outline-2 outline-offset-2 outline-focus'
+const RING = 'outline outline-2 -outline-offset-2 outline-focus'
 
 // Web: a transparent native <input type=date> fills the visible box, so a click lands on
 // the browser's own picker and the keyboard works unchanged. The label under it follows
@@ -44,7 +44,7 @@ export function DateInput({ label, value, onChange, maximumDate, children }: Pro
       <View
         className={children
           ? `rounded-xl ${ring ? RING : ''}`
-          : `${label ? 'h-12' : 'min-h-12 flex-1'} flex-row items-center gap-2.5 rounded-lg border border-surface-border bg-surface-overlay px-3.5 ${ring ? RING : ''}`}
+          : `${label ? 'h-12' : 'min-h-12 flex-1'} flex-row items-center gap-2.5 rounded-lg bg-surface-muted px-3.5 ${ring ? RING : ''}`}
       >
         {children ?? (
           <>

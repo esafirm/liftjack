@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { type HistorySet } from '@lyftr/shared'
-import { client, useWorkoutSession } from '../lib/lyftr'
+import { type HistorySet } from '@liftjack/shared'
+import { client, useWorkoutSession } from '../lib/liftjack'
 
 // Last session's working sets of every exercise in the running workout, by exercise id. Asked once
 // per exercise and workout. A read that fails says nothing (the workout goes on without it) and is

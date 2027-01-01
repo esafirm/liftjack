@@ -3,11 +3,11 @@ import { router, usePathname, type Href } from 'expo-router'
 import { ActivityIndicator, FlatList, Modal, Platform, Pressable, TextInput, View } from 'react-native'
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 import { useStableCallback } from '../../hooks/useStableCallback'
-import { ArrowLeft, Dumbbell, Plus, Search } from '../ui/icons'
-import { exerciseCatalogEmpty, exerciseNameFromQuery, exerciseNameMatchesQuery, hasEquipmentToShow, EXERCISE_PAGE_SIZE, EXERCISE_SEARCH_DEBOUNCE_MS, useTranslation, type Exercise } from '@lyftr/shared'
+import { ArrowLeft, Plus, Search } from '../ui/icons'
+import { exerciseCatalogEmpty, exerciseNameFromQuery, exerciseNameMatchesQuery, hasEquipmentToShow, EXERCISE_PAGE_SIZE, EXERCISE_SEARCH_DEBOUNCE_MS, useTranslation, type Exercise } from '@liftjack/shared'
 import { AppText, Button, EmptyState, ErrorState, IconButton } from '../ui'
 import { FIELD_FOCUS_RING, interactive, NO_INPUT_OUTLINE } from '../ui/interaction'
-import { client } from '../../lib/lyftr'
+import { client } from '../../lib/liftjack'
 import { requestExerciseCreate } from '../../lib/exerciseCreateRequests'
 import { useServerInfiniteList } from '../../hooks/useServerInfiniteList'
 import { MAX_CUSTOM_EXERCISES, useMyExercises } from '../../hooks/useMyExercises'
@@ -52,7 +52,7 @@ const PickerRow = memo(function PickerRow({ exercise, onSelect }: { exercise: Ex
           {/* Neutral muscle chip: a whole scrolling list of loud per-muscle colors
               reads busy and there's no "best"/PR signal here to reserve color for —
               keep the taxonomy legible but let the exercise name be the hero. */}
-          <View className="rounded border border-surface-border bg-surface-muted px-1.5 py-0.5">
+          <View className="rounded bg-surface-muted px-1.5 py-0.5">
             <AppText variant="caption" color="muted" className="capitalize">
               {muscleLabel(exercise.muscle_group)}
             </AppText>
@@ -74,10 +74,8 @@ const RowSeparator = memo(function RowSeparator() {
   return <View className="ml-[56px] h-px bg-surface-border/60" />
 })
 
-// Port of web/components/ExercisePicker.tsx as a full-screen RN Modal (the web
-// portals a fixed overlay; the caller conditionally mounts us the same way, so
-// search state resets per open — a routed screen can't hand the picked Exercise
-// back to the form without a store detour, hence Modal).
+// A full-screen Modal that the caller mounts per opening, so the search starts empty each time. A
+// routed screen can't hand the picked exercise back to the form without a store detour.
 
 // "Create <query>": first row of the list, so it is one tap away with results on screen or none.
 const CreateRow = memo(function CreateRow({ name, onPress }: { name: string; onPress: () => void }) {
@@ -89,11 +87,9 @@ const CreateRow = memo(function CreateRow({ name, onPress }: { name: string; onP
       accessibilityLabel={t('exercises.custom.createRowLabel', { name })}
       onPress={onPress}
       style={{ minHeight: 64 }}
-      className={`mb-2 flex-row items-center gap-3 rounded-xl border-[1.5px] border-dashed border-accent bg-brand-500/10 px-3 py-3 active:opacity-70 ${interactive('hover:bg-brand-500/15')}`}
+      className={`mb-2 flex-row items-center gap-3 rounded-xl bg-surface-muted px-3 py-3 active:opacity-70 ${interactive('hover:bg-brand-500/15')}`}
     >
-      <View className="h-10 w-10 items-center justify-center rounded-lg bg-brand-500/15">
-        <Plus size={20} color={accent} strokeWidth={2.4} />
-      </View>
+      <Plus size={20} color={accent} strokeWidth={2.4} />
       <View className="flex-1">
         <AppText variant="subheading" numberOfLines={2}>{t('exercises.custom.createRow', { name })}</AppText>
         <AppText variant="caption" color="muted">{t('exercises.custom.createRowHint')}</AppText>
@@ -286,7 +282,6 @@ export function ExercisePicker({ selectedIds, onSelect, onClose, title, subtitle
               ) : myRows.length > 0 || showCreate ? undefined : exerciseCatalogEmpty(debouncedQuery, { items: exercises, hasMore, error: listError }) ? (
                 <EmptyState
                   compact
-                  icon={Dumbbell}
                   title={t('exercises.picker.catalogEmpty.title')}
                   subtitle={t('exercises.picker.catalogEmpty.body')}
                   action={

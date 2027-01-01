@@ -1,7 +1,7 @@
 import { renderHook, act } from '@testing-library/react-native'
-import { useNumericText } from '@lyftr/shared'
+import { useNumericText } from '@liftjack/shared'
 
-// The hook lives in @lyftr/shared, whose plain-node jest has no React renderer; the suite
+// The hook lives in @liftjack/shared, whose plain-node jest has no React renderer; the suite
 // runs here, where @testing-library/react-native provides one.
 
 // Regression guard for the gym weight/reps in-progress-typing bug fixed in PR #59:

@@ -1,10 +1,10 @@
 import { render, screen } from '@testing-library/react-native'
-import { i18n, type FoodLog } from '@lyftr/shared'
+import { i18n, type FoodLog } from '@liftjack/shared'
 import mockAsyncStorage from '@react-native-async-storage/async-storage/jest/async-storage-mock'
 import { FoodEntryRow } from './FoodEntryRow'
 
 // Same preamble as FoodResultRow's test: expo-router can't load under bare jest, and the
-// ui barrel reaches it via useTheme → lib/lyftr.
+// ui barrel reaches it via useTheme → lib/liftjack.
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), navigate: jest.fn(), replace: jest.fn() },
 }))
@@ -30,7 +30,7 @@ const entry = (overrides: Partial<FoodLog> = {}): FoodLog => ({
 }) as FoodLog
 
 const row = async (e: FoodLog) =>
-  await render(<FoodEntryRow entry={e} first onPress={() => {}} onEdit={() => {}} onDeleted={() => {}} />)
+  await render(<FoodEntryRow entry={e} onPress={() => {}} onEdit={() => {}} onDeleted={() => {}} />)
 
 describe('FoodEntryRow copy', () => {
   it('reads its copy from the catalog in Spanish', async () => {
@@ -55,17 +55,17 @@ describe('FoodEntryRow amount', () => {
   // through formatLoggedAmount — read "5 ml" (#171).
   it('reads in the unit the food was logged in', async () => {
     await row(entry({ servings: 1 / 3, serving_quantity: 15, serving_unit: 'ml' }))
-    expect(screen.getByText('5 ml')).toBeTruthy()
+    expect(screen.getByText(/(^|, )5 ml/)).toBeTruthy()
   })
 
   it('falls back to servings when nothing knows what one measures', async () => {
     await row(entry({ servings: 1 / 3, serving_quantity: 0, serving_unit: '' }))
-    expect(screen.getByText('0.33 servings')).toBeTruthy()
+    expect(screen.getByText(/(^|, )0\.33 servings/)).toBeTruthy()
   })
 
   // One serving is the default and says nothing, so the row stays quiet.
   it('says nothing for a single serving', async () => {
     await row(entry({ servings: 1, serving_quantity: 15, serving_unit: 'ml' }))
-    expect(screen.queryByText('15 ml')).toBeNull()
+    expect(screen.queryByText(/15 ml/)).toBeNull()
   })
 })

@@ -4,7 +4,7 @@ jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
 )
 
-import { client, useAuthStore } from '../lib/lyftr'
+import { client, useAuthStore } from '../lib/liftjack'
 import { clearExercisePhotoCache, useExercisePhoto } from './useExercisePhoto'
 
 // React Native's jest FileReader cannot read a Blob built in node; the browser's and the device's can.

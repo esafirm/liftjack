@@ -1,4 +1,4 @@
-import { TRACKING_TYPES } from '@lyftr/shared'
+import { TRACKING_TYPES } from '@liftjack/shared'
 import { categoryTrackingType, cleanName, cleanStep, validateCustomExercise } from './validateCustomExercise'
 
 describe('validateCustomExercise', () => {

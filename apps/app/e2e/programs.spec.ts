@@ -63,7 +63,7 @@ test.describe('Programs', () => {
     await page.getByPlaceholder(/description or goals/i).fill('Test description')
 
     // Programs are day-nested: add a workout day before its exercise editor appears.
-    await page.getByRole('button', { name: /add workout day/i }).click()
+    await page.getByRole('button', { name: 'Workout day', exact: true }).click()
     await page.getByRole('button', { name: /add exercise/i }).first().click()
     const search = page.getByPlaceholder(/search exercises/i)
     await expect(search).toBeVisible()
@@ -130,7 +130,7 @@ test.describe('Programs', () => {
 
   test('target weight unit shown correctly in program add form', async ({ page }) => {
     await page.goto('/programs/new')
-    await page.getByRole('button', { name: /add workout day/i }).click()
+    await page.getByRole('button', { name: 'Workout day', exact: true }).click()
     await page.getByRole('button', { name: /add exercise/i }).first().click()
     await page.getByPlaceholder(/search exercises/i).fill('deadlift')
     const row = page.getByRole('button', { name: /^(?!Create a custom exercise).*deadlift/i }).first()

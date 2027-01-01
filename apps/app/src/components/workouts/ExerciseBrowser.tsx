@@ -2,21 +2,23 @@ import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { ActivityIndicator, FlatList, Platform, Pressable, View } from 'react-native'
 import { router, useFocusEffect, type Href } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { ChevronRight, Dumbbell, Plus, SearchX } from '../ui/icons'
+import { ChevronRight, Plus } from '../ui/icons'
 import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated'
 import {
   EXERCISE_PAGE_SIZE, EXERCISE_SEARCH_DEBOUNCE_MS,
   activeFilterCount, emptyFilters, exerciseBrowseFiltered, exerciseBrowseParams, exerciseCatalogEmpty, exerciseNameFromQuery,
   exerciseFilterGroups, hasEquipmentToShow, setFilter, useTranslation,
   type Exercise, type FilterValues,
-} from '@lyftr/shared'
+} from '@liftjack/shared'
 import {
   ActiveFilters, AppText, Button, EmptyState, ErrorState, FilterButton, FilterSheet, IconButton,
   PageHeader, SearchField, Skeleton, interactive, linkProps, scrollBleed, useCardGrid,
 } from '../ui'
-import { client } from '../../lib/lyftr'
+import { client } from '../../lib/liftjack'
 import { useMyExercises } from '../../hooks/useMyExercises'
 import { useServerInfiniteList } from '../../hooks/useServerInfiniteList'
+import { rememberExercise } from '../../lib/knownExercises'
+import { part } from '../../lib/pageTransition'
 import { useTheme } from '../../theme/useTheme'
 import { equipmentLabel, muscleChipLabel, muscleLabel } from '../../utils/exerciseUtils'
 import { ExerciseImage } from './ExerciseImage'
@@ -37,9 +39,9 @@ const exerciseHref = (id: number) => exercisePath(id) as unknown as Href
 // after a spinner. Same thumbnail size and two text lines as BrowseRow.
 function BrowseSkeleton() {
   return (
-    <View className="px-5 py-2">
+    <View className="px-6 py-2">
       {Array.from({ length: 8 }, (_, i) => (
-        <View key={i} className="flex-row items-center gap-3 px-3 py-3">
+        <View key={i} className="flex-row items-center gap-4 py-3">
           <Skeleton width={44} height={44} radius={12} />
           <View className="flex-1 gap-2">
             <Skeleton width="65%" height={14} />
@@ -51,36 +53,25 @@ function BrowseSkeleton() {
   )
 }
 
-// In the wide grid a row is a card of its own: a hairline between cells reads as nothing.
 // Memoised: a keystroke in the search box re-rendered every row (~240) before.
-const BrowseRow = memo(function BrowseRow({ exercise, card = false }: { exercise: Exercise; card?: boolean }) {
+const BrowseRow = memo(function BrowseRow({ exercise }: { exercise: Exercise }) {
   const { t } = useTranslation()
   const label = [exercise.name, exercise.is_custom ? t('exercises.custom.badge') : null, muscleChipLabel(exercise.muscle_group), hasEquipmentToShow(exercise.equipment) ? equipmentLabel(exercise.equipment) : null].filter(Boolean).join(', ')
-  const { colors } = useTheme()
+  const facts = [muscleLabel(exercise.muscle_group), hasEquipmentToShow(exercise.equipment) ? equipmentLabel(exercise.equipment) : null].filter(Boolean).join(', ')
   return (
     <Pressable
       accessibilityLabel={label}
-      {...linkProps(exercisePath(exercise.id), () => router.push(exerciseHref(exercise.id)))}
-      className={`flex-row items-center gap-3 px-3 py-3 ${card
-        ? `${PRESS.card} rounded-xl border border-surface-border bg-surface-raised motion-safe:transition-colors motion-safe:duration-[120ms] ${interactive('hover:border-brand-500/40')}`
-        : `${PRESS.row} ${interactive('hover:bg-surface-muted/60', { inset: true })}`}`}
+      {...linkProps(exercisePath(exercise.id), () => { rememberExercise(exercise); router.push(exerciseHref(exercise.id)) })}
+      className={`min-h-[72px] flex-row items-center gap-4 rounded-xl py-3 ${PRESS.row} ${interactive('hover:bg-surface-muted/60', { inset: true })}`}
     >
       <ExerciseImage url={exercise.image_url} muscles={exercise} photo={{ exerciseId: exercise.id, photoId: exercise.photo_id }} />
       <View className="flex-1">
-        <AppText variant="subheading" numberOfLines={2}>{exercise.name}</AppText>
-        <View className="mt-0.5 flex-row flex-wrap items-center gap-1.5">
+        <AppText {...part('row-title')} variant="subheading" numberOfLines={2} className="self-start">{exercise.name}</AppText>
+        <View className="mt-0.5 flex-row items-center gap-2">
+          <AppText variant="caption" color="muted" numberOfLines={1} className="shrink capitalize">{facts}</AppText>
           {exercise.is_custom ? <CustomBadge /> : null}
-          <View className="rounded border border-surface-border bg-surface-muted px-1.5 py-0.5">
-            <AppText variant="caption" color="muted" className="capitalize">
-              {muscleLabel(exercise.muscle_group)}
-            </AppText>
-          </View>
-          {hasEquipmentToShow(exercise.equipment) ? (
-            <AppText variant="caption" color="muted">{equipmentLabel(exercise.equipment)}</AppText>
-          ) : null}
         </View>
       </View>
-      <ChevronRight size={16} color={colors.txMuted} />
     </Pressable>
   )
 })
@@ -88,10 +79,7 @@ const BrowseRow = memo(function BrowseRow({ exercise, card = false }: { exercise
 // Module-level so a render does not make a new component type, which rebuilt every separator
 // on each keystroke.
 const RowSeparator = memo(function RowSeparator() {
-  return <View className="ml-[56px] h-px bg-surface-border/60" />
-})
-const GridGap = memo(function GridGap() {
-  return <View className="h-3" />
+  return <View className="ml-[60px] h-px bg-surface-border" />
 })
 
 // Read-only catalogue, reached from the Workouts tab: look an exercise up and open its page
@@ -104,7 +92,7 @@ export function ExerciseBrowser({ initialQuery = '', initialFilters }: { initial
   const grid = useCardGrid({ lg: 2, xl: 3 })
   const { wide, cellStyle } = grid
   const renderRow = useCallback(
-    ({ item }: { item: Exercise }) => (wide ? <View style={cellStyle}><BrowseRow exercise={item} card /></View> : <BrowseRow exercise={item} />),
+    ({ item }: { item: Exercise }) => (wide ? <View style={cellStyle}><BrowseRow exercise={item} /></View> : <BrowseRow exercise={item} />),
     [wide, cellStyle],
   )
   const [query, setQuery] = useState(initialQuery)
@@ -189,16 +177,15 @@ export function ExerciseBrowser({ initialQuery = '', initialFilters }: { initial
 
   const content = (
     <>
-      <View className="px-5 pb-3 pt-3">
+      <View className="px-6 pb-3 pt-3">
         <PageHeader
           back={{ onPress: goBack, label: t('exercises.browse.backToWorkouts') }}
           title={t('exercises.browse.title')}
-          subtitle={t('exercises.browse.subtitle')}
           action={<IconButton icon={Plus} label={t('exercises.custom.add')} variant="solid" size="md" onPress={openCreate} />}
         />
       </View>
 
-      <View className="flex-row items-center gap-2 px-5 pb-3">
+      <View className="flex-row items-center gap-2 px-6 pb-3">
         <View className="flex-1">
           <SearchField value={query} onChangeText={setQuery} placeholder={t('exercises.picker.search')} accessibilityLabel={t('exercises.picker.search')} />
         </View>
@@ -237,8 +224,8 @@ export function ExerciseBrowser({ initialQuery = '', initialFilters }: { initial
             keyExtractor={(e) => String(e.id)}
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode="on-drag"
-            contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 8 + pillInset }}
-            ItemSeparatorComponent={grid.wide ? GridGap : RowSeparator}
+            contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 8, paddingBottom: 8 + pillInset }}
+            ItemSeparatorComponent={grid.wide ? undefined : RowSeparator}
             renderItem={renderRow}
             ListHeaderComponent={!mineOn && my.failed ? (
               <View className="pb-2"><MyExercisesRetry onRetry={my.reload} /></View>
@@ -246,8 +233,8 @@ export function ExerciseBrowser({ initialQuery = '', initialFilters }: { initial
               <View className="pb-2">
                 <ExerciseGroupHeading>{t('exercises.custom.yours')}</ExerciseGroupHeading>
                 {wide ? (
-                  <View style={[{ flexDirection: 'row', flexWrap: 'wrap' }, grid.columnWrapperStyle, { rowGap: 12 }]}>
-                    {myShown.map((e) => <View key={e.id} style={cellStyle}><BrowseRow exercise={e} card /></View>)}
+                  <View style={[{ flexDirection: 'row', flexWrap: 'wrap' }, grid.columnWrapperStyle]}>
+                    {myShown.map((e) => <View key={e.id} style={cellStyle}><BrowseRow exercise={e} /></View>)}
                   </View>
                 ) : myShown.map((e, i) => (
                   <View key={e.id}>
@@ -259,7 +246,7 @@ export function ExerciseBrowser({ initialQuery = '', initialFilters }: { initial
                   <Pressable
                     accessibilityRole="button"
                     onPress={() => changeFilter('show', 'mine')}
-                    className={`min-h-[44px] flex-row items-center justify-between px-3 py-2 ${PRESS.row} ${interactive('hover:bg-surface-muted/60', { inset: true })}`}
+                    className={`min-h-[44px] flex-row items-center justify-between py-2 ${PRESS.row} ${interactive('hover:bg-surface-muted/60', { inset: true })}`}
                   >
                     <AppText variant="bodySemibold" style={{ color: accent }}>{t('exercises.custom.seeAllMine')}</AppText>
                     <ChevronRight size={16} color={accent} />
@@ -279,7 +266,6 @@ export function ExerciseBrowser({ initialQuery = '', initialFilters }: { initial
               ) : hasMyGroup ? <View /> : mineOn ? (
                 <EmptyState
                   compact
-                  icon={SearchX}
                   title={filtered ? t('exercises.custom.mineNoMatchTitle') : t('exercises.custom.mineEmptyTitle')}
                   subtitle={filtered ? undefined : t('exercises.custom.mineEmptyBody')}
                   action={count > 0
@@ -289,7 +275,6 @@ export function ExerciseBrowser({ initialQuery = '', initialFilters }: { initial
               ) : exerciseCatalogEmpty(filtered, { items: exercises, hasMore, error: listError }) ? (
                 <EmptyState
                   compact
-                  icon={Dumbbell}
                   title={t('exercises.picker.catalogEmpty.title')}
                   subtitle={t('exercises.picker.catalogEmpty.body')}
                   action={
@@ -304,7 +289,6 @@ export function ExerciseBrowser({ initialQuery = '', initialFilters }: { initial
               ) : (
                 <EmptyState
                   compact
-                  icon={SearchX}
                   title={filtered ? t('exercises.browse.noMatchTitle') : t('exercises.picker.empty')}
                   subtitle={filtered
                     ? (count > 0 ? t('exercises.browse.noMatchBody') : t('common.tryDifferentSearch'))

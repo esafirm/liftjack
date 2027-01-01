@@ -1,8 +1,6 @@
 import { useId, type ReactNode } from 'react'
 import { View } from 'react-native'
-import type { LucideIcon } from './icons'
-import { useTranslation } from '@lyftr/shared'
-import { useTheme } from '../../theme/useTheme'
+import { useTranslation } from '@liftjack/shared'
 import { AppText } from './Typography'
 import { Alert } from './Alert'
 import { SheetButton } from './SheetButton'
@@ -13,7 +11,7 @@ export interface ConfirmSheetProps {
   title: string
   /** Body copy under the title (e.g. what will be deleted). */
   message: string
-  /** The headline fact under the title (e.g. "42 min · 12 sets"), read before the message. */
+  /** The headline fact under the title (e.g. "42 min, 12 sets"), read before the message. */
   summary?: string
   /** Confirm button label; shows `busyLabel` while `busy`. */
   confirmLabel: string
@@ -21,8 +19,6 @@ export interface ConfirmSheetProps {
   cancelLabel?: string
   /** Destructive styling (red fill + red icon badge). */
   destructive?: boolean
-  /** Shown in a tinted circular badge above the title — the app-confirm idiom. */
-  icon?: LucideIcon
   busy?: boolean
   /** Disables the confirm button until the extra input in `children` is filled in. */
   confirmDisabled?: boolean
@@ -35,20 +31,15 @@ export interface ConfirmSheetProps {
   onCancel: () => void
 }
 
-// A polished, native-app-style confirm sheet (mirrors web WorkoutDetail's portal
-// sheet). A tinted circular icon badge gives the destructive action weight, the copy
-// is centered under it, and a Cancel / confirm button pair sits below. The sheet
-// chrome (slide-up, scrim, insets, grabber) lives in the generic Sheet.
+// A confirm sheet: the question, what it costs, and a Cancel / confirm pair. The sheet chrome
+// (slide-up, scrim, insets, grabber) lives in the generic Sheet.
 export function ConfirmSheet({
   open, title, message, summary, confirmLabel, busyLabel, cancelLabel,
-  destructive = false, icon: Icon, busy = false, confirmDisabled = false, children, error, onConfirm, onCancel,
+  destructive = false, busy = false, confirmDisabled = false, children, error, onConfirm, onCancel,
 }: ConfirmSheetProps) {
   const { t } = useTranslation()
-  const { brand, accent, isDark } = useTheme()
   const titleId = useId()
   const messageId = useId()
-  // errorSoft reads on dark, error on light — same split as IconButton.
-  const badgeIconColor = destructive ? (isDark ? brand.errorSoft : brand.error) : accent
 
   return (
     // Scrim tap and Android back both come through onClose, and neither may dismiss a
@@ -62,16 +53,6 @@ export function ConfirmSheet({
       width="sm"
     >
       <View className="px-6">
-        {Icon ? (
-          <View
-            className={`mx-auto mb-4 h-14 w-14 items-center justify-center rounded-full ${
-              destructive ? 'bg-error-500/15' : 'bg-brand-500/15'
-            }`}
-          >
-            <Icon size={24} color={badgeIconColor} strokeWidth={2.2} />
-          </View>
-        ) : null}
-
         <AppText nativeID={titleId} variant="heading" className="mb-1.5 text-center">{title}</AppText>
         {summary ? (
           // One described-by target holds both, so a screen reader reads summary then message.

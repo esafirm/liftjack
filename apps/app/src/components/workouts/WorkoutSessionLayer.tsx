@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import * as Haptics from 'expo-haptics'
 import { useSessionKeepAwake } from '../../lib/keepAwake'
 import { KeepAwakeNotice, publishKeepAwake } from './KeepAwakeNotice'
-import { useWorkoutSession } from '../../lib/lyftr'
+import { useWorkoutSession } from '../../lib/liftjack'
 import { useRestTimer } from '../../hooks/useRestTimer'
 import { SessionPill } from './SessionPill'
 
@@ -21,7 +21,7 @@ function RestOverHaptic() {
   return null
 }
 
-// Always-mounted session UI layer (mirrors web's Layout): the minimized session pill
+// Always-mounted session UI layer: the minimized session pill
 // (self-hiding). The gym overlay itself is NOT here — it renders inside the
 // workouts/active screen so it sits ABOVE the tab bar (leaving tabs tappable to leave a
 // running session), not over the whole device. Being a single always-mounted instance,

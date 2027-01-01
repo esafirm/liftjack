@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { ImportPreview } from '@lyftr/shared'
+import type { ImportPreview } from '@liftjack/shared'
 import type { ImportFile } from '../lib/importFile'
 
 // The file being reviewed and its preview, held in memory between Import & export and the review

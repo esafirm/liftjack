@@ -1,3 +1,2 @@
-// Re-export shim — the logic lives in @lyftr/shared, bound to mobile's session store
-// in src/lib/lyftr.ts.
-export { useRestTimer } from '../lib/lyftr'
+// The logic lives in @liftjack/shared, bound to the session store in src/lib/liftjack.ts.
+export { useRestTimer } from '../lib/liftjack'

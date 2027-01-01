@@ -116,7 +116,7 @@ test.describe('Weight', () => {
     await expect(firstEntry).toBeVisible({ timeout: 5000 })
     await firstEntry.click()
     await expect(page).toHaveURL(/\/weight\/\d+/)
-    await expect(page.getByText('Weight entry', { exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Delete entry' })).toBeVisible()
   })
 
   test('weight detail delete removes entry and returns to list', async ({ page }) => {
@@ -128,7 +128,7 @@ test.describe('Weight', () => {
     const { data } = await r.json()
 
     await page.goto(`/weight/${data.id}`)
-    await expect(page.getByText('Weight entry', { exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Delete entry' })).toBeVisible()
 
     await page.getByRole('button', { name: 'Delete entry' }).click()
     const sheet = page.getByRole('dialog', { name: 'Delete entry?' })
@@ -150,7 +150,7 @@ test.describe('Weight', () => {
     const { data } = await r.json()
 
     await page.goto(`/weight/${data.id}`)
-    await expect(page.getByText('Weight entry', { exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Delete entry' })).toBeVisible()
 
     // DELETE only, and only once the page is up: the detail loads from the URL it deletes.
     await page.route(`**/api/v1/weight/${data.id}`, (route) =>

@@ -1,4 +1,4 @@
-import { useTranslation, type ImportPreviewExercise, type RowChoice } from '@lyftr/shared'
+import { useTranslation, type ImportPreviewExercise, type RowChoice } from '@liftjack/shared'
 import { View } from 'react-native'
 import { ActionSheet, AppText, type SheetAction } from '../ui'
 import { usageLine } from './ImportExerciseList'

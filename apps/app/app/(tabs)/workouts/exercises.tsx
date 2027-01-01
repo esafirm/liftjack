@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from 'expo-router'
-import { exerciseFilterGroups, parseFilters } from '@lyftr/shared'
+import { exerciseFilterGroups, parseFilters } from '@liftjack/shared'
 import { ExerciseBrowser } from '../../../src/components/workouts/ExerciseBrowser'
 
 // Read-only exercise catalogue, opened from the Workouts list. Lives in the Workouts stack so
