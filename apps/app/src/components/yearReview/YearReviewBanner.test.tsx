@@ -13,7 +13,6 @@ jest.mock('expo-router', () => ({ router: { push: (...a: unknown[]) => mockPush(
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'))
 
-let mockInfo: { year_review?: boolean } | null = { year_review: true }
 
 const mockStore = new Map<string, string>()
 let mockGetFails = false
@@ -29,7 +28,6 @@ let mockWorkouts = 12
 const mockYear = jest.fn(async (_year?: number) => ({ workouts: mockWorkouts }))
 jest.mock('../../lib/lyftr', () => ({
   ...jest.requireActual('../../lib/lyftr'),
-  useServerInfo: () => mockInfo,
   client: { statsAPI: { year: (y?: number) => mockYear(y) } },
 }))
 
@@ -40,14 +38,13 @@ beforeEach(() => {
   mockPush.mockClear()
   mockStore.clear()
   mockGetFails = false
-  mockInfo = { year_review: true }
   mockToday = '2026-12-03'
   mockWorkouts = 12
   mockYear.mockClear()
 })
 
 describe('YearReviewBanner (en-US)', () => {
-  it('shows in December when the server offers it and opens the recap', async () => {
+  it('shows in December and opens the recap', async () => {
     const { findByText, getByRole } = await render(<Host />)
     expect(await findByText('Your 2026 in Liftjack is ready')).toBeTruthy()
     fireEvent.press(getByRole('button', { name: /Your 2026/ }))
@@ -60,16 +57,11 @@ describe('YearReviewBanner (en-US)', () => {
     expect(await findByText('Your 2026 in Liftjack is ready')).toBeTruthy()
   })
 
-  it('stays away outside the window and without the server flag', async () => {
+  it('stays away outside the window', async () => {
     mockToday = '2026-06-10'
     const a = await render(<Host />)
     await waitFor(() => expect(a.queryByText('content')).toBeTruthy())
     expect(a.queryByText(/is ready/)).toBeNull()
-    mockToday = '2026-12-03'
-    mockInfo = { year_review: false }
-    const b = await render(<Host />)
-    await waitFor(() => expect(b.queryByText('content')).toBeTruthy())
-    expect(b.queryByText(/is ready/)).toBeNull()
   })
 
   it('stays away for an account with no workouts that year, and asks for the recap year', async () => {
@@ -81,26 +73,12 @@ describe('YearReviewBanner (en-US)', () => {
   })
 
   it('asks nothing when the banner cannot show', async () => {
-    mockInfo = { year_review: false }
-    const a = await render(<Host />)
-    await waitFor(() => expect(a.queryByText('content')).toBeTruthy())
     mockStore.set('lyftr.yearReview.dismissed.2026', '1')
-    mockInfo = { year_review: true }
     const b = await render(<Host />)
     await waitFor(() => expect(b.queryByText('content')).toBeTruthy())
     mockToday = '2026-06-10'
     await render(<Host />)
     expect(mockYear).not.toHaveBeenCalled()
-  })
-
-  it('asks once per mount, before the server info arrives', async () => {
-    mockInfo = null
-    const { rerender, findByText } = await render(<Host />)
-    await waitFor(() => expect(mockYear).toHaveBeenCalledTimes(1))
-    mockInfo = { year_review: true }
-    await rerender(<Host />)
-    expect(await findByText('Your 2026 in Liftjack is ready')).toBeTruthy()
-    expect(mockYear).toHaveBeenCalledTimes(1)
   })
 
   it('stays away when the count cannot be read', async () => {
@@ -128,35 +106,8 @@ describe('YearReviewBanner (en-US)', () => {
     expect(await findByText('Your 2026 in Liftjack is ready')).toBeTruthy()
   })
 
-  it('holds the page for the server answer, then shows the banner with the content', async () => {
-    mockInfo = null
-    const { getByText, rerender, findByText } = await render(<Host />)
-    expect(getByText('skeleton')).toBeTruthy()
-    mockInfo = { year_review: true }
-    await rerender(<Host />)
-    expect(await findByText('content')).toBeTruthy()
-    expect(await findByText('Your 2026 in Liftjack is ready')).toBeTruthy()
-  })
-
-  it('stops waiting on a slow server and shows the page without the banner', async () => {
-    jest.useFakeTimers()
-    try {
-      mockInfo = null
-      const { findByText, queryByText, rerender } = await render(<Host />)
-      await act(async () => { jest.advanceTimersByTime(BANNER_WAIT_MS + 10) })
-      expect(await findByText('content')).toBeTruthy()
-      // The answer arriving after the page is drawn must not push it down.
-      mockInfo = { year_review: true }
-      await rerender(<Host />)
-      expect(queryByText(/is ready/)).toBeNull()
-    } finally {
-      jest.useRealTimers()
-    }
-  })
-
   it('does not hold the page outside the season', async () => {
     mockToday = '2026-06-15'
-    mockInfo = null
     const { getByText } = await render(<Host />)
     expect(getByText('content')).toBeTruthy()
   })

@@ -14,8 +14,6 @@ import Animated, {
 } from 'react-native-reanimated'
 import {
   apiErrorMessage,
-  customExercisePhotos,
-  customExercises,
   uiMessage,
   exerciseSteps,
   trackingTypeOf,
@@ -29,7 +27,7 @@ import { ClipCredit } from './ClipCredit'
 import { ExerciseClip } from './ExerciseClip'
 import { MuscleDiagram } from './MuscleDiagram'
 import { HistorySection } from './history/HistorySection'
-import { client, useServerInfo, useSettingsStore, useWorkoutSession } from '../../lib/lyftr'
+import { client, useSettingsStore, useWorkoutSession } from '../../lib/lyftr'
 import { useBreakpoint } from '../../lib/useBreakpoint'
 import { cameraSupported, uploadPart, type PhotoSource } from '../../lib/exercisePhoto'
 import { useExercisePhoto } from '../../hooks/useExercisePhoto'
@@ -121,9 +119,6 @@ export function ExerciseDetailScreen({ backFallback }: { backFallback: Href }) {
   // Bumping this re-runs the load effect — three lines, rather than restructuring a
   // working effect to gain a retry button.
   const [retryKey, setRetryKey] = useState(0)
-  const serverInfo = useServerInfo()
-  const canManage = customExercises(serverInfo)
-  const photosOn = customExercisePhotos(serverInfo)
   const pickPhoto = usePhotoPicker()
   const [sourceOpen, setSourceOpen] = useState(false)
   const [photoBusy, setPhotoBusy] = useState(false)
@@ -191,7 +186,7 @@ export function ExerciseDetailScreen({ backFallback }: { backFallback: Href }) {
   const custom = !!exercise.is_custom
   // A merged exercise is a closed record (the merge can't be undone): it keeps its banner and link
   // to the one that replaced it, and offers nothing to change.
-  const showActions = custom && canManage && !exercise.merged_into_id
+  const showActions = custom && !exercise.merged_into_id
   const detailPath = (id: number) => `${String(backFallback)}/exercise/${id}`
   // The running workout reads the type from its own copy of the exercise, so it is told here; the
   // toast says so only when this exercise is in it.
@@ -261,10 +256,8 @@ export function ExerciseDetailScreen({ backFallback }: { backFallback: Href }) {
   const menuActions: SheetAction[] = [
     editAction(() => router.push(editPath as unknown as Href)),
     { label: t('exercises.custom.actions.merge'), icon: Merge, onPress: () => setMerging(true) },
-    ...(photosOn ? [
-      { label: t(exercise.photo_id ? 'exercises.custom.photo.replace' : 'exercises.custom.photo.add'), icon: ImagePlus, onPress: () => setSourceOpen(true) },
-      ...(exercise.photo_id ? [{ label: t('exercises.custom.photo.remove'), icon: Trash2, destructive: true, onPress: () => { void removePhoto() } }] : []),
-    ] : []),
+    { label: t(exercise.photo_id ? 'exercises.custom.photo.replace' : 'exercises.custom.photo.add'), icon: ImagePlus, onPress: () => setSourceOpen(true) },
+    ...(exercise.photo_id ? [{ label: t('exercises.custom.photo.remove'), icon: Trash2, destructive: true, onPress: () => { void removePhoto() } }] : []),
     exercise.archived
       ? { label: t('exercises.custom.actions.unarchive'), icon: ArchiveRestore, onPress: () => { void setArchived(false) } }
       : { label: t('exercises.custom.actions.archive'), icon: Archive, onPress: () => { void setArchived(true) } },

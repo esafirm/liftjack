@@ -19,7 +19,7 @@ test('a token stops working once the account signs out everywhere', async () => 
 
 test('a transaction that throws leaves nothing behind', () => {
   const { ctx } = server()
-  const add = () => ctx.db.run("INSERT INTO users (email, password_hash) VALUES ('a@b.co', 'x')")
+  const add = () => ctx.db.run("INSERT INTO users (email) VALUES ('a@b.co')")
   expect(() => ctx.db.tx(() => { add(); throw new Error('no') })).toThrow('no')
   expect(ctx.db.all('SELECT * FROM users')).toEqual([])
 })

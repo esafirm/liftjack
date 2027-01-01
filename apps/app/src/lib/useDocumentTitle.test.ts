@@ -8,7 +8,7 @@ describe('titleKeyForSegments', () => {
     expect(titleKeyForSegments(['(tabs)'])).toBe('nav.today')
     expect(titleKeyForSegments(['(tabs)', 'workouts'])).toBe('nav.workouts')
     expect(titleKeyForSegments(['(tabs)', 'workouts', '[id]'])).toBe('nav.workouts')
-    expect(titleKeyForSegments(['(auth)', 'login'])).toBe('auth.login.submit')
+    expect(titleKeyForSegments(['(auth)', 'login'])).toBe('auth.signIn')
     expect(titleKeyForSegments(['year-review'])).toBe('yearReview.title')
     expect(titleKeyForSegments([])).toBeNull()
   })

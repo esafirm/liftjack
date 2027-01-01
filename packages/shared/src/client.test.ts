@@ -25,60 +25,6 @@ const captureClient = () => {
   return { client, calls }
 }
 
-describe('defaultServerUrl', () => {
-  const baseOf = async (storage: StorageAdapter, opts: { defaultServerUrl?: string }) => {
-    const client = createClient(storage, opts)
-    let baseURL: string | undefined
-    client.api.defaults.adapter = async (config: any) => {
-      baseURL = config.baseURL
-      return { data: { data: [] }, status: 200, statusText: 'OK', headers: {}, config }
-    }
-    await client.api.get('/x')
-    return baseURL
-  }
-
-  it('falls back to defaultServerUrl when nothing is stored', async () => {
-    expect(await baseOf(memStorage(), { defaultServerUrl: 'https://cloud.example.com' }))
-      .toBe('https://cloud.example.com/api/v1')
-  })
-
-  it('a stored URL wins over the default', async () => {
-    const store = memStorage()
-    await store.set(STORAGE_KEYS.serverUrl, 'http://192.168.1.10:3000')
-    expect(await baseOf(store, { defaultServerUrl: 'https://cloud.example.com' }))
-      .toBe('http://192.168.1.10:3000/api/v1')
-  })
-
-  it('a stored value that normalizes to nothing falls back to the default', async () => {
-    const store = memStorage()
-    await store.set(STORAGE_KEYS.serverUrl, 'garbage')
-    expect(await baseOf(store, { defaultServerUrl: 'https://cloud.example.com' }))
-      .toBe('https://cloud.example.com/api/v1')
-  })
-
-  it('a stored value equal to the default uses it', async () => {
-    const store = memStorage()
-    await store.set(STORAGE_KEYS.serverUrl, 'https://cloud.example.com/')
-    expect(await baseOf(store, { defaultServerUrl: 'https://cloud.example.com' }))
-      .toBe('https://cloud.example.com/api/v1')
-  })
-
-  it('sign-out goes to the server that was current when it was called', async () => {
-    const store = memStorage()
-    await store.set(STORAGE_KEYS.serverUrl, 'http://192.168.1.10:3000')
-    const client = createClient(store, { defaultServerUrl: 'https://cloud.example.com' })
-    let baseURL: string | undefined
-    client.api.defaults.adapter = async (config: any) => {
-      baseURL = config.baseURL
-      return { data: { data: { logged_out: true } }, status: 200, statusText: 'OK', headers: {}, config }
-    }
-    const pending = client.authAPI.logout('r')
-    await store.remove(STORAGE_KEYS.serverUrl)
-    await pending
-    expect(baseURL).toBe('http://192.168.1.10:3000/api/v1')
-  })
-})
-
 describe('foodAPI day windowing', () => {
   it('list sends only the day — the server buckets it in the user timezone', async () => {
     const { client, calls } = captureClient()
@@ -256,33 +202,9 @@ describe('exerciseAPI.list is server-side and unbuffered', () => {
   })
 })
 
-describe('exerciseAPI.refreshCache confirm_removals', () => {
-  const seen = () => {
-    const params: any[] = []
-    const client = createClient(memStorage())
-    client.api.defaults.adapter = async (config: any) => {
-      params.push(config.params)
-      return { data: { data: { refreshed: 3 } }, status: 200, statusText: 'OK', headers: {}, config }
-    }
-    return { client, params }
-  }
-
-  it('sends no confirmation unless asked', async () => {
-    const { client, params } = seen()
-    await client.exerciseAPI.refreshCache()
-    expect(params[0]).toBeUndefined()
-  })
-
-  it('sends confirm_removals=true when the caller confirms', async () => {
-    const { client, params } = seen()
-    await expect(client.exerciseAPI.refreshCache({ confirmRemovals: true })).resolves.toEqual({ refreshed: 3 })
-    expect(params[0]).toEqual({ confirm_removals: 'true' })
-  })
-})
-
 describe('apiErrorCode', () => {
   it('reads the code the server sent, and null when there is none', () => {
-    expect(apiErrorCode({ response: { status: 409, data: { code: 'EXERCISE_CATALOG_SHRANK' } } })).toBe('EXERCISE_CATALOG_SHRANK')
+    expect(apiErrorCode({ response: { status: 409, data: { code: 'EMAIL_TAKEN' } } })).toBe('EMAIL_TAKEN')
     expect(apiErrorCode({ response: { status: 500, data: '<html>' } })).toBeNull()
     expect(apiErrorCode(new Error('network'))).toBeNull()
   })
@@ -364,7 +286,8 @@ describe('exportAPI.download', () => {
     await new Promise<void>((r) => server.listen(0, '127.0.0.1', r))
     try {
       const port = (server.address() as { port: number }).port
-      const client = createClient(memStorage(), { baseUrlOverride: `http://127.0.0.1:${port}/api/v1` })
+      const client = createClient(memStorage())
+      client.api.defaults.baseURL = `http://127.0.0.1:${port}/api/v1`
       const err = await client.exportAPI.download('json').then(() => null, (e) => e)
       expect(err).not.toBeNull()
       expect(apiErrorMessage(err, 'fallback')).toBeTruthy()
@@ -377,116 +300,6 @@ describe('exportAPI.download', () => {
   it('returns the body untouched, not a parsed object', async () => {
     const { client } = exportClient()
     await expect(client.exportAPI.download('json')).resolves.toBe(body)
-  })
-})
-
-// The change invalidates every token minted against the old password — including the
-// pair this device is holding. Persisting the replacements is what keeps the session
-// that made the change alive; drop them and the user is signed out minutes later, at
-// the next refresh, with nothing on screen to connect it to what they did.
-describe('userAPI.changePassword', () => {
-  const clientWithStorage = () => {
-    const store = memStorage()
-    const client = createClient(store)
-    client.api.defaults.adapter = async (config: any) => ({
-      data: { data: { token: 'new-access', refresh_token: 'new-refresh' } },
-      status: 200, statusText: 'OK', headers: {}, config,
-    })
-    return { client, store }
-  }
-
-  it('persists the token pair the server returns', async () => {
-    const { client, store } = clientWithStorage()
-    await store.set(STORAGE_KEYS.access, 'old-access')
-    await store.set(STORAGE_KEYS.refresh, 'old-refresh')
-
-    await client.userAPI.changePassword({
-      current_password: 'password123',
-      new_password: 'newpassword456',
-    })
-
-    expect(await store.get(STORAGE_KEYS.access)).toBe('new-access')
-    expect(await store.get(STORAGE_KEYS.refresh)).toBe('new-refresh')
-  })
-
-  // A 401 here means "that current password is wrong", not "your session lapsed". If the
-  // refresh interceptor treats it as the latter it retries, fails again, and signs the
-  // user out — losing the session over a typo.
-  it('does not trigger the refresh-and-sign-out path on a rejected password', async () => {
-    const store = memStorage()
-    let signedOut = false
-    const client = createClient(store, { onAuthFailure: () => { signedOut = true } })
-    client.api.defaults.adapter = async (config: any) => {
-      const err: any = new Error('Request failed with status code 401')
-      err.config = config
-      err.response = {
-        status: 401, data: { error: 'current password is incorrect' },
-        statusText: 'Unauthorized', headers: {}, config,
-      }
-      throw err
-    }
-    await store.set(STORAGE_KEYS.access, 'live-access')
-    await store.set(STORAGE_KEYS.refresh, 'live-refresh')
-
-    await expect(client.userAPI.changePassword({
-      current_password: 'wrong', new_password: 'newpassword456',
-    })).rejects.toBeDefined()
-
-    expect(signedOut).toBe(false)
-    expect(await store.get(STORAGE_KEYS.access)).toBe('live-access')
-    expect(await store.get(STORAGE_KEYS.refresh)).toBe('live-refresh')
-  })
-})
-
-describe('userAPI.changeEmail', () => {
-  it('PUTs the address and password, returns the user and swaps in the new token pair', async () => {
-    const store = memStorage()
-    const client = createClient(store)
-    let sent: any
-    client.api.defaults.adapter = async (config: any) => {
-      sent = { method: config.method, url: config.url, data: JSON.parse(config.data) }
-      return {
-        data: { data: {
-          token: 'new-access', refresh_token: 'new-refresh',
-          user: { id: 1, email: 'new@x.com', created_at: '2026-01-01T00:00:00Z' },
-        } },
-        status: 200, statusText: 'OK', headers: {}, config,
-      }
-    }
-    await store.set(STORAGE_KEYS.access, 'live-access')
-    await store.set(STORAGE_KEYS.refresh, 'live-refresh')
-
-    const user = await client.userAPI.changeEmail({ email: 'new@x.com', current_password: 'pw' })
-
-    expect(sent).toEqual({ method: 'put', url: '/me/email', data: { email: 'new@x.com', current_password: 'pw' } })
-    expect(user.email).toBe('new@x.com')
-    // The change ends every session on the old version, this one included, so this device
-    // has to carry the pair the server handed back or it is signed out at the next refresh.
-    expect(await store.get(STORAGE_KEYS.access)).toBe('new-access')
-    expect(await store.get(STORAGE_KEYS.refresh)).toBe('new-refresh')
-  })
-
-  it('does not trigger the refresh-and-sign-out path on a rejected password', async () => {
-    const store = memStorage()
-    let signedOut = false
-    const client = createClient(store, { onAuthFailure: () => { signedOut = true } })
-    client.api.defaults.adapter = async (config: any) => {
-      const err: any = new Error('Request failed with status code 401')
-      err.config = config
-      err.response = {
-        status: 401, data: { error: 'Your current password is incorrect.' },
-        statusText: 'Unauthorized', headers: {}, config,
-      }
-      throw err
-    }
-    await store.set(STORAGE_KEYS.access, 'live-access')
-    await store.set(STORAGE_KEYS.refresh, 'live-refresh')
-
-    await expect(client.userAPI.changeEmail({ email: 'a@x.com', current_password: 'wrong' })).rejects.toBeDefined()
-
-    expect(signedOut).toBe(false)
-    expect(await store.get(STORAGE_KEYS.access)).toBe('live-access')
-    expect(await store.get(STORAGE_KEYS.refresh)).toBe('live-refresh')
   })
 })
 
@@ -676,11 +489,8 @@ describe('a token refresh nobody answers (#145)', () => {
   })
 })
 
-// The device that changes its own password or email stores its replacement token pair a
-// moment after the server commits, and every older token is rejected from that instant.
-// A request already in flight then 401s with the old access token; refreshing from there
-// would present the old refresh token and sign out the device the change keeps signed in.
-describe('a 401 that arrives while this device is switching to its new tokens', () => {
+// Two tabs share one storage: the one that refreshes first spends the refresh token the other holds.
+describe('a 401 that arrives while another tab is storing its new tokens', () => {
   const realAdapter = axios.defaults.adapter
   afterEach(() => { axios.defaults.adapter = realAdapter })
 
@@ -777,10 +587,10 @@ describe('apiErrorMessage and uiMessage translate when they run', () => {
   })
 
   it('uiMessage with a cause hands the failure to apiErrorMessage, with the key as its fallback', async () => {
-    const m = { key: 'server.test.unreachable', cause: { response: { status: 418, data: {} } } } as const
-    expect(uiMessage(m)).toBe("Couldn't reach the server.")
+    const m = { key: 'common.saveFailed', cause: { response: { status: 418, data: {} } } } as const
+    expect(uiMessage(m)).toBe(en.common.saveFailed)
     await i18n.changeLanguage('es')
-    expect(uiMessage(m)).toBe(es.server.test.unreachable)
+    expect(uiMessage(m)).toBe(es.common.saveFailed)
     expect(uiMessage({ ...m, cause: bad502 })).toBe(es.errors.api.restarting)
   })
 })
@@ -859,9 +669,6 @@ describe('apiErrorMessage — server codes', () => {
 
   it.each([
     ['FOOD_DATABASE_TIMEOUT', 503, undefined, undefined],
-    ['EXERCISE_CATALOG_UNREACHABLE', 503, undefined, undefined],
-    ['EXERCISE_SYNC_RUNNING', 409, undefined, undefined],
-    ['EXERCISE_CATALOG_SHRANK', 409, undefined, undefined],
     ['PRODUCT_NOT_FOUND', 404, undefined, undefined],
     ['SEARCH_TERM_REQUIRED', 400, undefined, undefined],
     ['INVALID_WORKOUT_ID', 400, undefined, undefined],
@@ -983,20 +790,11 @@ describe('apiErrorMessage — server codes', () => {
       expect(await store.get(STORAGE_KEYS.refresh)).toBe('live-refresh')
     })
 
-    it('/me/password answering 401 WRONG_CURRENT_PASSWORD neither refreshes nor signs out', async () => {
-      const { client, store, wasSignedOut, refreshCount } = setup(401, { code: 'WRONG_CURRENT_PASSWORD', error: 'x' }, async () => ({}))
+    // Google confirmed too long ago is not an expired session.
+    it('DELETE /me answering 401 GOOGLE_CONFIRM_REQUIRED neither refreshes nor signs out', async () => {
+      const { client, store, wasSignedOut, refreshCount } = setup(401, { code: 'GOOGLE_CONFIRM_REQUIRED', error: 'x' }, async () => ({}))
       await signedIn(store)
-      await expect(client.userAPI.changePassword({ current_password: 'a', new_password: 'bbbbbbbb' })).rejects.toBeDefined()
-      expect(refreshCount()).toBe(0)
-      expect(wasSignedOut()).toBe(false)
-    })
-
-    // A mistyped password on the delete sheet is a credential error, not an expired session:
-    // refreshing would retry, fail the same way, and sign the person out over a typo.
-    it('DELETE /me answering 401 WRONG_CURRENT_PASSWORD neither refreshes nor signs out', async () => {
-      const { client, store, wasSignedOut, refreshCount } = setup(401, { code: 'WRONG_CURRENT_PASSWORD', error: 'x' }, async () => ({}))
-      await signedIn(store)
-      await expect(client.userAPI.deleteAccount('nope')).rejects.toBeDefined()
+      await expect(client.userAPI.deleteAccount()).rejects.toBeDefined()
       expect(refreshCount()).toBe(0)
       expect(wasSignedOut()).toBe(false)
       expect(await store.get(STORAGE_KEYS.refresh)).toBe('live-refresh')
@@ -1021,19 +819,6 @@ describe('apiErrorMessage — server codes', () => {
       expect(sent.timeout).toBeLessThan(20000)
     })
 
-    it('DELETE /me sends the password in the body', async () => {
-      const store = memStorage()
-      const client = createClient(store)
-      let sent: any
-      client.api.defaults.adapter = async (config: any) => {
-        sent = { method: config.method, url: config.url, data: config.data }
-        return { data: { data: { deleted: true } }, status: 200, statusText: 'OK', headers: {}, config }
-      }
-      await client.userAPI.deleteAccount('hunter2hunter2')
-      expect(sent.method).toBe('delete')
-      expect(sent.url).toBe('/me')
-      expect(JSON.parse(sent.data)).toEqual({ current_password: 'hunter2hunter2' })
-    })
   })
 })
 

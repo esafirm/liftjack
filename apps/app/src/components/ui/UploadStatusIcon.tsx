@@ -3,7 +3,7 @@ import { AlertCircle, Cloud, CloudOff } from './icons'
 import { useTheme } from '../../theme/useTheme'
 import { semanticInk } from '../../theme/theme'
 
-export type UploadStatusKind = 'pending' | 'rejected' | 'elsewhere'
+export type UploadStatusKind = 'pending' | 'rejected'
 
 // What a row that is only on this phone says about itself. `label` is what assistive tech reads
 // (on the row's own button); `onPress` opens its actions.
@@ -13,7 +13,7 @@ export interface UploadStatus { kind: UploadStatusKind; label: string; onPress: 
 // upload, an alert mark was refused, a plain cloud waits for another server.
 export function UploadStatusIcon({ kind, testIdPrefix = 'workout' }: { kind: UploadStatusKind; testIdPrefix?: string }) {
   const { colors, isDark } = useTheme()
-  const Glyph = kind === 'rejected' ? AlertCircle : kind === 'elsewhere' ? Cloud : CloudOff
+  const Glyph = kind === 'rejected' ? AlertCircle : CloudOff
   return (
     <View testID={`${testIdPrefix}-status-${kind}`} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
       <Glyph size={15} color={kind === 'rejected' ? semanticInk[isDark ? 'dark' : 'light'].error : colors.txMuted} />

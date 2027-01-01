@@ -7,10 +7,8 @@ import {
   Clock,
   Database,
   Dumbbell,
-  KeyRound,
   Languages,
   LogOut,
-  Mail,
   Minus,
   Moon,
   Plus,
@@ -25,7 +23,6 @@ import { useAsyncAction,
   useTranslation,
   languageChoiceLabel,
   memberSince,
-  yearReview,
   sanitizeNumericInput,
 } from '@lyftr/shared'
 import {
@@ -36,7 +33,6 @@ import {
   Field,
   IconButton,
   Muted,
-  PasswordField,
   NumberField,
   PageHeader,
   Screen, scrollBleed,
@@ -47,12 +43,11 @@ import {
   Toggle,
   type ToastVariant,
 } from '../../../src/components/ui'
-import { GoogleConfirm, useGoogleConfirm } from '../../../src/components/settings/GoogleConfirm'
-import { client, useAuthStore, useDisplayName, useLanguageStore, useServerInfo, useSettingsStore, useLogOutbox, useWorkoutOutbox, useWorkoutSession } from '../../../src/lib/lyftr'
+import { GoogleConfirm, googleGuard } from '../../../src/components/settings/GoogleConfirm'
+import { client, useAuthStore, useDisplayName, useLanguageStore, useSettingsStore, useLogOutbox, useWorkoutOutbox, useWorkoutSession } from '../../../src/lib/lyftr'
+import { useGoogleOutcome } from '../../../src/lib/google'
 import { useSignOut } from '../../../src/components/shell/useSignOut'
-import { ServerSection } from '../../../src/components/settings/ServerSection'
 import { LanguageSheet } from '../../../src/components/settings/LanguageSheet'
-import { ExerciseCacheAdmin } from '../../../src/components/settings/ExerciseCacheAdmin'
 import { useTheme } from '../../../src/theme/useTheme'
 import { useSessionPillInset } from '../../../src/components/workouts/SessionPill'
 import { useBreakpoint } from '../../../src/lib/useBreakpoint'
@@ -78,7 +73,6 @@ export default function SettingsScreen() {
   const name = useDisplayName()
   const logout = useAuthStore((s) => s.logout)
   const signOut = useSignOut()
-  const serverInfo = useServerInfo()
 
   const settings = useSettingsStore((s) => s.settings)
   const loaded = useSettingsStore((s) => s.loaded)
@@ -103,10 +97,9 @@ export default function SettingsScreen() {
 
   const [showCustomRest, setShowCustomRest] = useState(false)
 
-  const google = useGoogleConfirm()
+  const google = useGoogleOutcome()
   // Back from Google, which only the sheet sends anyone to from this page.
-  const [confirmDelete, setConfirmDelete] = useState(google.needed && !!google.outcome)
-  const [deletePassword, setDeletePassword] = useState('')
+  const [confirmDelete, setConfirmDelete] = useState(!!google)
 
   useEffect(() => {
     fetchSettings()
@@ -156,7 +149,7 @@ export default function SettingsScreen() {
   }, t('settings.sections.changeFailed'))
 
   const deleteAccount = useAsyncAction(async () => {
-    await google.guard(client.userAPI.deleteAccount(deletePassword))
+    await googleGuard(client.userAPI.deleteAccount())
     // Their queued workouts, weigh-ins and food go with the account; they could never upload again.
     if (user) {
       await useWorkoutOutbox.getState().removeForUser(user.id).catch(() => {})
@@ -218,34 +211,19 @@ export default function SettingsScreen() {
               onPress={() => router.push('/settings/name')}
             />
             <SettingsRow
-              icon={Mail}
               label={t('settings.account.email.label')}
               value={user?.email ?? '—'}
               divider
-              chevron
-              href="/settings/email"
-              onPress={() => router.push('/settings/email')}
             />
             <SettingsRow icon={CalendarDays} label={t('settings.account.memberSince.label')} value={memberSince(user?.created_at)} divider />
             <SettingsRow
-              icon={KeyRound}
-              label={t('settings.account.password.label')}
-              description={t(google.needed ? 'settings.account.password.setDescription' : 'settings.account.password.description')}
+              icon={Star}
+              label={t('yearReview.settingsRow')}
               divider
               chevron
-              href="/settings/password"
-              onPress={() => router.push('/settings/password')}
+              href="/year-review"
+              onPress={() => router.push('/year-review')}
             />
-            {yearReview(serverInfo) ? (
-              <SettingsRow
-                icon={Star}
-                label={t('yearReview.settingsRow')}
-                divider
-                chevron
-                href="/year-review"
-                onPress={() => router.push('/year-review')}
-              />
-            ) : null}
           </SettingsGroup>
 
           {/* Appearance */}
@@ -453,10 +431,6 @@ export default function SettingsScreen() {
           </SettingsGroup>
           )}
 
-          <ServerSection />
-
-          {user?.is_admin ? <ExerciseCacheAdmin /> : null}
-
           {/* Data */}
           <SettingsGroup title={t('settings.data.group')}>
             <SettingsRow
@@ -488,7 +462,7 @@ export default function SettingsScreen() {
               description={t('settings.deleteAccount.description')}
               destructive
               divider
-              onPress={() => { deleteAccount.reset(); setDeletePassword(''); setConfirmDelete(true) }}
+              onPress={() => { deleteAccount.reset(); setConfirmDelete(true) }}
             />
           </SettingsGroup>
         </View>
@@ -515,24 +489,16 @@ export default function SettingsScreen() {
         icon={Trash2}
         destructive
         title={t('settings.deleteAccount.sheetTitle')}
-        message={t(google.needed ? 'settings.deleteAccount.sheetMessageGoogle' : 'settings.deleteAccount.sheetMessage')}
+        message={t('settings.deleteAccount.sheetMessage')}
         confirmLabel={t('settings.deleteAccount.confirm')}
         busyLabel={t('common.deleting')}
         busy={deleteAccount.busy}
-        confirmDisabled={google.needed ? !google.done : !deletePassword}
+        confirmDisabled={google !== 'ok'}
         error={deleteAccount.error}
         onConfirm={() => { void deleteAccount.run() }}
-        onCancel={() => { setConfirmDelete(false); setDeletePassword(''); if (google.outcome) router.setParams({ google: undefined }) }}
+        onCancel={() => { setConfirmDelete(false); if (google) router.setParams({ google: undefined }) }}
       >
-        {google.needed ? (google.done ? null : <GoogleConfirm to="delete" />) : (
-          <PasswordField
-            id="delete-account-password"
-            label={t('settings.account.password.current')}
-            value={deletePassword}
-            onChangeText={setDeletePassword}
-            textContentType="password"
-          />
-        )}
+        {google === 'ok' ? null : <GoogleConfirm />}
       </ConfirmSheet>
     </Screen>
   )

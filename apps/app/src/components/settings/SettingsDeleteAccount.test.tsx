@@ -12,7 +12,6 @@ jest.mock('react-native-safe-area-context', () => {
   const { View } = require('react-native')
   return { useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }), SafeAreaView: View }
 })
-jest.mock('../../lib/google', () => ({ ...jest.requireActual('../../lib/google'), useGoogleOffered: () => true }))
 
 import { client, useAuthStore, useSettingsStore } from '../../lib/lyftr'
 import SettingsScreen from '../../../app/(tabs)/settings/index'
@@ -30,18 +29,18 @@ beforeEach(() => {
 afterEach(() => jest.restoreAllMocks())
 
 describe('deleting an account (en-US)', () => {
-  it('without a password opens on the way back from Google, ready to confirm', async () => {
-    useAuthStore.setState({ user: { ...user, has_password: false }, isAuthenticated: true })
+  it('opens on the way back from Google, ready to confirm', async () => {
+    useAuthStore.setState({ user: user, isAuthenticated: true })
     mockParams = { google: 'ok' }
     await render(<SettingsScreen />)
     expect(screen.getByText('Delete account?')).toBeTruthy()
     expect(screen.queryByText('Continue with Google')).toBeNull()
     await act(async () => { await fireEvent.press(confirmButton()) })
-    await waitFor(() => expect(remove).toHaveBeenCalledWith(''))
+    await waitFor(() => expect(remove).toHaveBeenCalled())
   })
 
-  it('without a password asks for Google first', async () => {
-    useAuthStore.setState({ user: { ...user, has_password: false }, isAuthenticated: true })
+  it('asks for Google first', async () => {
+    useAuthStore.setState({ user: user, isAuthenticated: true })
     await render(<SettingsScreen />)
     expect(screen.queryByText('Delete account?')).toBeNull()
     await fireEvent.press(screen.getByText('Delete account'))
@@ -50,15 +49,15 @@ describe('deleting an account (en-US)', () => {
     expect(remove).not.toHaveBeenCalled()
   })
 
-  it('with a password asks for it, and never opens by itself', async () => {
-    useAuthStore.setState({ user: { ...user, has_password: true }, isAuthenticated: true })
+  it('asks for Google again when that was too long ago', async () => {
+    useAuthStore.setState({ user, isAuthenticated: true })
     mockParams = { google: 'ok' }
+    remove.mockRejectedValueOnce({ response: { status: 403, data: { code: 'GOOGLE_CONFIRM_REQUIRED' } } })
     await render(<SettingsScreen />)
-    expect(screen.queryByText('Delete account?')).toBeNull()
-    await fireEvent.press(screen.getByText('Delete account'))
-    expect(screen.queryByText('Continue with Google')).toBeNull()
-    await fireEvent.changeText(screen.getByLabelText(/^Current password/), 'pw')
     await act(async () => { await fireEvent.press(confirmButton()) })
-    await waitFor(() => expect(remove).toHaveBeenCalledWith('pw'))
+    await waitFor(() => expect(mockSetParams).toHaveBeenCalledWith({ google: 'expired' }))
+    mockParams = { google: 'expired' }
+    await screen.rerender(<SettingsScreen />)
+    expect(screen.getByText('That was too long ago. Confirm again.')).toBeTruthy()
   })
 })

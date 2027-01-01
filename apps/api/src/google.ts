@@ -1,6 +1,7 @@
 import type { Context } from 'hono'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import type { Ctx } from './context.ts'
+import { DEMO_EMAIL } from './demo.ts'
 import { readToken, sign } from './token.ts'
 
 // Google is asked by another site of ours (SIGN_IN_SITE), which does it for all its subdomains. It leaves its
@@ -14,14 +15,8 @@ type Start = { type: 'google_start'; to: string; at: number; exp: number }
 
 const LIFE = 10 * 60
 /** Where the app goes on after Google, by the name it asked with: never an address from the request. */
-const PAGES: Record<string, string> = {
-  signin: '/google', password: '/settings/password', email: '/settings/email', delete: '/settings',
-}
+const PAGES: Record<string, string> = { signin: '/google', delete: '/settings' }
 
-export const googleEnabled = ({ config }: Ctx) => config.signInSite !== ''
-/** Only a subdomain of the site gets its cookie, so a local server has no button. */
-export const googleOffered = (c: Context, ctx: Ctx) =>
-  googleEnabled(ctx) && new URL(c.req.url).hostname.endsWith(`.${new URL(ctx.config.signInSite).hostname}`)
 const seconds = (ctx: Ctx) => Math.floor(ctx.now().getTime() / 1000)
 
 // The browser alone holds both cookies, so nobody can hand it a sign-in that was started or finished elsewhere.
@@ -33,13 +28,26 @@ const take = (c: Context, name: string) => (isHttps(c) ? getCookie(c, name, 'hos
 const drop = (c: Context, name: string) => {
   deleteCookie(c, name, { path: '/', ...(isHttps(c) && { secure: true, prefix: 'host' as const }) })
 }
+const putTicket = (c: Context, ctx: Ctx, { sub, email }: Identity) =>
+  put(c, 'google', sign(ctx.config.jwtSecret, { type: 'google', sub, email, exp: seconds(ctx) + LIFE } satisfies Ticket))
+
+/**
+ * The site only comes back to its own subdomains, so a server on this computer can have DEV_SIGN_IN, which takes
+ * anyone at their word. The host is checked too: a deployed server never answers as localhost.
+ */
+const isDev = (c: Context, ctx: Ctx) => ctx.config.devSignIn && ['localhost', '127.0.0.1'].includes(new URL(c.req.url).hostname)
 
 /** Sends the browser to the site, which sends it on to Google to pick an account. */
 export function startGoogle(c: Context, ctx: Ctx) {
-  const to = c.req.query('to') ?? ''
+  const asked = c.req.query('to') ?? ''
+  const to = Object.hasOwn(PAGES, asked) ? asked : 'signin'
+  if (isDev(c, ctx)) {
+    const email = c.req.query('as') || DEMO_EMAIL
+    putTicket(c, ctx, { sub: `dev:${email}`, email })
+    return c.redirect(`${PAGES[to]}?google=ok`)
+  }
   const at = seconds(ctx)
-  const start: Start = { type: 'google_start', to: Object.hasOwn(PAGES, to) ? to : 'signin', at, exp: at + LIFE }
-  put(c, 'google_start', sign(ctx.config.jwtSecret, start))
+  put(c, 'google_start', sign(ctx.config.jwtSecret, { type: 'google_start', to, at, exp: at + LIFE } satisfies Start))
   const next = `${new URL(c.req.url).origin}/api/v1/auth/google/callback`
   return c.redirect(`${ctx.config.signInSite}/api/auth/login?${new URLSearchParams({ next })}`)
 }
@@ -56,9 +64,7 @@ export async function finishGoogle(c: Context, ctx: Ctx) {
   // older one, or none, they closed it.
   if (!(madeAt(session) >= start.at)) return back('cancelled')
   try {
-    const { sub, email } = await identify(ctx, session)
-    const ticket: Ticket = { type: 'google', sub, email, exp: seconds(ctx) + LIFE }
-    put(c, 'google', sign(ctx.config.jwtSecret, ticket))
+    putTicket(c, ctx, await identify(ctx, session))
     return back('ok')
   } catch (err) {
     console.error('google sign-in:', err instanceof Error ? err.message : err)
@@ -88,12 +94,9 @@ async function identify(ctx: Ctx, session: string): Promise<Identity> {
   return { sub: user.sub, email: user.email }
 }
 
-/** Who this browser showed to be at Google in the last ten minutes. */
+/** Who this browser showed to be at Google in the last ten minutes. Good for one use: forgetGoogle ends it. */
 export function googleIdentity(c: Context, ctx: Ctx): Identity | undefined {
   const ticket = readToken<Ticket>(ctx, take(c, 'google') ?? '')
   return ticket?.type === 'google' ? { sub: ticket.sub, email: ticket.email } : undefined
 }
-/** Once it has been used. */
-export const forgetGoogle = (c: Context) => {
-  if (take(c, 'google')) drop(c, 'google')
-}
+export const forgetGoogle = (c: Context) => drop(c, 'google')

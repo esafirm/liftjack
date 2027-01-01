@@ -5,7 +5,7 @@ import { Dumbbell } from '../ui/icons'
 import type { LucideIcon } from '../ui/icons'
 import { useTheme } from '../../theme/useTheme'
 import { useImageRetry } from '../../hooks/useImageRetry'
-import { useServerStore } from '../../lib/lyftr'
+import { SERVER_URL } from '../../lib/lyftr'
 import { useExercisePhoto } from '../../hooks/useExercisePhoto'
 import { MuscleThumb, muscleFigure, type Muscles } from './MuscleThumb'
 
@@ -45,8 +45,7 @@ export function ExerciseImage({ url, size = 'row', fallbackIcon: Fallback = Dumb
   // Icon color is an SVG prop (documented className exception) — accent keeps the
   // cyan legible on both themes.
   const { accent } = useTheme()
-  const serverUrl = useServerStore((st) => st.serverUrl)
-  const thumb = exerciseThumbUrl(url, serverUrl)
+  const thumb = exerciseThumbUrl(url)
   const [, setBroken] = useState(0)
   const src = thumb && !brokenThumbs.has(thumb) ? thumb : url
   const { failed, key, onError } = useImageRetry(src)

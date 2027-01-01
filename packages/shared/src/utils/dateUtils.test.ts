@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { dateToDay, todayStr, daysAgoStr, dayToInstant, dayToLocalDate, instantToDay, entryDay, workoutDay, memberSince, withLoggedOn, formatDay, formatDate, formatInstant, relativeDayLabel, defaultWorkoutName, daysBetween, formatDayInYear, otherYear, UNKNOWN_DAY, type DateFormatName } from './dateUtils'
+import { dateToDay, todayStr, daysAgoStr, dayToInstant, dayToLocalDate, instantToDay, entryDay, workoutDay, memberSince, withLoggedOn, formatDay, formatDate, relativeDayLabel, defaultWorkoutName, daysBetween, formatDayInYear, otherYear, UNKNOWN_DAY, type DateFormatName } from './dateUtils'
 import { i18n } from '../i18n'
 
 
@@ -354,32 +354,6 @@ describe('defaultWorkoutName', () => {
     } finally {
       await i18n.changeLanguage('en')
     }
-  })
-})
-
-describe('formatInstant', () => {
-  const today = () => { const n = new Date(); n.setHours(15, 42, 0, 0); return n }
-
-  it('shows the time alone for today', () => {
-    expect(formatInstant(today().toISOString())).toBe('3:42 PM')
-  })
-
-  it('adds the date for another day', () => {
-    expect(formatInstant(new Date(2020, 9, 10, 15, 42).toISOString())).toBe('Oct 10, 3:42 PM')
-  })
-
-  it('reads an unreadable instant as unknown', () => {
-    expect(formatInstant('garbage')).toBe(UNKNOWN_DAY)
-  })
-
-  describe('in es', () => {
-    beforeEach(async () => { await i18n.changeLanguage('es') })
-    afterEach(async () => { await i18n.changeLanguage('en') })
-
-    it('draws 24-hour times and day-month order', () => {
-      expect(formatInstant(today().toISOString())).toBe('15:42')
-      expect(formatInstant(new Date(2020, 9, 10, 15, 42).toISOString())).toBe('10 oct, 15:42')
-    })
   })
 })
 

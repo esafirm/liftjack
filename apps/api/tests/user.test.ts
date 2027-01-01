@@ -1,107 +1,21 @@
-import { beforeAll, expect, test } from 'vitest'
-import { hashPassword } from '../src/password.ts'
+import { expect, test } from 'vitest'
 import { startSession } from '../src/stores/refresh.ts'
-import { accountById, changePassword, deleteUser } from '../src/stores/users.ts'
+import { accountById, deleteUser } from '../src/stores/users.ts'
+import { sign } from '../src/token.ts'
 import { server, type Answer } from './server.ts'
 
-const PASSWORD = 'password123'
-const NEW = 'a-new-password-9'
-let hash: string
-beforeAll(async () => { hash = await hashPassword(PASSWORD) })
-
 type Server = ReturnType<typeof server>
-/** A user whose password is PASSWORD, with the tokens of another device. */
-async function person(s: Server, email?: string) {
-  const u = await s.user(email)
-  s.ctx.db.run('UPDATE users SET password_hash = ? WHERE id = ?', hash, u.id)
-  return { ...u, other: startSession(s.ctx, accountById(s.ctx, u.id)!) }
+/** A user of Google's, with the tokens of another device. `confirmed` is the header of a browser that came back from Google. */
+async function person(s: Server) {
+  const u = await s.user()
+  s.ctx.db.run('UPDATE users SET google_sub = ? WHERE id = ?', `g-${u.id}`, u.id)
+  const ticket = (sub: string) => ({ Cookie: `google=${sign(s.ctx.config.jwtSecret, { type: 'google', sub, email: u.email, exp: s.ctx.now().getTime() / 1000 + 60 })}` })
+  return { ...u, other: startSession(s.ctx, accountById(s.ctx, u.id)!), confirmed: ticket(`g-${u.id}`), ticket }
 }
 let addresses = 0
 const refresh = (s: Server, token: string) =>
   s.call('POST', '/auth/refresh', { refresh_token: token }, undefined, { 'CF-Connecting-IP': `203.0.113.${++addresses}` })
-const status = async (s: Server, token: string) => (await s.call('GET', '/me', undefined, token)).status
 const outcome = (a: Answer) => [a.status, a.body.code]
-
-test('a new password keeps this device and signs the others out', async () => {
-  const s = server()
-  const [u, bystander] = [await person(s), await person(s)]
-  const a = await u.put('/me/password', { current_password: PASSWORD, new_password: NEW })
-  expect(a.status).toBe(200)
-  expect(Object.keys(a.data).sort()).toEqual(['refresh_token', 'token', 'user'])
-  expect(await status(s, a.data.token)).toBe(200)
-  expect((await refresh(s, a.data.refresh_token)).status).toBe(200)
-  expect(await status(s, u.other.token)).toBe(401)
-  expect(outcome(await refresh(s, u.other.refresh_token))).toEqual([401, 'SESSION_EXPIRED'])
-  expect(await status(s, bystander.token)).toBe(200)
-  const login = (password: string) => s.call('POST', '/auth/login', { email: u.email, password })
-  expect([(await login(PASSWORD)).status, (await login(NEW)).status]).toEqual([401, 200])
-})
-
-test('a password change that fails ends nothing', async () => {
-  const s = server()
-  const u = await person(s)
-  const change = (current_password: string, new_password: string) => u.put('/me/password', { current_password, new_password })
-  expect(outcome(await change('wrong', NEW))).toEqual([401, 'WRONG_CURRENT_PASSWORD'])
-  expect(outcome(await change(PASSWORD, 'short'))).toEqual([422, 'VALIDATION_FAILED'])
-  expect(outcome(await change(PASSWORD, PASSWORD))).toEqual([400, 'PASSWORD_UNCHANGED'])
-  expect(outcome(await change(PASSWORD, 'ü'.repeat(37)))).toEqual([400, 'PASSWORD_TOO_LONG'])
-  expect((await refresh(s, u.other.refresh_token)).status).toBe(200)
-})
-
-test('of two password changes at once only one is told it worked', async () => {
-  const s = server()
-  const u = await person(s)
-  const both = await Promise.all([NEW, `${NEW}-2`].map((p) => u.put('/me/password', { current_password: PASSWORD, new_password: p })))
-  expect(both.map((a) => a.status).sort()).toEqual([200, 409])
-  expect(accountById(s.ctx, u.id)!.tokenVersion).toBe(2)
-  expect(() => changePassword(s.ctx, u.id, hash, 'x')).toThrow('changed elsewhere')
-})
-
-test('wrong passwords of a signed-in caller are limited, right ones are not', async () => {
-  const s = server()
-  const [u, other] = [await person(s), await person(s)]
-  const same = (p: typeof u, current_password: string) => p.put('/me/email', { email: p.email, current_password })
-  for (let i = 0; i < 6; i++) expect((await same(u, PASSWORD)).status).toBe(200)
-  for (let i = 0; i < 5; i++) expect((await same(u, 'wrong')).status).toBe(401)
-  const limited = await same(u, PASSWORD)
-  expect([limited.status, limited.headers.get('Retry-After')]).toEqual([429, '60'])
-  expect((await same(other, 'wrong')).status).toBe(401)
-})
-
-test('another address ends the other sessions, another letter case or the same one does not', async () => {
-  const s = server()
-  const u = await person(s, 'carter@example.com')
-  const move = (token: string, email: string, current_password = PASSWORD) => s.call('PUT', '/me/email', { email, current_password }, token)
-  expect((await move(u.token, 'carter@example.com')).data.user.email).toBe('carter@example.com')
-  const cased = await move(u.token, 'Carter@Example.com')
-  expect(cased.data.user.email).toBe('Carter@Example.com')
-  expect(await status(s, u.other.token)).toBe(200)
-  const moved = await move(u.token, 'new@example.com')
-  expect([moved.status, moved.data.user.email]).toEqual([200, 'new@example.com'])
-  expect(await status(s, moved.data.token)).toBe(200)
-  expect(await status(s, u.other.token)).toBe(401)
-})
-
-test('only the right password learns that an address is taken', async () => {
-  const s = server()
-  const u = await person(s)
-  await s.user('Taken@example.com')
-  const move = (email: string, current_password: string) => u.put('/me/email', { email, current_password })
-  expect(outcome(await move('taken@example.com', 'wrong'))).toEqual([401, 'WRONG_CURRENT_PASSWORD'])
-  expect(outcome(await move('taken@example.com', PASSWORD))).toEqual([409, 'EMAIL_TAKEN'])
-  expect(outcome(await move('not-an-address', PASSWORD))).toEqual([422, 'VALIDATION_FAILED'])
-  expect((await u.get('/me')).data.email).toBe(u.email)
-})
-
-test('the demo account can not be changed, however often one tries', async () => {
-  const s = server({ config: { demoMode: true } })
-  const u = await person(s, 'demo@liftjack.local')
-  for (let i = 0; i < 6; i++) {
-    expect(outcome(await u.put('/me/password', { current_password: PASSWORD, new_password: NEW }))).toEqual([403, 'DEMO_ACCOUNT_PROTECTED'])
-  }
-  expect((await u.put('/me/email', { current_password: PASSWORD, email: 'x@example.com' })).status).toBe(403)
-  expect((await u.delete('/me', { current_password: PASSWORD })).status).toBe(403)
-})
 
 test('deleting an account takes all it owns and nothing else', async () => {
   const s = server()
@@ -128,10 +42,10 @@ test('deleting an account takes all it owns and nothing else', async () => {
   const counts = () => tables.map((t) => db.get<{ n: number }>(`SELECT COUNT(*) AS n FROM ${t}`)!.n)
   const before = counts()
 
-  expect(outcome(await u.delete('/me', { current_password: 'wrong' }))).toEqual([401, 'WRONG_CURRENT_PASSWORD'])
-  expect(outcome(await u.delete('/me', {}))).toEqual([422, 'VALIDATION_FAILED'])
+  expect(outcome(await u.delete('/me'))).toEqual([403, 'GOOGLE_CONFIRM_REQUIRED'])
+  expect(outcome(await u.delete('/me', undefined, u.ticket('someone-else')))).toEqual([403, 'GOOGLE_CONFIRM_REQUIRED'])
   expect(counts()).toEqual(before)
-  expect((await u.delete('/me', { current_password: PASSWORD })).data).toEqual({ deleted: true })
+  expect((await u.delete('/me', undefined, u.confirmed)).data).toEqual({ deleted: true })
 
   expect(counts()).toEqual(before.map((n) => n / 2))
   expect(db.all('SELECT owner_user_id FROM exercises WHERE owner_user_id IS NOT NULL')).toEqual([{ owner_user_id: other.id }])

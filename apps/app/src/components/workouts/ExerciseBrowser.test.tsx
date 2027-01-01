@@ -39,8 +39,8 @@ const bench: Exercise = {
 
 const renderBrowser = async () => await render(<ExerciseBrowser />)
 
-const noMy = { supported: false, items: [] as Exercise[], failed: false, reload: jest.fn() }
-const mineOf = (items: Exercise[]) => ({ supported: true, items, failed: false, reload: jest.fn() })
+const noMy = { items: [] as Exercise[], failed: false, reload: jest.fn() }
+const mineOf = (items: Exercise[]) => ({ items, failed: false, reload: jest.fn() })
 const custom = (id: number, name: string): Exercise => ({ ...bench, id, name, is_custom: true })
 
 beforeEach(() => { mockMy.mockReturnValue(noMy) })
@@ -159,16 +159,6 @@ describe('ExerciseBrowser (mobile)', () => {
     const mineSplit = (any: Exercise[], group: Exercise[]) =>
       mockMy.mockImplementation((_q: unknown, limit: number) => (limit === 1 ? mineOf(any) : mineOf(group)))
     const openFilters = async () => fireEvent.press(screen.getByRole('button', { name: /^Filters/ }))
-
-    it('hides the + and Custom only on a server without custom exercises', async () => {
-      jest.spyOn(client.exerciseAPI, 'list').mockResolvedValue([bench])
-      await renderBrowser()
-      await screen.findByText('Bench Press')
-
-      expect(screen.queryByRole('button', { name: 'Create exercise' })).toBeNull()
-      await openFilters()
-      expect(screen.queryByText('Custom only')).toBeNull()
-    })
 
     it('offers Custom only in the filter sheet only to someone who has a custom exercise', async () => {
       mineSplit([], [])

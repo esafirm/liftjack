@@ -6,7 +6,7 @@ import { CloudUpload, RotateCcw, Trash2 } from '../ui/icons'
 import { FoodEntryRow } from '../nutrition/FoodEntryRow'
 import { WeightEntryRow } from '../weight/WeightEntryRow'
 import { useServerInfo, useLogOutbox, useSettingsStore } from '../../lib/lyftr'
-import { outboxReason, pendingAsFoodLog, pendingAsWeightLog, serverHost, useCurrentServerUrl } from '../../lib/pendingUploads'
+import { outboxReason, pendingAsFoodLog, pendingAsWeightLog } from '../../lib/pendingUploads'
 
 interface Props {
   entry: LogOutboxEntry
@@ -22,16 +22,14 @@ interface Props {
 // retry once the server has refused it.
 export function PendingLogRow({ entry, first = true, onEdit }: Props) {
   const { t } = useTranslation()
-  const serverUrl = useCurrentServerUrl()
   const info = useServerInfo()
   const unit = useSettingsStore((s) => s.settings.weight_unit)
   const [menuOpen, setMenuOpen] = useState(false)
   const [confirming, setConfirming] = useState(false)
 
   const rejected = entry.state === 'rejected'
-  const elsewhere = entry.server_url !== serverUrl
   // Weigh-ins are one row per day, so a resend is always safe; food on an old server is not.
-  const waitsForUpdate = entry.kind === 'food.log' && !rejected && !elsewhere && entry.attempts > 0 && info != null && !idempotentLogs(info)
+  const waitsForUpdate = entry.kind === 'food.log' && !rejected && entry.attempts > 0 && info != null && !idempotentLogs(info)
 
   const name = entry.kind === 'food.log'
     ? entry.payload.name
@@ -49,21 +47,19 @@ export function PendingLogRow({ entry, first = true, onEdit }: Props) {
 
   const explanation = rejected
     ? outboxReason(entry)
-    : elsewhere
-      ? t('outbox.willUploadTo', { host: serverHost(entry.server_url) })
-      : waitsForUpdate
-        ? t('outbox.oldServer')
-        : null
+    : waitsForUpdate
+      ? t('outbox.oldServer')
+      : null
 
   const actions = [
-    ...(!rejected && !elsewhere ? [{ label: t('outbox.uploadNow'), icon: CloudUpload, onPress: () => { void upload.run() } }] : []),
+    ...(!rejected ? [{ label: t('outbox.uploadNow'), icon: CloudUpload, onPress: () => { void upload.run() } }] : []),
     ...(rejected ? [{ label: t('outbox.editAndRetry'), icon: RotateCcw, onPress: () => onEdit(entry) }] : []),
     { label: t('outbox.deleteFromPhone'), icon: Trash2, destructive: true, onPress: () => { remove.reset(); setConfirming(true) } },
   ]
 
   const status: UploadStatus = {
-    kind: rejected ? 'rejected' : elsewhere ? 'elsewhere' : 'pending',
-    label: rejected ? t('outbox.needsFix') : elsewhere ? t('outbox.otherServer') : t('outbox.notUploaded'),
+    kind: rejected ? 'rejected' : 'pending',
+    label: rejected ? t('outbox.needsFix') : t('outbox.notUploaded'),
     onPress: () => setMenuOpen(true),
   }
 

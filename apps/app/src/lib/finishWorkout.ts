@@ -1,5 +1,5 @@
 import type { ActiveSession, AttemptResult, OutboxEntry } from '@lyftr/shared'
-import { useAuthStore, useServerStore, useWorkoutOutbox, useWorkoutSession } from './lyftr'
+import { useAuthStore, SERVER_URL, useWorkoutOutbox, useWorkoutSession } from './lyftr'
 import { useFirstWorkoutGuide } from './firstWorkout'
 import { runQueuedSave, SAVE_WAIT_MS } from './queuedSave'
 import { useWorkoutOutcome, type WorkoutOutcome } from './workoutOutcome'
@@ -74,7 +74,7 @@ export const finishWorkout = async () => {
   const result = await runFinish({
     session: () => useWorkoutSession.getState(),
     outbox: useWorkoutOutbox.getState(),
-    identity: () => ({ userId: useAuthStore.getState().user?.id ?? null, serverUrl: useServerStore.getState().serverUrl }),
+    identity: () => ({ userId: useAuthStore.getState().user?.id ?? null, serverUrl: SERVER_URL }),
     setOutcome: useWorkoutOutcome.getState().setOutcome,
   })
   useFirstWorkoutGuide.getState().end()

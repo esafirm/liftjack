@@ -3,7 +3,7 @@ import { AccessibilityInfo, ActivityIndicator, Linking, Platform, Pressable, Vie
 import { router, useLocalSearchParams, type Href } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import {
-  customExercises, CUSTOM_EXERCISE_MUSCLES, customExercisePhotos, EXERCISE_SEARCH_DEBOUNCE_MS, exerciseSteps, linesToText, textLines, uiMessage, useAsyncAction, useTranslation,
+  CUSTOM_EXERCISE_MUSCLES, EXERCISE_SEARCH_DEBOUNCE_MS, exerciseSteps, linesToText, textLines, uiMessage, useAsyncAction, useTranslation,
   trackingTypeOf, uuidV4, type Exercise, type TrackingType, type UiMessage,
 } from '@lyftr/shared'
 import { Dumbbell, FileText, Layers, Lock, Pencil, Target, Timer } from '../ui/icons'
@@ -11,7 +11,7 @@ import {
   AppText, Button, Card, EmptyState, ErrorState, FieldHeader, FormField, FormPage, IconTileGroup, PhotoSlot, RequiredLegend, SR_ONLY, useDiscardGuard, type PhotoSlotLabels,
 } from '../ui'
 import { interactive, TOUCH_MIN } from '../ui/interaction'
-import { client, useServerInfo } from '../../lib/lyftr'
+import { client } from '../../lib/lyftr'
 import { uploadPart, type ExercisePhoto, type PhotoSource } from '../../lib/exercisePhoto'
 import { cancelExerciseCreate, hasExerciseCreate, resolveExerciseCreate } from '../../lib/exerciseCreateRequests'
 import { useExercisePhoto } from '../../hooks/useExercisePhoto'
@@ -67,7 +67,6 @@ function FormBody({ mode, base, exercise, initialName, request }: BodyProps) {
   const steps = textLines(notes)
   const [errors, setErrors] = useState<CustomExerciseErrors>({})
   const [nearMatches, setNearMatches] = useState<Exercise[]>([])
-  const photosOn = customExercisePhotos(useServerInfo())
   const pickPhoto = usePhotoPicker()
   const [staged, setStaged] = useState<ExercisePhoto | null>(null)
   const [photoRemoved, setPhotoRemoved] = useState(false)
@@ -115,7 +114,7 @@ function FormBody({ mode, base, exercise, initialName, request }: BodyProps) {
     return () => { stale = true; clearTimeout(timer) }
   }, [mode, trimmed])
 
-  const hasPhotoChange = photosOn && (!!staged || (photoRemoved && !!exercise?.photo_id))
+  const hasPhotoChange = (!!staged || (photoRemoved && !!exercise?.photo_id))
 
   // Where the page goes once the exercise exists. With a request the caller (a workout or a
   // program day under this page) gets it as if picked; with none, or none left to answer
@@ -260,19 +259,17 @@ function FormBody({ mode, base, exercise, initialName, request }: BodyProps) {
       >
       <RequiredLegend />
 
-      {photosOn ? (
-        <PhotoSlot
-          filled={!!staged || !!existingPhotoId}
-          uri={staged?.uri ?? own.uri}
-          pending={!!staged}
-          busy={busy}
-          error={pickError}
-          errorAction={settingsAction}
-          labels={photoLabels}
-          onPick={(source: PhotoSource) => { void choosePhoto(source) }}
-          onRemove={removePhoto}
-        />
-      ) : null}
+      <PhotoSlot
+        filled={!!staged || !!existingPhotoId}
+        uri={staged?.uri ?? own.uri}
+        pending={!!staged}
+        busy={busy}
+        error={pickError}
+        errorAction={settingsAction}
+        labels={photoLabels}
+        onPick={(source: PhotoSource) => { void choosePhoto(source) }}
+        onRemove={removePhoto}
+      />
 
       <View onLayout={(ev) => { pos.current.name = ev.nativeEvent.layout.y }}>
         <FieldHeader icon={Pencil} label={t('exercises.custom.form.name')} requiredInput />
@@ -393,8 +390,6 @@ export function CustomExerciseForm({ mode, base }: { mode: 'create' | 'edit'; ba
   const [exercise, setExercise] = useState<Exercise | null>(null)
   const [error, setError] = useState<UiMessage | null>(null)
   const [retryKey, setRetryKey] = useState(0)
-  // Only a server that answered and lacks the feature is unsupported; no answer yet just shows the form.
-  const info = useServerInfo()
   const goBack = () => (router.canGoBack() ? router.back() : router.replace(base as unknown as Href))
 
   useEffect(() => {
@@ -408,13 +403,6 @@ export function CustomExerciseForm({ mode, base }: { mode: 'create' | 'edit'; ba
     return () => { cancelled = true }
   }, [mode, exerciseId, retryKey])
 
-  if (mode === 'create' && info && !customExercises(info)) {
-    return (
-      <SafeAreaView className="flex-1 bg-surface-base" edges={['top']}>
-        <EmptyState icon={Lock} title={t('exercises.custom.unsupportedTitle')} subtitle={t('exercises.custom.unsupportedBody')} action={<Button title={t('common.goBack')} variant="secondary" onPress={goBack} />} />
-      </SafeAreaView>
-    )
-  }
   if (mode === 'create') return <FormBody mode="create" base={base} initialName={name} request={request} />
 
   if (error || (exercise && !exercise.is_custom)) {

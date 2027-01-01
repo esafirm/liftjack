@@ -1,20 +1,18 @@
 import { ActivityIndicator, View } from 'react-native'
 import { router } from 'expo-router'
-import { dataImport, useAsyncAction, useTranslation } from '@lyftr/shared'
+import { useAsyncAction, useTranslation } from '@lyftr/shared'
 import { Alert, SettingsGroup, SettingsRow } from '../ui'
 import { FileSpreadsheet } from '../ui/icons'
-import { client, useServerInfo } from '../../lib/lyftr'
+import { client } from '../../lib/lyftr'
 import { pickImportFile } from '../../lib/pickImportFile'
 import { useImportDraft } from '../../stores/importDraft'
 import { useTheme } from '../../theme/useTheme'
 
 // The Import half of Settings > Import & export: one row that picks a file, asks the server what
 // is in it, and opens the review page. A failure is said here, under the row, where the tap was.
-// Hidden on a server that does not advertise it, so a newer app on an older server shows no dead row.
 export function ImportSection() {
   const { t } = useTranslation()
   const { accent } = useTheme()
-  const supported = dataImport(useServerInfo())
 
   const start = useAsyncAction(async () => {
     const file = await pickImportFile()
@@ -28,8 +26,6 @@ export function ImportSection() {
     }
     router.push('/settings/import')
   }, t('settings.data.import.previewFailed'))
-
-  if (!supported) return null
 
   return (
     <View className="gap-3">

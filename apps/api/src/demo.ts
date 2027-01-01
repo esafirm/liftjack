@@ -1,12 +1,9 @@
 import { metaStore } from './catalog.ts'
 import type { Ctx } from './context.ts'
 import { marks, type Db, type SqlValue } from './db.ts'
-import { hashPassword } from './password.ts'
-import { DEMO_EMAIL } from './stores/users.ts'
 import { addDays, dayIn, toSql } from './time.ts'
 
-/** Published, like the address, so the account exists only with DEMO_MODE. */
-export const DEMO_PASSWORD = 'password123'
+export const DEMO_EMAIL = 'demo@liftjack.local'
 /** Raise it when the plan below changes, so a running demo is built again. */
 const PLAN = 1
 
@@ -257,32 +254,23 @@ function clear(db: Db, uid: number) {
 }
 
 /**
- * With DEMO_MODE, the demo account and a history that always ends today. Everyone can sign in to it, so a
- * start on a later day builds it again from nothing, which also takes away what visitors left. Any other
- * start reads two rows.
+ * With DEV_SIGN_IN, the account its button signs in to, with a history that always ends today: a start on a later
+ * day builds it again from nothing. Any other start reads two rows.
  */
-export async function seedDemo(ctx: Ctx) {
+export function seedDemo(ctx: Ctx) {
   const { db } = ctx
   const now = toSql(ctx.now())
   const today = dayIn('UTC', ctx.now())
   const meta = metaStore(db)
-  const user = db.get<{ id: number; password_hash: string; is_admin: number }>('SELECT id, password_hash, is_admin FROM users WHERE email = ? COLLATE NOCASE', DEMO_EMAIL)
-  const held = JSON.parse(meta.get('demo') ?? '{}') as { plan?: number; day?: string; uid?: number; hash?: string }
-  // Comparing the stored hash tells a changed password without the work of checking it.
-  const untouched = user !== undefined && user.id === held.uid && user.password_hash === held.hash && user.is_admin === 0
-  if (untouched && held.plan === PLAN && (held.day ?? '') >= today) return
+  const user = db.get<{ id: number }>('SELECT id FROM users WHERE email = ? COLLATE NOCASE', DEMO_EMAIL)
+  const held = JSON.parse(meta.get('demo') ?? '{}') as { plan?: number; day?: string; uid?: number }
+  if (user && user.id === held.uid && held.plan === PLAN && (held.day ?? '') >= today) return
 
-  const hash = untouched ? user.password_hash : await hashPassword(DEMO_PASSWORD)
   db.tx(() => {
-    let uid = user?.id
-    if (uid === undefined)
-      uid = db.run('INSERT INTO users (email, password_hash, consent_at, created_at) VALUES (?, ?, ?, ?)', DEMO_EMAIL, hash, now, `${addDays(today, -WEEKS * 7)} 08:00:00`).id
-    else if (!untouched)
-      // Whoever signed in with another password is signed out.
-      db.run('UPDATE users SET password_hash = ?, is_admin = 0, token_version = token_version + 1, updated_at = ? WHERE id = ?', hash, now, uid)
+    const uid = user?.id ?? db.run('INSERT INTO users (email, created_at) VALUES (?, ?)', DEMO_EMAIL, `${addDays(today, -WEEKS * 7)} 08:00:00`).id
     db.run('INSERT OR REPLACE INTO user_settings (user_id, calorie_target, protein_target, carb_target, fat_target, display_name, onboarded_at) VALUES (?, 2300, 165, 240, 75, ?, ?)', uid, 'Demo', now)
     clear(db, uid)
     build(db, uid, today)
-    meta.set('demo', JSON.stringify({ plan: PLAN, day: today, uid, hash }))
+    meta.set('demo', JSON.stringify({ plan: PLAN, day: today, uid }))
   })
 }

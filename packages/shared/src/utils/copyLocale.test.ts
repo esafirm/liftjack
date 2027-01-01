@@ -1,5 +1,4 @@
 import { i18n } from '../i18n'
-import { differentRuleLabel, lengthRuleLabel, matchRuleLabel, MAX_PASSWORD_BYTES } from './passwordRules'
 import { targetWeightLabel, weightError } from './weight'
 import { dayLabel } from './programUtils'
 import { formatLoggedAmount, maxAmountFor, scaleServing } from './food'
@@ -13,15 +12,6 @@ import type { FoodSearchResult, ProgramDay } from '../types'
 describe('shared helper copy in es', () => {
   beforeEach(async () => { await i18n.changeLanguage('es') })
   afterEach(async () => { await i18n.changeLanguage('en') })
-
-  it('password rule labels', () => {
-    expect(lengthRuleLabel('')).toBe('Al menos 8 caracteres')
-    expect(lengthRuleLabel('a'.repeat(MAX_PASSWORD_BYTES + 1))).toBe('Máximo 72 caracteres (los acentos y emojis ocupan más)')
-    expect(differentRuleLabel()).toBe('Distinta de tu contraseña actual')
-    expect(matchRuleLabel('ok')).toBe('Las contraseñas coinciden')
-    expect(matchRuleLabel('bad')).toBe('Las contraseñas no coinciden')
-    expect(matchRuleLabel('pending')).toBe('Repite la contraseña nueva')
-  })
 
   it('weight errors keep the number and the unit', () => {
     expect(weightError(0, 'lbs')).toBe('Ingresa un peso válido')

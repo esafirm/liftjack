@@ -23,51 +23,13 @@
         "saveFailedRetry": "Couldn't save your name. Please try again."
       },
       "email": {
-        "label": "Email",
-        "description": "Your login email address",
-        "change": "Change",
-        "changeLabel": "Change email",
-        "pageTitle": "Change email",
-        "pageSubtitle": "You will sign in with the new address. Changing more than the letter case signs out your other devices.",
-        "current": "Current email",
-        "new": "New email",
-        "submit": "Update email",
-        "changedTitle": "Email changed",
-        "signInWith": "Sign in with <email>{{email}}</email> from now on.",
-        "signInWithPlain": "Sign in with {{email}} from now on.",
-        "caseOnly": "Only the letter case changed, so your other devices stay signed in.",
-        "signedOutElsewhere": "You stay signed in here; your other devices are signed out.",
-        "changeFailed": "Couldn't change your email. Please try again."
+        "label": "Email"
       },
       "memberSince": {
         "label": "Member since"
       },
-      "password": {
-        "label": "Password",
-        "description": "Changing it signs you out on your other devices",
-        "change": "Change",
-        "current": "Current password",
-        "new": "New password",
-        "confirmNew": "Confirm new password",
-        "pageTitle": "Change password",
-        "pageSubtitle": "You will stay signed in here. Every other device is signed out.",
-        "submit": "Update password",
-        "changedTitle": "Password changed",
-        "changedBody": "You are still signed in here. Every other device has been signed out and will need the new password.",
-        "changeFailed": "Couldn't change your password. Please try again.",
-        "setTitle": "Set a password",
-        "setSubtitle": "You can then sign in with your email too. Every other device is signed out.",
-        "setDescription": "Set one to sign in with your email too"
-      },
       "backToSettings": "Back to settings",
-      "saving": "Saving",
-      "google": {
-        "confirm": "Your account has no password, so confirm it's you with Google first.",
-        "webOnly": "Your account has no password, so this needs Google. Open this server's website to do it.",
-        "cancelled": "Google was closed before it was done.",
-        "failed": "Google couldn't confirm it's you.",
-        "expired": "That was too long ago. Confirm again."
-      }
+      "saving": "Saving"
     },
     "appearance": {
       "title": "Appearance",
@@ -364,36 +326,6 @@
       "confirm": "Switch",
       "failed": "Couldn't sign out. Try again."
     },
-    "server": {
-      "title": "Server",
-      "webTitle": "Self-hosted instance",
-      "footnote": "The self-hosted backend this app talks to. Leave the URL blank to use the default.",
-      "api": {
-        "label": "API server",
-        "description": "Backend server this client is connected to",
-        "default": "This site (reverse proxy)"
-      },
-      "backend": {
-        "label": "Backend",
-        "default": "Default backend"
-      },
-      "url": {
-        "label": "Server URL",
-        "placeholder": "https://your-server.example.com",
-        "invalid": "Enter a full URL including http:// or https://",
-        "testAndSave": "Test & save"
-      },
-      "connected": "Connected · {{name}} v{{version}}",
-      "savedWithWarning": "Saved — {{message}}",
-      "database": {
-        "label": "Database",
-        "description": "Storage backend"
-      },
-      "version": {
-        "label": "Version",
-        "description": "lyftr backend version"
-      }
-    },
     "library": {
       "title": "Exercise library",
       "database": {
@@ -436,10 +368,15 @@
       "label": "Delete account",
       "description": "Permanently delete all your data",
       "sheetTitle": "Delete account?",
-      "sheetMessage": "This permanently deletes your account and all of your data. This can't be undone. Enter your password to confirm.",
+      "sheetMessage": "This permanently deletes your account and all of your data. This can't be undone.",
       "confirm": "Delete account",
       "failed": "Could not delete account",
-      "sheetMessageGoogle": "This permanently deletes your account and all of your data. This can't be undone."
+      "google": {
+        "cancelled": "Google was closed before it was done.",
+        "failed": "Google couldn't confirm it's you.",
+        "expired": "That was too long ago. Confirm again."
+      },
+      "confirmWithGoogle": "Confirm it's you with Google first."
     },
     "saveFailed": "Failed to save settings",
     "sections": {
@@ -587,24 +524,14 @@
       "serverError": "Server error. Please try again shortly.",
       "codes": {
         "VALIDATION_FAILED": "Some of the details you entered aren't valid.",
-        "INVALID_CREDENTIALS": "Invalid email or password.",
         "EMAIL_TAKEN": "That email is already registered.",
         "REGISTRATION_CLOSED": "Registration is closed on this server.",
-        "INVITE_CODE_INVALID": "That invite code isn't valid.",
-        "CONSENT_REQUIRED": "You need to agree to the Terms and Privacy policy to create an account.",
-        "PASSWORD_TOO_LONG": "Password must be 72 bytes or fewer — accented letters and emoji count for more than one.",
-        "PASSWORD_UNCHANGED": "Your new password must be different from your current one.",
-        "WRONG_CURRENT_PASSWORD": "Your current password is incorrect.",
         "ACCOUNT_NOT_FOUND": "That account no longer exists.",
-        "PASSWORD_CHANGED_ELSEWHERE": "Your password was changed elsewhere. Please try again.",
-        "PASSWORD_CHANGED_SIGN_IN_AGAIN": "Your password changed. Please sign in again.",
-        "EMAIL_CHANGED_SIGN_IN_AGAIN": "Your email changed. Please sign in again.",
         "SIGN_IN_REQUIRED": "You need to sign in to do that.",
         "SESSION_INVALID": "Your session isn't valid. Please sign in again.",
         "SESSION_EXPIRED": "Your session expired. Please sign in again.",
         "WRONG_TOKEN_TYPE": "That token can't be used here.",
         "ADMIN_REQUIRED": "Only an administrator can do that.",
-        "DEMO_ACCOUNT_PROTECTED": "The demo account can't be changed or deleted.",
         "INTERNAL_ERROR": "Something went wrong on the server.",
         "DATABASE_BUSY": "The database is busy. Try again in a moment.",
         "RATE_LIMITED": "Too many requests. Wait a moment and try again.",
@@ -692,7 +619,6 @@
         "WEIGHT_DAY_TAKEN": "You already logged a weight for that day.",
         "ENTRY_DELETED": "That entry was deleted.",
         "GOOGLE_SIGN_IN_EXPIRED": "That Google sign-in expired. Continue with Google again.",
-        "GOOGLE_ACCOUNT_EXISTS": "{{email}} already has an account here. Enter its password to connect it to Google.",
         "GOOGLE_CONFIRM_REQUIRED": "Confirm it's you with Google first."
       },
       "fields": {
@@ -799,124 +725,23 @@
     },
     "unknown": "The server didn't say what went wrong."
   },
-  "server": {
-    "insecureWarning": "Not encrypted — anyone on this network can read your login and stay signed in as you. Use https:// if you can.",
-    "mixedContentWarning": "This browser will block it — an HTTPS page can't call an http:// server. Use https:// for the server too, or leave this blank to use this site's own backend.",
-    "test": {
-      "notLyftr": "That responded, but it doesn't look like a Liftjack server.",
-      "unreachable": "Couldn't reach the server."
-    },
-    "settingsTitle": "Server settings",
-    "blocked": "Blocked",
-    "notEncrypted": "Not encrypted",
-    "blankPlaceholder": "Leave blank to use this site",
-    "fullUrlHint": "Full URL, e.g. <url>https://lyftr.example.com</url>",
-    "testing": "Testing…",
-    "testAndSave": "Test & save",
-    "current": "Current: {{url}}",
-    "usingSite": "Using this site’s address (reverse proxy)",
-    "defaultShort": "default",
-    "choice": {
-      "label": "Where your account is hosted",
-      "cloud": "Liftjack Cloud",
-      "selfHosted": "Self-hosted",
-      "cloudCaption": "Hosted for you. Nothing to set up.",
-      "selfHostedCaption": "Enter the address of the Liftjack server you run.",
-      "connect": "Connect",
-      "urlRequired": "Enter your server's address, or choose Liftjack Cloud."
-    },
-    "status": {
-      "invalidUrlExample": "Include http:// or https:// — e.g. http://192.168.1.10:3000",
-      "invalidUrl": "Include http:// or https://",
-      "storageBlocked": "Couldn't save the server URL — this browser is blocking storage.",
-      "connected": "Connected · {{name}} {{version}}",
-      "connectedTo": "Connected to {{name}} v{{version}}"
-    }
-  },
   "auth": {
-    "passwordRules": {
-      "minLength_one": "At least {{count}} character",
-      "minLength_other": "At least {{count}} characters",
-      "maxBytes_one": "At most {{count}} character (accents and emoji count for more)",
-      "maxBytes_other": "At most {{count}} characters (accents and emoji count for more)",
-      "different": "Different from your current password",
-      "match": "Passwords match",
-      "mismatch": "Passwords do not match",
-      "repeat": "Repeat the new password"
-    },
-    "divider": {
-      "or": "or",
-      "orLower": "or"
-    },
-    "field": {
-      "email": "Email",
-      "password": "Password",
-      "confirmPassword": "Confirm password",
-      "inviteCode": "Invite code",
-      "emailPlaceholder": "you@example.com",
-      "showPassword": "Show password",
-      "hidePassword": "Hide password"
-    },
-    "validation": {
-      "emailInvalid": "Enter a valid email address",
-      "passwordRequired": "Enter your password",
-      "inviteRequired": "Enter your invite code"
-    },
-    "closed": {
-      "notice": "This server is not accepting new accounts."
-    },
-    "tagline": "Train, track, progress",
-    "hero": {
-      "headline": "Log. Lift.",
-      "headlineAccent": "Progress.",
-      "description": "Your self-hosted fitness tracker. Track workouts, log food, monitor weight — all under your control, running on your own server.",
-      "features": {
-        "workouts": "Track workouts",
-        "food": "Log food + macros",
-        "progress": "See progress"
-      }
-    },
     "login": {
-      "heading": "Welcome back",
-      "subtitle": "Sign in to continue training.",
-      "submit": "Sign in",
-      "submitting": "Signing in…",
-      "failed": "Invalid email or password.",
-      "demoFailed": "Couldn't sign in to the demo account.",
-      "demo": "Try demo account",
-      "demoHint": "no sign-up",
-      "newHere": "New here?",
-      "privacyLink": "Privacy policy",
-      "createAccountLink": "Create account"
-    },
-    "register": {
-      "heading": "Create account",
-      "subtitle": "Start tracking your fitness today.",
-      "subtitleNative": "Start your training log.",
-      "closedHeading": "Registration closed",
-      "closedBody": "The owner of this Liftjack instance has turned off new signups. If you should have an account here, ask them to create one for you.",
-      "backToSignIn": "Back to sign in",
-      "submit": "Create account",
-      "submitting": "Creating account…",
-      "failed": "Registration failed.",
-      "haveAccount": "Already have an account?",
-      "haveAccountShort": "Have an account?",
-      "termsLink": "Terms",
-      "privacyLink": "Privacy policy",
-      "consent": "I agree to the {{terms}} and {{privacy}}, and to Liftjack storing the workout, food and body-weight data I log.",
-      "signInLink": "Sign in"
+      "subtitle": "Log every set, see what you lifted last time, and add weight.",
+      "title": "Load the bar.",
+      "closed": "Liftjack isn't taking new accounts right now. If you have one, continue as usual."
     },
     "google": {
       "continue": "Continue with Google",
       "finishing": "One moment.",
-      "connectHeading": "Connect Google",
-      "connectSubmit": "Connect and sign in",
-      "joinSubtitle": "One more step before your account is made.",
-      "failedHeading": "Google sign-in didn't finish",
       "failedSubtitle": "Nothing was changed.",
       "failed": "Couldn't sign in with Google.",
-      "cancelled": "Google was closed before it was done."
-    }
+      "cancelled": "Google was closed before it was done.",
+      "finishingTitle": "Signing you in",
+      "failedTitle": "That sign-in didn't finish"
+    },
+    "signIn": "Sign in",
+    "privacyLink": "Privacy policy"
   },
   "weight": {
     "errors": {
@@ -2422,8 +2247,6 @@
     "deleteConfirm": "Delete",
     "openToFix": "Open to fix",
     "openToFixBlocked": "Finish or discard your current workout first.",
-    "willUploadTo": "Waiting for {{host}}. Switch back to that server to upload it.",
-    "defaultServer": "your default server",
     "oldServer": "Update your server to upload automatically.",
     "rejectedFallback": "The server did not accept this workout.",
     "signOutTitle": "Sign out?",
@@ -2436,7 +2259,6 @@
     "rejectedReason": "The server said: {{reason}}",
     "signOutFixMessage_one": "{{count}} item needs fixing. It stays on this phone.",
     "signOutFixMessage_other": "{{count}} items need fixing. They stay on this phone.",
-    "otherServer": "Other server",
     "deleteTitleFood": "Delete this food entry?",
     "deleteTitleWeight": "Delete this weigh-in?",
     "rejectedFallbackFood": "The server did not accept this food entry.",

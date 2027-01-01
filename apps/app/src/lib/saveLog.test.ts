@@ -1,5 +1,5 @@
 import mockAsyncStorage from '@react-native-async-storage/async-storage/jest/async-storage-mock'
-import { useAuthStore, useLogOutbox, useServerStore } from './lyftr'
+import { useAuthStore, useLogOutbox } from './lyftr'
 import { saveFoodLog, saveWeightLog } from './saveLog'
 
 jest.mock('@react-native-async-storage/async-storage', () => mockAsyncStorage)
@@ -8,7 +8,6 @@ jest.mock('@react-native-async-storage/async-storage', () => mockAsyncStorage)
 beforeEach(async () => {
   await mockAsyncStorage.clear()
   useAuthStore.setState({ user: { id: 7 } as any, isAuthenticated: true })
-  useServerStore.setState({ serverUrl: 'https://s.example' })
   useLogOutbox.setState({ entries: [] })
   jest.spyOn(useLogOutbox.getState(), 'attempt').mockImplementation(() => new Promise(() => {}))
   jest.useFakeTimers()
@@ -22,7 +21,7 @@ describe('saveLog', () => {
     const saved = await queue(saveWeightLog({ weight: 175, notes: ' hi ', day: '2026-12-08' }))
     expect(saved.status).toBe('queued')
     const [e] = useLogOutbox.getState().entries
-    expect(e).toMatchObject({ kind: 'weight.log', user_id: 7, server_url: 'https://s.example', state: 'pending' })
+    expect(e).toMatchObject({ kind: 'weight.log', user_id: 7, server_url: '', state: 'pending' })
     expect(e.payload).toMatchObject({ weight: 175, notes: 'hi', logged_on: '2026-12-08', client_id: e.client_id })
     expect(typeof e.payload.logged_at).toBe('string')
   })
@@ -35,7 +34,7 @@ describe('saveLog', () => {
   })
 
   it('Edit and retry mints a new client_id and removes the refused entry once the new one is held', async () => {
-    await useLogOutbox.getState().enqueue({ kind: 'food.log', client_id: 'old', user_id: 7, server_url: 'https://s.example', payload: { name: 'Oats', meal: 'lunch', logged_at: 'x', logged_on: '2026-12-08', client_id: 'old' }, queued_at: '2026-12-08T10:00:00.000Z', attempts: 1, state: 'rejected' })
+    await useLogOutbox.getState().enqueue({ kind: 'food.log', client_id: 'old', user_id: 7, server_url: '', payload: { name: 'Oats', meal: 'lunch', logged_at: 'x', logged_on: '2026-12-08', client_id: 'old' }, queued_at: '2026-12-08T10:00:00.000Z', attempts: 1, state: 'rejected' })
     await queue(saveFoodLog({ food: { name: 'Oats' }, meal: 'lunch', day: '2026-12-08', replaces: 'old' }))
     const ids = useLogOutbox.getState().entries.map((e) => e.client_id)
     expect(ids).toHaveLength(1)

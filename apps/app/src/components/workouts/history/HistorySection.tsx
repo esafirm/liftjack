@@ -1,13 +1,11 @@
 import { Pressable, View } from 'react-native'
 import { router, type Href } from 'expo-router'
-import { apiErrorCode, exerciseHistory, formatNumber, isNotFound, formatSets, uiMessage, useTranslation, type Exercise, type ExerciseSummary } from '@lyftr/shared'
+import { formatNumber, formatSets, uiMessage, useTranslation, type Exercise, type ExerciseSummary } from '@lyftr/shared'
 import { AppText, Card, ErrorState, Skeleton, SkeletonStatRow, HistoryStatTile, interactive, linkProps } from '../../ui'
 import { Calendar, ChevronRight, Gauge, Trophy } from '../../ui/icons'
-import { useServerInfo } from '../../../lib/lyftr'
 import { useTheme } from '../../../theme/useTheme'
 import { HistoryEmpty } from './HistoryEmpty'
 import { LastTimeRow } from './LastTimeRow'
-import { LegacyHistory } from './LegacyHistory'
 import { ProgressCard } from './ProgressCard'
 import { RecordsGrid } from './RecordsGrid'
 import { WorkoutRow } from './WorkoutRow'
@@ -67,20 +65,13 @@ function Recent({ summary, unit, listHref }: { summary: ExerciseSummary; unit: s
 
 // The block under an exercise's title: last time, three headline tiles, your progress, personal
 // records and recent workouts, or the one empty card. Its slot never changes: skeleton, error and
-// content all sit in the same place. A server without the history endpoints keeps the old cards.
+// content all sit in the same place.
 export function HistorySection({ exercise, unit, listHref }: { exercise: Exercise; unit: string; listHref: string }) {
   const { t } = useTranslation()
-  const info = useServerInfo()
-  // Unknown info (the probe failed and is not retried) tries the new endpoints anyway; an older
-  // server answers them with a bare 404 (its router has no such route, so no API error code).
-  const supported = exerciseHistory(info)
-  const h = useExerciseHistory(exercise.id, supported || info === null)
+  const h = useExerciseHistory(exercise.id)
 
-  if (info !== null && !supported) return <LegacyHistory exerciseId={exercise.id} unit={unit} />
   if (h.summary.status === 'loading') return <HistorySkeleton />
   if (h.summary.status === 'error') {
-    const cause = h.summary.error.cause
-    if (info === null && isNotFound(cause) && !apiErrorCode(cause)) return <LegacyHistory exerciseId={exercise.id} unit={unit} />
     return (
       <Card className="rounded-2xl">
         <ErrorState title={t('exercises.history.loadFailed')} message={uiMessage(h.summary.error)} onRetry={h.retry} />

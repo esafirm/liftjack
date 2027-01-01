@@ -2,7 +2,7 @@ import { act, fireEvent, render, renderHook, screen } from '@testing-library/rea
 import mockAsyncStorage from '@react-native-async-storage/async-storage/jest/async-storage-mock'
 import type { OutboxEntry } from '@lyftr/shared'
 import { PendingWorkouts } from './PendingWorkoutRow'
-import { useAuthStore, useServerStore, useWorkoutOutbox, useWorkoutSession } from '../../lib/lyftr'
+import { useAuthStore, useWorkoutOutbox, useWorkoutSession } from '../../lib/lyftr'
 import { countUploads, usePendingUploads, useUploadCounts } from '../../lib/pendingUploads'
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), navigate: jest.fn(), replace: jest.fn() } }))
@@ -28,7 +28,6 @@ const entry = (over: Partial<OutboxEntry> = {}): OutboxEntry => ({
 
 beforeEach(() => {
   useAuthStore.setState({ user: { id: 7 } as any, isAuthenticated: true })
-  useServerStore.setState({ serverUrl: '' })
   useWorkoutOutbox.setState({ entries: [] })
 })
 
@@ -75,14 +74,6 @@ describe('PendingWorkouts', () => {
     expect(screen.getByText('Open to fix')).toBeTruthy()
   })
 
-  it('an entry bound for another server says why and offers no upload', async () => {
-    useWorkoutOutbox.setState({ entries: [entry({ server_url: 'https://other.example' })] })
-    await render(<PendingWorkouts />)
-    expect(screen.getByTestId('workout-status-elsewhere', { includeHiddenElements: true })).toBeTruthy()
-    await openRow('Leg day, Other server')
-    expect(await screen.findByText('Waiting for other.example. Switch back to that server to upload it.')).toBeTruthy()
-    expect(screen.queryByText('Upload now')).toBeNull()
-  })
 })
 
 describe('PendingWorkoutRow', () => {
@@ -109,10 +100,9 @@ describe('usePendingUploads', () => {
 })
 
 describe('countUploads', () => {
-  it('counts only this server, and rejected entries apart from waiting ones', () => {
-    const entries = [entry({ client_id: 'a' }), entry({ client_id: 'b', state: 'rejected' }), entry({ client_id: 'c', server_url: 'https://other.example' })]
-    expect(countUploads(entries, '')).toEqual({ waiting: 1, needsFix: 1 })
-    expect(countUploads(entries, 'https://other.example')).toEqual({ waiting: 1, needsFix: 0 })
+  it('counts rejected entries apart from waiting ones', () => {
+    const entries = [entry({ client_id: 'a' }), entry({ client_id: 'b', state: 'rejected' })]
+    expect(countUploads(entries)).toEqual({ waiting: 1, needsFix: 1 })
   })
 })
 

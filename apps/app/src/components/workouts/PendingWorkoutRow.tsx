@@ -6,14 +6,13 @@ import { ActionSheet, Alert, AppText, ConfirmSheet } from '../ui'
 import { CloudUpload, RotateCcw, Trash2 } from '../ui/icons'
 import { WorkoutCard } from './WorkoutCard'
 import { useServerInfo, useSettingsStore, useWorkoutOutbox, useWorkoutSession } from '../../lib/lyftr'
-import { outboxReason, pendingAsWorkout, serverHost, useCurrentServerUrl, usePendingUploads } from '../../lib/pendingUploads'
+import { outboxReason, pendingAsWorkout, usePendingUploads } from '../../lib/pendingUploads'
 
 // A workout finished on this phone that the server does not have yet, drawn by the list's own
 // row (WorkoutCard) with a status icon. Not counted in stats, history or PRs until it uploads.
 // Tapping it opens what can be done with it.
 export function PendingWorkoutRow({ entry, unit }: { entry: OutboxEntry; unit: string }) {
   const { t } = useTranslation()
-  const serverUrl = useCurrentServerUrl()
   const info = useServerInfo()
   const liveSession = useWorkoutSession((s) => s.session)
   const restoreSession = useWorkoutSession((s) => s.restoreSession)
@@ -22,8 +21,7 @@ export function PendingWorkoutRow({ entry, unit }: { entry: OutboxEntry; unit: s
 
   const workout = pendingAsWorkout(entry)
   const rejected = entry.state === 'rejected'
-  const elsewhere = entry.server_url !== serverUrl
-  const waitsForUpdate = !rejected && !elsewhere && entry.attempts > 0 && info != null && !idempotentWorkouts(info)
+  const waitsForUpdate = !rejected && entry.attempts > 0 && info != null && !idempotentWorkouts(info)
   const canFix = rejected && !liveSession
 
   // A retry that gets no answer is not a failure of the row: the entry stays, and this says so.
@@ -46,21 +44,19 @@ export function PendingWorkoutRow({ entry, unit }: { entry: OutboxEntry; unit: s
 
   const explanation = rejected
     ? outboxReason(entry)
-    : elsewhere
-      ? t('outbox.willUploadTo', { host: serverHost(entry.server_url) })
-      : waitsForUpdate
-        ? t('outbox.oldServer')
-        : null
+    : waitsForUpdate
+      ? t('outbox.oldServer')
+      : null
 
   const actions = [
-    ...(!rejected && !elsewhere ? [{ label: t('outbox.uploadNow'), icon: CloudUpload, onPress: () => { void upload.run() } }] : []),
+    ...(!rejected ? [{ label: t('outbox.uploadNow'), icon: CloudUpload, onPress: () => { void upload.run() } }] : []),
     ...(canFix ? [{ label: t('outbox.openToFix'), icon: RotateCcw, onPress: () => { void fix.run() } }] : []),
     { label: t('outbox.deleteFromPhone'), icon: Trash2, destructive: true, onPress: () => { remove.reset(); setConfirming(true) } },
   ]
 
   const status: ComponentProps<typeof WorkoutCard>['status'] = {
-    kind: rejected ? 'rejected' : elsewhere ? 'elsewhere' : 'pending',
-    label: rejected ? t('outbox.needsFix') : elsewhere ? t('outbox.otherServer') : t('outbox.notUploaded'),
+    kind: rejected ? 'rejected' : 'pending',
+    label: rejected ? t('outbox.needsFix') : t('outbox.notUploaded'),
     onPress: () => setMenuOpen(true),
   }
 

@@ -24,17 +24,6 @@ jest.mock('./CustomBadge', () => {
 }, { virtual: true })
 jest.mock('./MergeExerciseSheet', () => ({ MergeExerciseSheet: () => null }))
 jest.mock('./MuscleDiagram', () => ({ MuscleDiagram: () => null }))
-let mockSupported = true
-let mockPhotos = true
-jest.mock('@lyftr/shared', () => {
-  const actual = jest.requireActual('@lyftr/shared')
-  return { ...actual, customExercises: () => mockSupported, customExercisePhotos: () => mockPhotos }
-})
-// The history block reads the server's capability flag; the unit tests assume a current server.
-jest.mock('../../lib/lyftr', () => {
-  const actual = jest.requireActual('../../lib/lyftr')
-  return { ...actual, useServerInfo: () => ({ exercise_history: true }) }
-})
 const mockPick = jest.fn()
 jest.mock('../../lib/exercisePhoto', () => ({
   cameraSupported: true,
@@ -67,7 +56,7 @@ const load = async (ex: Exercise) => {
   await screen.findByText(ex.name)
 }
 
-beforeEach(() => { mockSupported = true; mockPhotos = true; mockPick.mockReset() })
+beforeEach(() => { mockPick.mockReset() })
 afterEach(() => { jest.restoreAllMocks(); mockReplace.mockReset(); useWorkoutSession.getState().cancelSession() })
 
 describe('ExerciseDetailScreen custom exercises', () => {
@@ -111,12 +100,6 @@ describe('ExerciseDetailScreen custom exercises', () => {
     expect(screen.queryByText('No instructions for this exercise yet.')).toBeNull()
     await fireEvent.press(screen.getByText('Add instructions'))
     expect(mockPush).toHaveBeenCalledWith('/workouts/exercise/5/edit')
-  })
-
-  it('hides the actions on a server without custom exercises', async () => {
-    mockSupported = false
-    await load(customRow)
-    expect(screen.queryByRole('button', { name: 'Exercise actions' })).toBeNull()
   })
 
   it('archives from the menu and then shows the archived note', async () => {
@@ -274,14 +257,6 @@ describe('ExerciseDetailScreen photo', () => {
     await openMenu()
     await fireEvent.press(await screen.findByText('Edit'))
     await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/workouts/exercise/5/edit'), { timeout: 2000 })
-  })
-
-  it('offers no photo actions on a server without photos', async () => {
-    mockPhotos = false
-    await load(customRow)
-    await openMenu()
-    await screen.findByText('Edit')
-    expect(screen.queryByText('Add photo')).toBeNull()
   })
 
   it('uploads the picked photo and shows the updated exercise', async () => {

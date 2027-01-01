@@ -64,11 +64,6 @@ jest.mock('./BodyMapPicker', () => {
   return { ...actual, BodyMapPicker: (props: object) => (mockRealPicker ? <actual.BodyMapPicker {...props} /> : <FakePicker {...(props as Parameters<typeof FakePicker>[0])} />) }
 })
 
-let mockPhotos = false
-jest.mock('@lyftr/shared', () => {
-  const actual = jest.requireActual('@lyftr/shared')
-  return { ...actual, customExercisePhotos: () => mockPhotos }
-})
 const mockPick = jest.fn()
 jest.mock('../../lib/exercisePhoto', () => ({
   cameraSupported: true,
@@ -76,11 +71,6 @@ jest.mock('../../lib/exercisePhoto', () => ({
   pickExercisePhoto: (...a: unknown[]) => mockPick(...a),
 }))
 
-let mockInfo: unknown = null
-jest.mock('../../lib/lyftr', () => {
-  const actual = jest.requireActual('../../lib/lyftr')
-  return { ...actual, useServerInfo: () => mockInfo }
-})
 import { client } from '../../lib/lyftr'
 import { hasExerciseCreate, requestExerciseCreate } from '../../lib/exerciseCreateRequests'
 import { CustomExerciseForm } from './CustomExerciseForm'
@@ -92,8 +82,6 @@ const saved: Exercise = {
 
 beforeEach(() => {
   mockRealPicker = false
-  mockPhotos = false
-  mockInfo = null
   mockPick.mockReset()
   mockParams = { name: '  Soleus Slouch ' }
   Object.values(mockRouter).forEach((f) => f.mockClear())
@@ -418,14 +406,6 @@ describe('CustomExerciseForm edge cases', () => {
     })))
   })
 
-  it('on a server without custom exercises says so instead of showing the form', async () => {
-    mockInfo = { name: 'lyftr', version: '0.1.0' }
-    await renderCreate()
-    expect(screen.getByText("This server can't save your own exercises")).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'Create' })).toBeNull()
-    await fireEvent.press(screen.getByRole('button', { name: 'Go back' }))
-    expect(mockRouter.back).toHaveBeenCalled()
-  })
 })
 
 describe('CustomExerciseForm tracking', () => {
@@ -555,13 +535,7 @@ describe('CustomExerciseForm photo', () => {
     await pressCreate()
   }
 
-  it('has no photo slot on a server without photos', async () => {
-    await renderCreate()
-    expect(screen.queryByRole('button', { name: 'Add photo' })).toBeNull()
-  })
-
   it('shows the slot first and uploads the chosen photo after create', async () => {
-    mockPhotos = true
     mockPick.mockResolvedValue({ status: 'picked', photo: staged })
     jest.spyOn(client.exerciseAPI, 'create').mockResolvedValue(saved)
     const upload = jest.spyOn(client.exerciseAPI, 'uploadPhoto').mockResolvedValue(withPhoto)
@@ -573,7 +547,6 @@ describe('CustomExerciseForm photo', () => {
   })
 
   it('keeps the exercise when the upload fails: error on the page, retry works', async () => {
-    mockPhotos = true
     mockPick.mockResolvedValue({ status: 'picked', photo: staged })
     const create = jest.spyOn(client.exerciseAPI, 'create').mockResolvedValue(saved)
     const upload = jest.spyOn(client.exerciseAPI, 'uploadPhoto')
@@ -590,7 +563,6 @@ describe('CustomExerciseForm photo', () => {
   })
 
   it('after the photo fails the fields are inert, leaving only Try again and Skip', async () => {
-    mockPhotos = true
     mockPick.mockResolvedValue({ status: 'picked', photo: staged })
     jest.spyOn(client.exerciseAPI, 'create').mockResolvedValue(saved)
     jest.spyOn(client.exerciseAPI, 'uploadPhoto').mockRejectedValue(new Error('boom'))
@@ -609,7 +581,6 @@ describe('CustomExerciseForm photo', () => {
   })
 
   it('a refused permission offers Open settings, which opens them', async () => {
-    mockPhotos = true
     mockPick.mockResolvedValue({ status: 'denied', source: 'camera' })
     const open = jest.spyOn(Linking, 'openSettings').mockResolvedValue()
     await renderCreate()
@@ -620,7 +591,6 @@ describe('CustomExerciseForm photo', () => {
   })
 
   it('Skip carries on with the saved exercise, without a photo', async () => {
-    mockPhotos = true
     mockPick.mockResolvedValue({ status: 'picked', photo: staged })
     jest.spyOn(client.exerciseAPI, 'create').mockResolvedValue(saved)
     jest.spyOn(client.exerciseAPI, 'uploadPhoto').mockRejectedValue(new Error('boom'))
@@ -631,7 +601,6 @@ describe('CustomExerciseForm photo', () => {
   })
 
   it('explains a refused permission and stages nothing', async () => {
-    mockPhotos = true
     mockPick.mockResolvedValue({ status: 'denied', source: 'camera' })
     await renderCreate()
     await fireEvent.press(screen.getByRole('button', { name: 'Add photo' }))
@@ -641,7 +610,6 @@ describe('CustomExerciseForm photo', () => {
   })
 
   it('removes an existing photo on save in edit mode', async () => {
-    mockPhotos = true
     mockParams = { exerciseId: '7' }
     jest.spyOn(client.exerciseAPI, 'get').mockResolvedValue(withPhoto)
     jest.spyOn(client.exerciseAPI, 'photo').mockResolvedValue(new Blob(['x']))

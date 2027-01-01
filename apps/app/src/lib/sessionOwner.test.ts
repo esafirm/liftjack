@@ -2,7 +2,7 @@ import mockAsyncStorage from '@react-native-async-storage/async-storage/jest/asy
 
 jest.mock('@react-native-async-storage/async-storage', () => mockAsyncStorage)
 
-import { useAuthStore, useServerStore, useWorkoutSession } from './lyftr'
+import { useAuthStore, useWorkoutSession } from './lyftr'
 import { useWorkoutOutcome } from './workoutOutcome'
 
 const user = (id: number) => ({ id, email: `u${id}@local.test` }) as never
@@ -19,7 +19,6 @@ describe('a workout in progress follows the account that started it', () => {
     await mockAsyncStorage.clear()
     useWorkoutSession.getState().cancelSession()
     useAuthStore.setState({ isHydrated: true, isAuthenticated: false, user: null })
-    useServerStore.setState({ isHydrated: true, serverUrl: 'https://one.example' })
     useWorkoutSession.setState({ isHydrated: true })
     await settle()
   })
@@ -51,19 +50,7 @@ describe('a workout in progress follows the account that started it', () => {
     expect(useWorkoutSession.getState().session?.name).toBe('Push')
   })
 
-  it('a server change hides it', async () => {
-    await signIn(1)
-    useWorkoutSession.getState().startSession('Push', ex)
-    useServerStore.setState({ serverUrl: 'https://two.example' })
-    await settle()
-    expect(useWorkoutSession.getState().session).toBeNull()
-    useServerStore.setState({ serverUrl: 'https://one.example' })
-    await settle()
-    await settle()
-    expect(useWorkoutSession.getState().session?.name).toBe('Push')
-  })
-
-  it('nothing moves until auth and server are hydrated', async () => {
+  it('nothing moves until auth is hydrated', async () => {
     await signIn(1)
     useWorkoutSession.getState().startSession('Push', ex)
     useAuthStore.setState({ isHydrated: false })
@@ -71,9 +58,6 @@ describe('a workout in progress follows the account that started it', () => {
     await useWorkoutSession.getState().syncOwner()
     expect(useWorkoutSession.getState().session?.name).toBe('Push')
     useAuthStore.setState({ isHydrated: true, user: user(1) })
-    useServerStore.setState({ isHydrated: false })
-    await useWorkoutSession.getState().syncOwner()
-    expect(useWorkoutSession.getState().session?.name).toBe('Push')
   })
 
   it('an undo toast left by one account cannot restore its workout for the next', async () => {

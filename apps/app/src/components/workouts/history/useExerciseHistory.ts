@@ -21,7 +21,7 @@ export interface ExerciseHistory {
 // changed again before it answers is dropped. A range with fewer than two workouts draws no chart,
 // so it is not fetched unless its one workout is the big number. Coming back to the screen
 // refetches both without clearing what is shown.
-export function useExerciseHistory(exerciseId: number, enabled = true): ExerciseHistory {
+export function useExerciseHistory(exerciseId: number): ExerciseHistory {
   const [summary, setSummary] = useState<Load<ExerciseSummary>>({ status: 'loading' })
   const [range, setRangeState] = useState<RangeKey>('90')
   const [progressState, setProgress] = useState<{ id: number; range: RangeKey; load: Load<ExerciseProgress | null> }>({ id: exerciseId, range: '90', load: { status: 'loading' } })
@@ -37,7 +37,7 @@ export function useExerciseHistory(exerciseId: number, enabled = true): Exercise
   }, []))
 
   useEffect(() => {
-    if (!enabled || !exerciseId) return
+    if (!exerciseId) return
     let cancelled = false
     const refresh = quiet.current
     quiet.current = false
@@ -51,14 +51,14 @@ export function useExerciseHistory(exerciseId: number, enabled = true): Exercise
       })
       .catch((cause) => { if (!cancelled && !refresh) setSummary({ status: 'error', error: { key: 'exercises.history.loadFailed', cause } }) })
     return () => { cancelled = true }
-  }, [exerciseId, enabled, summaryKey, focusKey])
+  }, [exerciseId, summaryKey, focusKey])
 
   const total = summary.status === 'ready' ? summary.data.workouts : 0
   const inRange = summary.status === 'ready' ? summary.data.range_counts?.[range] ?? 0 : 0
   const needed = summary.status === 'ready' && total >= 2 && inRange >= 1
 
   useEffect(() => {
-    if (!enabled || !exerciseId || summary.status !== 'ready') return
+    if (!exerciseId || summary.status !== 'ready') return
     if (!needed) { setProgress({ id: exerciseId, range, load: { status: 'ready', data: null } }); return }
     let cancelled = false
     // Same range, already showing data: refetch behind it rather than flashing the skeleton.
@@ -68,7 +68,7 @@ export function useExerciseHistory(exerciseId: number, enabled = true): Exercise
       .then((data) => { if (!cancelled) setProgress({ id: exerciseId, range, load: { status: 'ready', data } }) })
       .catch((cause) => { if (!cancelled) setProgress((cur) => (cur.id === exerciseId && cur.range === range && cur.load.status === 'ready' ? cur : { id: exerciseId, range, load: { status: 'error', error: { key: 'exercises.history.loadFailed', cause } } })) })
     return () => { cancelled = true }
-  }, [exerciseId, enabled, summary.status, needed, range, progressKey, focusKey])
+  }, [exerciseId, summary.status, needed, range, progressKey, focusKey])
 
   // Data for another range never shows under this range's label.
   const progress: Load<ExerciseProgress | null> = progressState.id === exerciseId && progressState.range === range ? progressState.load : { status: 'loading' }

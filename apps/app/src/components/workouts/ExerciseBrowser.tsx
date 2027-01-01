@@ -115,7 +115,7 @@ export function ExerciseBrowser({ initialQuery = '', initialFilters }: { initial
   // "Custom only" is offered in the filter sheet.
   const anyMine = useMyExercises({}, 1)
   const { muscle, equipment, show } = filters
-  const groups = exerciseFilterGroups({ includeMine: anyMine.supported && (anyMine.items.length > 0 || show === 'mine') })
+  const groups = exerciseFilterGroups({ includeMine: anyMine.items.length > 0 || show === 'mine' })
   const count = activeFilterCount(groups, filters)
 
   useEffect(() => {
@@ -136,9 +136,8 @@ export function ExerciseBrowser({ initialQuery = '', initialFilters }: { initial
   const filtered = exerciseBrowseFiltered({ query: debouncedQuery, muscle, equipment })
   const browseParams = exerciseBrowseParams({ query: debouncedQuery, muscle, equipment })
   const my = useMyExercises(browseParams, MY_GROUP_FETCH)
-  const supported = my.supported
   // A server without custom exercises has no mine=true; the filter can only apply if it is there.
-  const mineOn = supported && show === 'mine'
+  const mineOn = show === 'mine'
   const mineReload = () => { my.reload(); anyMine.reload() }
 
   const fetcher = useCallback(
@@ -195,9 +194,7 @@ export function ExerciseBrowser({ initialQuery = '', initialFilters }: { initial
           back={{ onPress: goBack, label: t('exercises.browse.backToWorkouts') }}
           title={t('exercises.browse.title')}
           subtitle={t('exercises.browse.subtitle')}
-          action={supported ? (
-            <IconButton icon={Plus} label={t('exercises.custom.add')} variant="solid" size="md" onPress={openCreate} />
-          ) : undefined}
+          action={<IconButton icon={Plus} label={t('exercises.custom.add')} variant="solid" size="md" onPress={openCreate} />}
         />
       </View>
 

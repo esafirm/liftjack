@@ -21,8 +21,7 @@
   "vars": {
     // open, first-user (the first account closes the door) or closed
     "REGISTRATION": "first-user",
-    "DEMO_MODE": "false",
-    // Asks Google who someone is, for its subdomains (README.md). Leave it out to go without.
+    // Asks Google who someone is, for its subdomains (README.md).
     "SIGN_IN_SITE": "https://menolakngantor.fyi"
   },
   // JWT_SECRET is a secret: `wrangler secret put JWT_SECRET`, or .dev.vars locally.

@@ -15,8 +15,7 @@ import { offenders } from '../testing/sourceScan'
 // it) and cannot loop, because no guard sends an authed user away from the tabs.
 
 // The three ways to reach a route in expo-router. <Link href="/login"> is deliberately
-// absent: a link the user has to press is not the app deciding to move them, and
-// register.tsx legitimately offers one.
+// absent: a link the user has to press is not the app deciding to move them.
 const ROUTES_TO_LOGIN = [
   /\.(replace|push|navigate|dismissTo|dismissAll)\s*\(\s*['"`]\/login/, // imperative
   /<Redirect[^>]*href\s*=\s*\{?\s*['"`]\/login/, // declarative

@@ -27,14 +27,10 @@ export class Limiter {
     const wait = Math.max(1, Math.ceil(((1 - b.tokens) / this.perMinute) * 60))
     throw new ApiError('RATE_LIMITED', {}, { headers: { 'Retry-After': String(wait) } })
   }
-  refund(key: string) {
-    const b = this.buckets.get(key)
-    if (b) b.tokens = Math.min(this.burst, b.tokens + 1)
-  }
 }
 
 /** The caller's address. Cloudflare sets the header itself, so a client can't choose it. */
-export const addressOf = (headers: { header(name: string): string | undefined }) => headers.header('CF-Connecting-IP') ?? 'local'
+const addressOf = (headers: { header(name: string): string | undefined }) => headers.header('CF-Connecting-IP') ?? 'local'
 
 export const limitByAddress = (limiter: Limiter): MiddlewareHandler<AppEnv> => async (c, next) => {
   limiter.spend(addressOf(c.req))

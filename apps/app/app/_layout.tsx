@@ -11,7 +11,7 @@ import { useDocumentChrome } from '../src/lib/useDocumentChrome'
 import { useOutboxTriggers } from '../src/lib/useOutboxTriggers'
 import { useDocumentTitle } from '../src/lib/useDocumentTitle'
 import { useFontFallback } from '../src/lib/useFontFallback'
-import { useAuthStore, useLanguageStore, useServerInfo, useServerStore, useSettingsStore, useThemeStore, useLogOutbox, useWorkoutOutbox, useWorkoutSession } from '../src/lib/lyftr'
+import { useAuthStore, useLanguageStore, useServerInfo, useSettingsStore, useThemeStore, useLogOutbox, useWorkoutOutbox, useWorkoutSession } from '../src/lib/lyftr'
 import { useTheme } from '../src/theme/useTheme'
 import { Loading } from '../src/components/ui'
 import { KeyboardRoot } from '../src/components/ui/KeyboardAvoid'
@@ -62,7 +62,6 @@ function RootStack({ isAuthed }: { isAuthed: boolean }) {
 // Root layout: hydrate persisted state once; the stack below decides what is reachable.
 export default function RootLayout() {
   const hydrateAuth = useAuthStore((s) => s.hydrate)
-  const hydrateServer = useServerStore((s) => s.hydrate)
   const hydrateTheme = useThemeStore((s) => s.hydrate)
   const hydrateLanguage = useLanguageStore((s) => s.hydrate)
   const hydrateWorkout = useWorkoutSession((s) => s.hydrate)
@@ -89,7 +88,6 @@ export default function RootLayout() {
 
   useEffect(() => {
     hydrateAuth()
-    hydrateServer()
     hydrateTheme()
     hydrateLanguage()
     hydrateWorkout()
@@ -100,7 +98,7 @@ export default function RootLayout() {
     // gym-mode user can land on the workout screen in the list layout — the same gap
     // web closes in its own hydrate step.
     hydratePrefs()
-  }, [hydrateAuth, hydrateServer, hydrateTheme, hydrateLanguage, hydrateWorkout, hydrateOutbox, hydrateLogOutbox, hydratePrefs])
+  }, [hydrateAuth, hydrateTheme, hydrateLanguage, hydrateWorkout, hydrateOutbox, hydrateLogOutbox, hydratePrefs])
 
   // React has mounted → the barbell loader (or the app, if already ready) is on screen.
   // Drop the native splash now so it flows straight into the animated loader.

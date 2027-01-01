@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { test, expect } from './fixtures'
+import { signIn } from './signIn'
 import { API_BASE as API } from './config'
 import { cleanupSeed } from './seedHelpers'
 import { blackholeUntilSignal, gateway, revoked, lostResponse } from './faults'
@@ -149,16 +150,14 @@ test.describe('Finish without signal', () => {
     await revoked(page, '**/api/v1/auth/refresh**')
     signal()
     await page.reload()
-    await expect(page.getByRole('button', { name: /sign in/i })).toBeVisible({ timeout: 20000 })
+    await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible({ timeout: 20000 })
     const kept = await page.evaluate(() => ({ keys: Object.keys(window.localStorage), outbox: window.localStorage.getItem('lyftr_workout_outbox') }))
     expect(kept.outbox, `storage keys: ${kept.keys.join(',')}; on the server: ${(await saved(request)).length}`).toBeTruthy()
     expect(await saved(request)).toHaveLength(0)
 
     await page.unroute('**/api/v1/workouts**')
     await page.unroute('**/api/v1/auth/refresh**')
-    await page.locator('#email').locator('visible=true').fill(email)
-    await page.locator('#password').locator('visible=true').fill('password123')
-    await page.getByRole('button', { name: /sign in/i }).click()
+    await signIn(page, email)
 
     await expect.poll(async () => (await saved(request)).length, { timeout: 20000 }).toBe(1)
   })

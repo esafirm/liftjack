@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Platform, RefreshControl, ScrollView, View, useWindowDimensions } from 'react-native'
 import { router, useFocusEffect } from 'expo-router'
 import {
-  activeSessionExercisesForDay, dayLabel, nextStartableDay, onboarding, planMinutes, sessionNameForDay, sessionProgress, uiMessage,
+  activeSessionExercisesForDay, dayLabel, nextStartableDay, planMinutes, sessionNameForDay, sessionProgress, uiMessage,
   useTranslation, type Exercise, type Program, type UiMessage, type Workout,
 } from '@lyftr/shared'
 import { AppText, Button, ErrorState, Screen, scrollBleed, Skeleton } from '../../src/components/ui'
@@ -10,7 +10,7 @@ import { HeroButton } from '../../src/components/ui/HeroButton'
 import { PlainRow } from '../../src/components/ui/PlainRow'
 import { MuscleFigures, worked } from '../../src/components/workouts/MuscleFigures'
 import { YearReviewBanner, useYearReviewBanner } from '../../src/components/yearReview/YearReviewBanner'
-import { client, useServerInfo, useSettingsStore, useWorkoutSession } from '../../src/lib/lyftr'
+import { client, useSettingsStore, useWorkoutSession } from '../../src/lib/lyftr'
 import { haptic } from '../../src/lib/haptics'
 import { needsOnboarding } from '../../src/lib/onboarding'
 import { usePendingUploads } from '../../src/lib/pendingUploads'
@@ -41,7 +41,6 @@ export default function Today() {
   const fetchSettings = useSettingsStore((s) => s.fetch)
   const settingsLoaded = useSettingsStore((s) => s.loaded)
   const settingsFailed = useSettingsStore((s) => s.loadFailed)
-  const serverInfo = useServerInfo()
   const pending = usePendingUploads()
   const startSession = useWorkoutSession((s) => s.startSession)
   // Plain values, not the session: this screen stays mounted under a live workout.
@@ -92,7 +91,6 @@ export default function Today() {
 
   // A new account is asked a few questions first, once.
   const askFirst = needsOnboarding({
-    offered: onboarding(serverInfo),
     settingsLoaded: settingsLoaded && !settingsFailed,
     onboardedAt: settings.onboarded_at,
     dataLoaded: !loading && !error && !programsError,
@@ -111,7 +109,6 @@ export default function Today() {
           title={t('home.loadFailed')}
           message={uiMessage(error)}
           onRetry={firstLoad}
-          secondary={<Button variant="secondary" title={t('server.settingsTitle')} onPress={() => router.navigate('/settings')} />}
         />
       </Screen>
     )

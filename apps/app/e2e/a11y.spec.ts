@@ -62,7 +62,7 @@ test.describe('axe: no structural violations', () => {
   test.describe('signed out', () => {
     test.use({ storageState: { cookies: [], origins: [] } })
 
-    for (const path of ['/login', '/register']) {
+    for (const path of ['/login', '/google']) {
       test(`${path}`, async ({ page }) => {
         await page.goto(path)
         expect(await violations(page, { disable: ['color-contrast'] })).toEqual([])
@@ -70,7 +70,7 @@ test.describe('axe: no structural violations', () => {
     }
   })
 
-  for (const path of ['/', '/workouts', '/settings', '/settings/password']) {
+  for (const path of ['/', '/workouts', '/settings', '/settings/name']) {
     test(`${path}`, async ({ page }) => {
       await page.goto(path)
       expect(await violations(page, { disable: ['color-contrast'] })).toEqual([])

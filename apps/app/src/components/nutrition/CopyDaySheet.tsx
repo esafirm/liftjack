@@ -5,7 +5,7 @@ import {
   dayToLocalDate, formatDay, mergePendingFood, uiMessage, useAsyncAction, useTranslation, type FoodLog, type UiMessage,
 } from '@lyftr/shared'
 import { Alert, AppText, Button, DateInput, ErrorState, Sheet, Skeleton } from '../ui'
-import { client, useAuthStore, useServerStore } from '../../lib/lyftr'
+import { client, useAuthStore, SERVER_URL } from '../../lib/lyftr'
 import { pendingAsFoodLog, useLogUploads } from '../../lib/pendingUploads'
 import { copyFood } from '../../lib/saveLog'
 
@@ -25,7 +25,6 @@ export function CopyDaySheet({ open, day, onClose, onCopied }: {
   const [loaded, setLoaded] = useState<{ day: string; logs: FoodLog[] } | null>(null)
   const [error, setError] = useState<UiMessage | null>(null)
   const userId = useAuthStore((s) => s.user?.id)
-  const serverUrl = useServerStore((s) => s.serverUrl)
   const uploads = useLogUploads()
 
   // Only the day now picked may answer.
@@ -47,9 +46,9 @@ export function CopyDaySheet({ open, day, onClose, onCopied }: {
 
   const foods = useMemo(() => {
     if (loaded?.day !== from || userId == null) return null
-    const waiting = mergePendingFood(loaded.logs, null, uploads, from, serverUrl, userId).pending.filter((e) => e.state === 'pending')
+    const waiting = mergePendingFood(loaded.logs, null, uploads, from, SERVER_URL, userId).pending.filter((e) => e.state === 'pending')
     return [...loaded.logs, ...waiting.map(pendingAsFoodLog)]
-  }, [loaded, from, uploads, serverUrl, userId])
+  }, [loaded, from, uploads, SERVER_URL, userId])
 
   const copy = useAsyncAction(async (list: FoodLog[]) => {
     const { queued } = await copyFood(list, day)

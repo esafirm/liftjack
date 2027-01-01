@@ -1,5 +1,5 @@
 import { dayToInstant, entryAsLogged, uuidV4, type FoodLog, type FoodOutboxEntry, type LogOutboxEntry, type WeightOutboxEntry } from '@lyftr/shared'
-import { flushOutbox, useAuthStore, useLogOutbox, useServerStore } from './lyftr'
+import { flushOutbox, useAuthStore, useLogOutbox, SERVER_URL } from './lyftr'
 import { runQueuedSave, SAVE_WAIT_MS, type QueuedSave } from './queuedSave'
 
 // How a weigh-in or a food log is saved: written to the log outbox first, then the server
@@ -16,7 +16,7 @@ interface Common {
 const identity = () => {
   const userId = useAuthStore.getState().user?.id
   if (userId == null) throw new Error('not signed in')
-  return { user_id: userId, server_url: useServerStore.getState().serverUrl }
+  return { user_id: userId, server_url: SERVER_URL }
 }
 
 const base = (day: string) => {

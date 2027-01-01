@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { client, useAuthStore, useServerStore, useWorkoutOutbox } from './lyftr'
+import { client, useAuthStore, SERVER_URL, useWorkoutOutbox } from './lyftr'
 import { storage } from './storage'
 
 // The hints of a person's first workout: log a set, the rest timer, finish. What is left to show
@@ -9,7 +9,7 @@ export type GuideStep = (typeof GUIDE_STEPS)[number]
 
 const owner = () => {
   const user = useAuthStore.getState().user
-  return user ? `${useServerStore.getState().serverUrl}|${user.id}` : null
+  return user ? `${SERVER_URL}|${user.id}` : null
 }
 export const firstWorkoutKey = (account: string) => `lyftr.firstWorkout.${account}`
 

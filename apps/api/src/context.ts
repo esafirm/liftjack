@@ -7,12 +7,10 @@ export type Config = {
   /** Seconds an access token lasts. */
   jwtExpiry: number
   registration: 'open' | 'first-user' | 'closed'
-  demoMode: boolean
-  inviteCode: string
-  termsUrl: string
-  privacyUrl: string
-  /** The site that asks Google for us, such as https://example.com. Sign in with Google is off without one. */
+  /** The site that asks Google for us, such as https://example.com. This server is on one of its subdomains. */
   signInSite: string
+  /** On localhost only: signs in without Google, as the demo account or as `?as=` says. */
+  devSignIn: boolean
   version: string
 }
 

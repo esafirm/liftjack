@@ -216,6 +216,12 @@ CREATE TABLE exercise_photos (
 ALTER TABLE users ADD COLUMN google_sub TEXT;
 CREATE UNIQUE INDEX idx_users_google_sub ON users(google_sub) WHERE google_sub IS NOT NULL;
 `,
+  `
+-- Google is the only way to sign in, and there is nothing only an admin can do.
+ALTER TABLE users DROP COLUMN password_hash;
+ALTER TABLE users DROP COLUMN consent_at;
+ALTER TABLE users DROP COLUMN is_admin;
+`,
 ]
 
 export function migrate(db: Db) {

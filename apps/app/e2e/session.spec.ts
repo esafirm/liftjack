@@ -1,7 +1,7 @@
 import { test, expect } from './fixtures'
 import { gateway, revoked, countRequests, corruptStorage } from './faults'
 import { API_BASE } from './config'
-import { recordCreatedUser } from './userRegistry'
+import { newSession, signIn as signInAs } from './signIn'
 
 // The #145 doctrine, end to end: silence is not a verdict.
 //
@@ -47,7 +47,7 @@ test.describe('A failing request does not end the session', () => {
     // isAuthenticated; the layout gate then routes to /login client-side (no reload).
     // So wait on what the user ends up looking at, then poll the token rather than
     // reading it once - the gate's redirect and the storage clear are separate steps.
-    await expect(page.getByRole('button', { name: /sign in/i })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible()
     expect(page.url()).toContain('/login')
     await expect
       .poll(() => page.evaluate(() => window.localStorage.getItem('access_token')))
@@ -139,18 +139,10 @@ test.describe('A workout in progress belongs to the account that started it', ()
   test('is not shown to another account and returns to its owner', async ({ page, request }) => {
     const stamp = `${Date.now()}-${test.info().parallelIndex}`
     const name = `E2E Owned Session ${stamp}`
-    const password = 'password123'
-    const register = async (email: string) => {
-      const created = await request.post(`${API_BASE}/auth/register`, { data: { email, password } })
-      expect(created.ok()).toBeTruthy()
-      const token: string = (await created.json()).data.token
-      recordCreatedUser(token)
-      return token
-    }
-    const owner = `e2e-owner-${stamp}@lyftr.local`
-    const other = `e2e-other-${stamp}@lyftr.local`
-    const ownerToken = await register(owner)
-    await register(other)
+    const owner = `e2e-owner-${stamp}@liftjack.local`
+    const other = `e2e-other-${stamp}@liftjack.local`
+    const { token: ownerToken } = await newSession(request, owner)
+    await newSession(request, other)
 
     const exercise = (await (await request.get(`${API_BASE}/exercises?limit=1`, { headers: { Authorization: `Bearer ${ownerToken}` } })).json()).data[0].id
     const session = {
@@ -173,10 +165,7 @@ test.describe('A workout in progress belongs to the account that started it', ()
     }, session)
 
     const signIn = async (email: string) => {
-      await page.goto('/login')
-      await page.locator('#email').locator('visible=true').fill(email)
-      await page.locator('#password').locator('visible=true').fill(password)
-      await page.getByRole('button', { name: /sign in/i }).click()
+      await signInAs(page, email)
       await expect(page.getByRole('button', { name: /, user menu$/ })).toBeVisible({ timeout: 20000 })
     }
     const signOut = async (confirm: boolean) => {

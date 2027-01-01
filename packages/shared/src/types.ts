@@ -3,10 +3,6 @@
 export interface User {
   id: number
   email: string
-  // Absent from a user persisted before the field existed; read it as "not an admin".
-  is_admin?: boolean
-  // False for an account made with Google that has set none. Absent from older servers: read it as true.
-  has_password?: boolean
   created_at: string
   updated_at?: string
 }
@@ -504,52 +500,13 @@ export interface ExerciseProgress {
   last_tz_offset_minutes?: number
 }
 
-export interface LoginRequest {
-  email: string
-  password: string
-}
-
-export interface RegisterRequest {
-  email: string
-  password: string
-  invite_code?: string
-  consent?: boolean
-}
-
-/** What /auth/refresh and /me/password return: credentials without a user body. */
+/** What /auth/refresh returns: credentials without a user body. */
 export interface TokenPair {
   token: string
   refresh_token: string
 }
 
-/** What a server may still ask for after Google said who it is. */
-export interface GoogleRequest {
-  password?: string
-  invite_code?: string
-  consent?: boolean
-}
-
-export interface ChangeEmailRequest {
-  email: string
-  current_password: string
-}
-
-export interface ChangePasswordRequest {
-  current_password: string
-  new_password: string
-}
-
 // The sync fields are absent from servers older than the one that added them.
-export interface ExerciseCacheStatus {
-  count: number
-  syncing?: boolean
-  last_synced_at?: string | null
-  last_attempt_at?: string | null
-  next_attempt_at?: string | null
-  last_failed?: boolean
-  last_failure?: 'unreachable' | 'other' | null
-}
-
 export interface YearReviewMonth {
   workouts: number
   volume_lbs: number

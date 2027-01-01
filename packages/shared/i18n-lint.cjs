@@ -20,7 +20,7 @@ const NON_COPY_PROPS = [
   // values, not labels
   'value', 'defaultValue', 'min', 'max', 'step', 'tabIndex',
   // enums and tokens the component switches on
-  'variant', 'size', 'tone', 'icon', 'kind', 'mode', 'layout', 'edges', 'behavior',
+  'variant', 'size', 'tone', 'icon', 'kind', 'mode', 'layout', 'edges', 'behavior', 'bar', 'motion',
   'haptic', 'descriptionTone', 'descriptionId', 'animationType', 'presentation',
   'resizeMode', 'resizeMethod', 'contentFit', 'pointerEvents', 'role', 'accessibilityRole', 'backBehavior',
   // keyboard, scrolling, camera and live-region behaviour

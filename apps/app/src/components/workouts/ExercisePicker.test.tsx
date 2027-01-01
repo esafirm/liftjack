@@ -22,11 +22,11 @@ import { resolveExerciseCreate } from '../../lib/exerciseCreateRequests'
 import { ExercisePicker } from './ExercisePicker'
 
 jest.mock('../../hooks/useMyExercises', () => ({
-  useMyExercises: jest.fn(() => ({ supported: false, items: [], failed: false, reload: jest.fn() })),
+  useMyExercises: jest.fn(() => ({ items: [], failed: false, reload: jest.fn() })),
 }))
 const mockMine = useMyExercises as jest.Mock
-const mineState = (items: Exercise[] = [], supported = true) =>
-  mockMine.mockReturnValue({ supported, items, failed: false, reload: jest.fn() })
+const mineState = (items: Exercise[] = []) =>
+  mockMine.mockReturnValue({ items, failed: false, reload: jest.fn() })
 
 const bench: Exercise = {
   id: 1, name: 'Bench Press', muscle_group: 'chest', secondary_muscles: [],
@@ -43,7 +43,7 @@ afterEach(() => {
   jest.restoreAllMocks()
   mockPush.mockClear()
   mockPathname = '/workouts/new'
-  mockMine.mockReturnValue({ supported: false, items: [], failed: false, reload: jest.fn() })
+  mockMine.mockReturnValue({ items: [], failed: false, reload: jest.fn() })
 })
 
 describe('ExercisePicker (mobile)', () => {
@@ -80,7 +80,7 @@ describe('ExercisePicker (mobile)', () => {
     await renderPicker()
     await screen.findByText('Exercise 1')
 
-    await fireEvent.changeText(screen.getByPlaceholderText('Search exercises…'), 'zzz')
+    await fireEvent.changeText(screen.getByPlaceholderText('Search exercises…'), 'z')
 
     await waitFor(() => expect(screen.getByText('No exercises found')).toBeTruthy(), { timeout: 2000 })
     expect(screen.queryByText('The exercise library is still loading')).toBeNull()
@@ -116,17 +116,10 @@ describe('ExercisePicker (mobile)', () => {
       expect(screen.getByLabelText('Create a custom exercise named Single Leg RDL')).toBeTruthy()
     })
 
-    it('has no create row when allowCreate is false or the server does not support it', async () => {
+    it('has no create row when allowCreate is false', async () => {
       mineState()
       catalog()
-      const { unmount } = await render(<ExercisePicker selectedIds={[]} onSelect={jest.fn()} onClose={jest.fn()} allowCreate={false} />)
-      await screen.findByText('Bench Press')
-      await type('soleus')
-      expect(screen.queryByLabelText(/Create a custom exercise/)).toBeNull()
-      await unmount()
-
-      mineState([], false)
-      await renderPicker()
+      await render(<ExercisePicker selectedIds={[]} onSelect={jest.fn()} onClose={jest.fn()} allowCreate={false} />)
       await screen.findByText('Bench Press')
       await type('soleus')
       expect(screen.queryByLabelText(/Create a custom exercise/)).toBeNull()
@@ -160,7 +153,7 @@ describe('ExercisePicker (mobile)', () => {
 
     it('says so and offers a retry when the callers own exercises failed to load', async () => {
       const reload = jest.fn()
-      mockMine.mockReturnValue({ supported: true, items: [], failed: true, reload })
+      mockMine.mockReturnValue({ items: [], failed: true, reload })
       catalog()
       await renderPicker()
       expect(await screen.findByText("Couldn't load your exercises.")).toBeTruthy()

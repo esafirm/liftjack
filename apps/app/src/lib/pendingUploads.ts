@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { apiErrorMessage, i18n, type AnyOutboxEntry, type FoodLog, type FoodOutboxEntry, type LogOutboxEntry, type OutboxEntry, type Workout, type WeightLog, type WeightOutboxEntry } from '@lyftr/shared'
-import { useAuthStore, useLogOutbox, useServerStore, useWorkoutOutbox } from './lyftr'
+import { useAuthStore, useLogOutbox, useWorkoutOutbox } from './lyftr'
 
 // The signed-in person's queued workouts, newest start first. Another account's entries stay
 // on the device but are never shown here.
@@ -15,15 +15,11 @@ export function usePendingUploads(): OutboxEntry[] {
   )
 }
 
-// What "waiting to upload" and "needs attention" mean on this server: only this account's
-// entries bound for the server the app points at. Another server's entry is not uploading here.
-export const countUploads = (entries: AnyOutboxEntry[], serverUrl: string) => {
-  const here = entries.filter((e) => e.server_url === serverUrl)
-  return {
-    waiting: here.filter((e) => e.state === 'pending').length,
-    needsFix: here.filter((e) => e.state === 'rejected').length,
-  }
-}
+// What "waiting to upload" and "needs attention" count.
+export const countUploads = (entries: AnyOutboxEntry[]) => ({
+  waiting: entries.filter((e) => e.state === 'pending').length,
+  needsFix: entries.filter((e) => e.state === 'rejected').length,
+})
 
 // The signed-in person's queued weigh-ins and food logs (everything in the log queue is
 // theirs to see; another account's stay on the device).
@@ -37,15 +33,7 @@ export function useLogUploads(): LogOutboxEntry[] {
 export function useUploadCounts() {
   const workouts = usePendingUploads()
   const logs = useLogUploads()
-  const serverUrl = useServerStore((s) => s.serverUrl)
-  return useMemo(() => countUploads([...workouts, ...logs], serverUrl), [workouts, logs, serverUrl])
-}
-
-export const useCurrentServerUrl = () => useServerStore((s) => s.serverUrl)
-
-export const serverHost = (url: string): string => {
-  if (!url) return i18n.t('outbox.defaultServer')
-  try { return new URL(url).host || url } catch { return url }
+  return useMemo(() => countUploads([...workouts, ...logs]), [workouts, logs])
 }
 
 // last_error is the raw string the server sent, or "HTTP <status>". It is turned back into

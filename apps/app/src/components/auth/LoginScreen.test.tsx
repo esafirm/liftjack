@@ -1,97 +1,25 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
+import { render, screen } from '@testing-library/react-native'
 import Login from '../../../app/(auth)/login'
-import { useServerStore } from '../../lib/lyftr'
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'))
-jest.mock('expo-router', () => {
-  const { Text } = require('react-native')
-  return { Link: ({ children }: any) => <Text>{children}</Text> }
-})
-jest.mock('../AuthScaffold', () => {
-  const { View } = require('react-native')
-  return { AuthScaffold: ({ children }: any) => <View>{children}</View> }
-})
-jest.mock('./DemoButton', () => ({ DemoButton: () => null }))
+jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }))
+let mockInfo: Record<string, unknown> | null = null
+jest.mock('../../lib/lyftr', () => ({ ...jest.requireActual('../../lib/lyftr'), useServerInfo: () => mockInfo }))
 
-const mockProbe = jest.fn()
-jest.mock('@lyftr/shared', () => ({
-  ...jest.requireActual('@lyftr/shared'),
-  testServerConnection: (url: string) => mockProbe(url),
-}))
-
-jest.mock('../../lib/lyftr', () => {
-  const actual = jest.requireActual('../../lib/lyftr')
-  const { createServerStore } = require('@lyftr/shared')
-  const { storage } = require('../../lib/storage')
-  return {
-    ...actual,
-    useServerStore: createServerStore(storage, { defaultServerUrl: 'https://cloud.example.com' }),
-    useServerInfo: () => null,
-    useAuthStore: (sel: (s: unknown) => unknown) =>
-      sel({ login: jest.fn(), isLoading: false, error: null, clearError: jest.fn(), isAuthenticated: false }),
-    useThemeStore: (sel: (s: unknown) => unknown) => sel({ mode: 'light', toggle: jest.fn(), setMode: jest.fn() }),
-  }
-})
-
-const CLOUD = 'https://cloud.example.com'
-const OWN = 'https://gym.example.com'
-const initial = useServerStore.getState()
-const gateOff = () => useServerStore.setState({ cloudOffered: false, defaultServerUrl: '', serverUrl: '', choice: 'self' })
-const offerCloud = () =>
-  useServerStore.setState({ cloudOffered: true, defaultServerUrl: CLOUD, serverUrl: CLOUD, choice: 'cloud', lastOwnUrl: '' })
-
-beforeEach(() => {
-  mockProbe.mockReset().mockResolvedValue({ ok: true, info: { name: 'lyftr', version: '1.2' } })
-})
-afterEach(() => {
-  useServerStore.setState(initial, true)
-})
-
-describe('Login screen (en-US)', () => {
-  it('Cloud chosen shows the form and no server row or URL field', async () => {
-    offerCloud()
+describe('signing in (en-US)', () => {
+  it('offers Google and nothing else', async () => {
+    mockInfo = { registration_open: true }
     await render(<Login />)
-    expect(screen.getByLabelText('Email')).toBeTruthy()
-    expect(screen.getByLabelText('Password')).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Sign in' })).toBeTruthy()
-    expect(screen.queryByText('Server settings')).toBeNull()
-    expect(screen.queryByLabelText('Server URL')).toBeNull()
+    expect(screen.getAllByRole('button').map((b) => b.props.accessibilityLabel)).toEqual(['Continue with Google', undefined])
+    expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeTruthy()
+    expect(screen.queryByText(/new accounts/)).toBeNull()
   })
 
-  it('no credentials are rendered in the URL step', async () => {
-    offerCloud()
+  it('says so while new accounts are closed, and still lets the others in', async () => {
+    mockInfo = { registration_open: false }
     await render(<Login />)
-    await fireEvent.press(screen.getByRole('radio', { name: 'Self-hosted' }))
-    expect(screen.queryByLabelText('Email')).toBeNull()
-    expect(screen.queryByLabelText('Password')).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Sign in' })).toBeNull()
-    expect(screen.getByLabelText('Server URL')).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Connect' })).toBeTruthy()
-    expect(screen.getByText('Create account')).toBeTruthy()
-  })
-
-  it('a password typed under Cloud is gone after choosing Self-hosted and connecting; the email stays', async () => {
-    offerCloud()
-    await render(<Login />)
-    await fireEvent.changeText(screen.getByLabelText('Email'), 'a@example.com')
-    await fireEvent.changeText(screen.getByLabelText('Password'), 'password123')
-    await fireEvent.press(screen.getByRole('radio', { name: 'Self-hosted' }))
-    await fireEvent.changeText(screen.getByLabelText('Server URL'), OWN)
-    await fireEvent.press(screen.getByRole('button', { name: 'Connect' }))
-    await waitFor(() => expect(screen.getByLabelText('Email')).toBeTruthy())
-    expect(screen.getByLabelText('Email').props.value).toBe('a@example.com')
-    expect(screen.getByLabelText('Password').props.value).toBe('')
-    expect(useServerStore.getState().serverUrl).toBe(OWN)
-  })
-
-  it('with no cloud address the screen is today\'s: server row, form, no radios', async () => {
-    gateOff()
-    await render(<Login />)
-    expect(screen.getByText('Server settings')).toBeTruthy()
-    expect(screen.getByLabelText('Email')).toBeTruthy()
-    expect(screen.getByLabelText('Password')).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Sign in' })).toBeTruthy()
-    expect(screen.queryAllByRole('radio')).toHaveLength(0)
+    expect(screen.getByText(/isn't taking new accounts/)).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeTruthy()
   })
 })

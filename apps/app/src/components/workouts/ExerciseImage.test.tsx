@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native'
 import mockAsyncStorage from '@react-native-async-storage/async-storage/jest/async-storage-mock'
 import { ExerciseImage, forgetBrokenThumbs } from './ExerciseImage'
 import { IMAGE_RETRY_DELAY_MS, IMAGE_RETRY_JITTER_MS } from '../../hooks/useImageRetry'
-import { client, useServerStore } from '../../lib/lyftr'
+import { client } from '../../lib/lyftr'
 import * as exercisePhoto from '../../hooks/useExercisePhoto'
 
 jest.mock('expo-router', () => ({
@@ -86,9 +86,8 @@ describe('ExerciseImage', () => {
   describe('oedb images', () => {
     const ID = '48fe6ee6-f6e4-4d8b-9be5-a235eb8ca7e5'
     const OEDB = `https://oedb.example/api/v1/images/${ID}`
-    const THUMB = `http://100.106.145.44:3000/api/v1/media/exercise-thumbs/${ID}`
-    beforeEach(() => { forgetBrokenThumbs(); useServerStore.setState({ serverUrl: 'http://100.106.145.44:3000' }) })
-    afterEach(async () => { await act(async () => { useServerStore.setState({ serverUrl: '' }) }) })
+    const THUMB = `/api/v1/media/exercise-thumbs/${ID}`
+    beforeEach(() => { forgetBrokenThumbs() })
 
     it("loads the server's thumbnail, not the full image", async () => {
       await render(<ExerciseImage url={OEDB} />)

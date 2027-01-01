@@ -7,8 +7,6 @@ import {
   createUseRestTimer,
   createUseDisplayName,
   createAuthStore,
-  createServerStore,
-  cloudServerUrl,
   createSettingsStore,
   createThemeStore,
   createLanguageStore,
@@ -16,19 +14,17 @@ import {
   createWorkoutOutbox,
   createLogOutbox,
   i18n,
-  testServerConnection,
-  useServerInfoFor,
-  refreshServerInfoFor,
+  probeServer,
+  useServerInfoFrom,
 } from '@lyftr/shared'
 import { storage } from './storage'
 import { useWorkoutOutcome } from './workoutOutcome'
 
-// Web's own origin is its server, so it never offers the cloud. Unset on every build until the
-// hosted service exists; then the app is exactly as before.
-const defaultServerUrl = Platform.OS === 'web' ? '' : cloudServerUrl(process.env.EXPO_PUBLIC_CLOUD_SERVER_URL)
+// The app is served by its own server. Queued work and the workout in progress carry the address they
+// were made for, and this is it.
+export const SERVER_URL = ''
 
 export const client = createClient(storage, {
-  defaultServerUrl,
   // A failed refresh means the session is dead. Say that ONCE, in the one place that
   // owns it - the store - and let app/_layout.tsx's gate move the user. This used to
   // also call router.replace('/login') while leaving isAuthenticated true, so the gate
@@ -48,7 +44,6 @@ export const client = createClient(storage, {
 })
 
 export const useAuthStore = createAuthStore(client, storage)
-export const useServerStore = createServerStore(storage, { defaultServerUrl })
 // Ask the OS, not Intl: Hermes doesn't expose the device zone to JavaScript, so a
 // polyfilled Intl.DateTimeFormat().resolvedOptions().timeZone reports "UTC" on
 // every phone — which would look like the feature worked while doing nothing.
@@ -72,14 +67,13 @@ export const useLanguageStore = createLanguageStore(storage, detectLanguages)
 // Workout session state (active workout + gym UI position) — device-local via
 // AsyncStorage; rest-timer state is in-memory only (see the store).
 //
-// A session belongs to the account that started it: the same user + server pair the outboxes key on.
+// A session belongs to the account that started it: the same one the outboxes key on.
 // Unknown (not hydrated yet) or signed out is null, which the store reads as "change nothing".
 export const useWorkoutSession = createWorkoutSession(storage, {
   owner: () => {
     const auth = useAuthStore.getState()
-    const server = useServerStore.getState()
-    if (!auth.isHydrated || !server.isHydrated || !auth.isAuthenticated || !auth.user) return null
-    return { user_id: auth.user.id, server_url: server.serverUrl }
+    if (!auth.isHydrated || !auth.isAuthenticated || !auth.user) return null
+    return { user_id: auth.user.id, server_url: SERVER_URL }
   },
 })
 // The pending toast goes too: its "Tap to undo" holds the last account's discarded workout.
@@ -90,23 +84,14 @@ const followAccount = () => {
 useAuthStore.subscribe((now, before) => {
   if (now.isHydrated !== before.isHydrated || now.isAuthenticated !== before.isAuthenticated || now.user?.id !== before.user?.id) followAccount()
 })
-useServerStore.subscribe((now, before) => {
-  if (now.isHydrated !== before.isHydrated || now.serverUrl !== before.serverUrl) followAccount()
-})
 
 // Rest-timer state derived from the session store above. Logic in @lyftr/shared.
 export const useRestTimer = createUseRestTimer(useWorkoutSession)
 
 export const useDisplayName = createUseDisplayName(useSettingsStore, useAuthStore)
 
-// The selected server's /info — version and whether it is taking new accounts. Same
-// hook and same cache the web uses; only the store binding differs.
-export const useServerInfo = () =>
-  useServerInfoFor(useServerStore((s) => s.serverUrl), testServerConnection)
-
-// Asks the selected server for /info again; mounted useServerInfo hooks pick the answer up.
-export const refreshServerInfo = () =>
-  refreshServerInfoFor(useServerStore.getState().serverUrl, testServerConnection)
+// The server's /info: its version, and whether it takes new accounts.
+export const useServerInfo = () => useServerInfoFrom(probeServer)
 
 // Finished workouts that have not reached the server yet. The store never signs anyone out
 // and sends through `client` only; this binding names who is signed in and which server the
@@ -117,8 +102,8 @@ export const useWorkoutOutbox = createWorkoutOutbox(storage, {
     useWorkoutOutcome.getState().setOutcome({ kind: 'saved', workoutId: created.id, progression: created.progression })
     return created
   },
-  probe: (serverUrl) => testServerConnection(serverUrl),
-  identity: () => ({ userId: useAuthStore.getState().user?.id ?? null, serverUrl: useServerStore.getState().serverUrl }),
+  probe: probeServer,
+  identity: () => ({ userId: useAuthStore.getState().user?.id ?? null, serverUrl: SERVER_URL }),
 })
 
 // Weigh-ins and food logs saved with no answer from the server: a queue of their own (see
@@ -126,8 +111,8 @@ export const useWorkoutOutbox = createWorkoutOutbox(storage, {
 // This binding is the only caller of weightAPI.log / foodAPI.log (logSave.guard.test.ts).
 export const useLogOutbox = createLogOutbox(storage, {
   send: (entry) => (entry.kind === 'weight.log' ? client.weightAPI.log(entry.payload) : client.foodAPI.log(entry.payload)),
-  probe: (serverUrl) => testServerConnection(serverUrl),
-  identity: () => ({ userId: useAuthStore.getState().user?.id ?? null, serverUrl: useServerStore.getState().serverUrl }),
+  probe: probeServer,
+  identity: () => ({ userId: useAuthStore.getState().user?.id ?? null, serverUrl: SERVER_URL }),
 })
 
 // The one way the app asks the outboxes to try now (triggers, pull-to-refresh, Upload now).

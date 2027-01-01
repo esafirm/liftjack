@@ -148,11 +148,11 @@ export function ExercisePicker({ selectedIds, onSelect, onClose, title, subtitle
   // Your own exercises are listed even where Create is not offered: merging one duplicate of
   // yours into another is the commonest merge there is.
   const myRows = useMemo(
-    () => (mine.supported ? mine.items.filter((e) => !selectedIds.includes(e.id)) : []),
-    [mine.supported, mine.items, selectedIds],
+    () => mine.items.filter((e) => !selectedIds.includes(e.id)),
+    [mine.items, selectedIds],
   )
   const typed = query.trim()
-  const showCreate = allowCreate && mine.supported && [...typed].length >= 2
+  const showCreate = allowCreate && [...typed].length >= 2
   const createName = exerciseNameFromQuery(typed)
   // Where Create goes: the server ranks an exact name first (tier 0), so the exact rows lead
   // their group. Create follows them; with none it heads the list. Judged only against the rows

@@ -2,7 +2,7 @@ import { fireEvent, render, renderHook, screen, waitFor } from '@testing-library
 import mockAsyncStorage from '@react-native-async-storage/async-storage/jest/async-storage-mock'
 import { i18n, type FoodOutboxEntry, type WeightOutboxEntry } from '@lyftr/shared'
 import { PendingLogRow } from './PendingLogRow'
-import { useAuthStore, useLogOutbox, useServerStore } from '../../lib/lyftr'
+import { useAuthStore, useLogOutbox } from '../../lib/lyftr'
 import { countUploads, useUploadCounts } from '../../lib/pendingUploads'
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), navigate: jest.fn(), replace: jest.fn() } }))
@@ -39,7 +39,6 @@ const weight = (over: Partial<WeightOutboxEntry> = {}): WeightOutboxEntry => ({
 
 beforeEach(() => {
   useAuthStore.setState({ user: { id: 7 } as any, isAuthenticated: true })
-  useServerStore.setState({ serverUrl: '' })
   useLogOutbox.setState({ entries: [] })
 })
 
@@ -88,13 +87,6 @@ describe('PendingLogRow', () => {
     expect(await screen.findByText('Upload now')).toBeTruthy()
   })
 
-  it('an entry bound for another server says why and offers no upload', async () => {
-    await render(<PendingLogRow entry={food({ server_url: 'https://other.example' })} onEdit={jest.fn()} />)
-    await fireEvent.press(screen.getByRole('button', { name: 'Oats, Other server' }))
-    expect(await screen.findByText('Waiting for other.example. Switch back to that server to upload it.')).toBeTruthy()
-    expect(screen.queryByText('Upload now')).toBeNull()
-  })
-
   it('Delete from this phone confirms, then removes the entry', async () => {
     useLogOutbox.setState({ entries: [food()] })
     await render(<PendingLogRow entry={food()} onEdit={jest.fn()} />)
@@ -107,9 +99,9 @@ describe('PendingLogRow', () => {
 })
 
 describe('upload counts across both queues', () => {
-  it('counts food and weigh-ins together, this server only', () => {
-    const entries = [food(), weight({ state: 'rejected' }), food({ client_id: 'f2', server_url: 'https://other.example' })]
-    expect(countUploads(entries, '')).toEqual({ waiting: 1, needsFix: 1 })
+  it('counts food and weigh-ins together', () => {
+    const entries = [food(), weight({ state: 'rejected' })]
+    expect(countUploads(entries)).toEqual({ waiting: 1, needsFix: 1 })
   })
 
   it('useUploadCounts ignores another account\'s log entries', async () => {

@@ -13,28 +13,23 @@ export type Env = {
   JWT_SECRET?: string
   JWT_EXPIRY?: string
   REGISTRATION?: string
-  DEMO_MODE?: string
-  INVITE_CODE?: string
-  TERMS_URL?: string
-  PRIVACY_URL?: string
   SIGN_IN_SITE?: string
+  DEV_SIGN_IN?: string
   VERSION?: string
 }
 
 function configOf(env: Env): Config {
   const secret = env.JWT_SECRET ?? ''
   if (secret.length < 32) throw new Error('Set JWT_SECRET to at least 32 characters: wrangler secret put JWT_SECRET')
+  if (!env.SIGN_IN_SITE && env.DEV_SIGN_IN !== 'true') throw new Error('Set SIGN_IN_SITE, or DEV_SIGN_IN=true on your own computer: nobody can sign in without')
   const registration = env.REGISTRATION ?? 'first-user'
   return {
     jwtSecret: secret,
     jwtExpiry: Number(env.JWT_EXPIRY) || 3600,
     // Anything else would silently open the door.
     registration: registration === 'open' || registration === 'first-user' ? registration : 'closed',
-    demoMode: env.DEMO_MODE === 'true',
-    inviteCode: env.INVITE_CODE ?? '',
-    termsUrl: env.TERMS_URL ?? '',
-    privacyUrl: env.PRIVACY_URL ?? '',
     signInSite: env.SIGN_IN_SITE ?? '',
+    devSignIn: env.DEV_SIGN_IN === 'true',
     version: env.VERSION ?? 'dev',
   }
 }
@@ -49,7 +44,7 @@ export class Database extends DurableObject<Env> {
       const ctx: Ctx = { db: durableDb(state.storage), config: configOf(env), now: () => new Date(), fetch: (...a) => fetch(...a) }
       migrate(ctx.db)
       seedCatalog(ctx.db)
-      if (ctx.config.demoMode) await seedDemo(ctx)
+      if (ctx.config.devSignIn) seedDemo(ctx)
       this.app = createApp(ctx)
     })
   }

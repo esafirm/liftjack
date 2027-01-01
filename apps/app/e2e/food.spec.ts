@@ -397,17 +397,4 @@ test.describe('Food', () => {
       await expect(searchBox(page)).toBeVisible()
     })
   })
-
-  // --- Legacy URLs --------------------------------------------------------------------
-
-  test('the old /food and /food/log URLs land on the nutrition screens', async ({ page }) => {
-    await page.goto('/food')
-    await page.waitForURL(isDiary)
-    await page.goto('/food/log')
-    await page.waitForURL((u) => u.pathname === '/nutrition/log')
-    await expect(searchBox(page)).toBeVisible()
-  })
-
-  // NOTE: the API-contract tests were moved to Go integration tests
-  // (controllers/food_test.go) before this port; only the UI tests above remain.
 })

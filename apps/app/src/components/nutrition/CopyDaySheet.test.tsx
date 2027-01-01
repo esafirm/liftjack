@@ -13,18 +13,17 @@ jest.mock('react-native-safe-area-context', () => ({
 // The reachability probe behind a flush: the server answers and dedups.
 jest.mock('@lyftr/shared', () => ({
   ...jest.requireActual('@lyftr/shared'),
-  testServerConnection: jest.fn(async () => ({ ok: true, info: { log_client_id: true } })),
+  probeServer: jest.fn(async () => ({ ok: true, info: { log_client_id: true } })),
 }))
 
-const { client, useAuthStore, useLogOutbox, useServerStore } = lyftr
-const URL = 'https://s.example'
+const { client, useAuthStore, useLogOutbox } = lyftr
 // A third of a serving, with figures no 0.1 rounding would give back.
 const oats = {
   id: 3, name: 'Oats', brand: 'B', meal: 'breakfast', calories: 126.67, protein: 4.33, carbs: 22.25, fat: 2.31, fiber: 3.37,
   servings: 1 / 3, serving_quantity: 100, serving_unit: 'g', logged_on: '2026-12-07', logged_at: '2026-12-07T09:00:00Z',
 } as FoodLog
 const waiting = (id: string, name: string, state: 'pending' | 'rejected') => ({
-  kind: 'food.log', client_id: id, user_id: 7, server_url: URL, queued_at: '2026-12-07T10:00:00Z', attempts: 1, state,
+  kind: 'food.log', client_id: id, user_id: 7, server_url: '', queued_at: '2026-12-07T10:00:00Z', attempts: 1, state,
   payload: { name, meal: 'lunch', calories: 200, protein: 1, carbs: 2, fat: 3, servings: 2, logged_on: '2026-12-07', logged_at: '2026-12-07T10:00:00Z', client_id: id },
 }) as unknown as FoodOutboxEntry
 
@@ -32,7 +31,6 @@ beforeEach(async () => {
   await i18n.changeLanguage('en')
   await mockAsyncStorage.clear()
   useAuthStore.setState({ user: { id: 7 } as never, isAuthenticated: true })
-  useServerStore.setState({ serverUrl: URL })
   useLogOutbox.setState({ entries: [], isHydrated: true })
   await useLogOutbox.getState().enqueue(waiting('w', 'Soup', 'pending'))
   await useLogOutbox.getState().enqueue(waiting('r', 'Refused', 'rejected'))

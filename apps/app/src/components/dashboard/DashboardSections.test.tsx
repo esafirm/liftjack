@@ -15,8 +15,6 @@ jest.mock('react-native-safe-area-context', () => {
   const { View } = require('react-native')
   return { useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }), SafeAreaView: View }
 })
-let mockInfo: object = { name: 'Liftjack', version: 'x', onboarding: true }
-jest.mock('../../lib/lyftr', () => ({ ...jest.requireActual('../../lib/lyftr'), useServerInfo: () => mockInfo }))
 
 import type { UserSettings } from '@lyftr/shared'
 import { client, useSettingsStore, useWorkoutSession } from '../../lib/lyftr'
@@ -35,7 +33,7 @@ const api = ({ workouts = [WORKOUT], programs = [] }: { workouts?: object[]; pro
   jest.spyOn(client.statsAPI, 'year').mockResolvedValue({ workouts: 0 } as never)
 }
 
-beforeEach(() => { mockPush.mockClear(); mockInfo = { name: 'Liftjack', version: 'x', onboarding: true } })
+beforeEach(() => { mockPush.mockClear() })
 
 const EXERCISE = { id: 1, name: 'Squat', muscle_group: 'quadriceps', secondary_muscles: ['glutes'], category: 'strength', equipment: 'barbell', description: '' }
 const SETS = [1, 2, 3].map((set_number) => ({ id: set_number, set_number, target_reps: 5, target_weight: 100 }))
@@ -95,12 +93,6 @@ describe('onboarding from Today', () => {
     api({ workouts: [], programs: [{ id: 1, name: 'P', days: [], current_day_index: 0, created_at: '' }] })
     view = await render(<Dashboard />)
     await screen.findByText('Nothing planned today')
-    await view.unmount()
-
-    api({ workouts: [] })
-    mockInfo = { name: 'Liftjack', version: 'x' }
-    await render(<Dashboard />)
-    await screen.findByText('Choose a program')
     expect(mockPush).not.toHaveBeenCalled()
   })
 })

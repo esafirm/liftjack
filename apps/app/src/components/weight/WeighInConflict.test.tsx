@@ -1,7 +1,7 @@
 import mockAsyncStorage from '@react-native-async-storage/async-storage/jest/async-storage-mock'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import { i18n, todayStr, type WeightLog } from '@lyftr/shared'
-import { client, useAuthStore, useLogOutbox, useServerStore, useSettingsStore } from '../../lib/lyftr'
+import { client, useAuthStore, useLogOutbox, useSettingsStore } from '../../lib/lyftr'
 import { QuickWeighInSheet } from '../dashboard/QuickWeighInSheet'
 import Weight from '../../../app/(tabs)/weight/index'
 
@@ -24,7 +24,6 @@ beforeEach(async () => {
   await i18n.changeLanguage('en')
   await mockAsyncStorage.clear()
   useAuthStore.setState({ user: { id: 7 } as never, isAuthenticated: true })
-  useServerStore.setState({ serverUrl: 'https://s.example' })
   useSettingsStore.setState(({ settings }) => ({ loaded: true, settings: { ...settings, weight_unit: 'lbs' } }) as never)
   useLogOutbox.setState({ entries: [], isHydrated: true })
   jest.spyOn(client.weightAPI, 'list').mockResolvedValue([])

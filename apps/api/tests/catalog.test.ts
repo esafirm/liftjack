@@ -98,7 +98,7 @@ test('a new version keeps ids, hides what it dropped and brings back what return
 
 test("a new version leaves people's own exercises and choices alone", () => {
   const { db, catalog, row } = seeded()
-  const { id: uid } = db.run("INSERT INTO users (email, password_hash) VALUES ('a@b.co', 'x')")
+  const { id: uid } = db.run("INSERT INTO users (email) VALUES ('a@b.co')")
   const mine = db.run('INSERT INTO exercises (name, muscle_group, owner_user_id) VALUES (?, ?, ?)', catalog[0]!.name, 'neck', uid).id
   db.run("INSERT INTO exercise_tracking_overrides (user_id, exercise_id, tracking_type) VALUES (?, ?, 'time')", uid, row(catalog[1]!.slug).id)
   const own = () => [db.get('SELECT * FROM exercises WHERE id = ?', mine), db.all('SELECT * FROM exercise_tracking_overrides')]

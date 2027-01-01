@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
-import { daysAgoStr, type Exercise, type ExerciseProgress, type ExerciseProgressPoint, type ExerciseSummary, type ExerciseWorkoutEntry, type ServerInfo } from '@lyftr/shared'
+import { daysAgoStr, type Exercise, type ExerciseProgress, type ExerciseProgressPoint, type ExerciseSummary, type ExerciseWorkoutEntry } from '@lyftr/shared'
 
 const mockPush = jest.fn()
 jest.mock('expo-router', () => ({
@@ -13,11 +13,6 @@ let mockRefocus: (() => void) | null = null
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
 )
-let mockInfo: ServerInfo | null = null
-jest.mock('../../../lib/lyftr', () => {
-  const actual = jest.requireActual('../../../lib/lyftr')
-  return { ...actual, useServerInfo: () => mockInfo }
-})
 
 import { client, useWorkoutSession } from '../../../lib/lyftr'
 import { HistorySection } from './HistorySection'
@@ -76,7 +71,6 @@ const setup = async (summary: ExerciseSummary, prog: ExerciseProgress = progress
 }
 
 beforeEach(() => {
-  mockInfo = { exercise_history: true } as ServerInfo
   mockPush.mockReset()
   useWorkoutSession.setState({ session: null } as never)
 })
@@ -379,50 +373,19 @@ describe('HistorySection', () => {
       expect(await screen.findByText('Up 12%')).toBeTruthy()
     })
 
-    it('shows an error, not the old cards, when the summary says the exercise is not found', async () => {
-      mockInfo = null
+    it('shows an error when the summary says the exercise is not found', async () => {
       const err = { response: { status: 404, data: { code: 'EXERCISE_NOT_FOUND', error: 'not found' } } }
       jest.spyOn(client.exerciseAPI, 'getSummary').mockRejectedValue(err)
       await render(<HistorySection exercise={exercise} unit="lbs" listHref={LIST} />)
       expect(await screen.findByText("Couldn't load your history")).toBeTruthy()
-      expect(screen.queryByText('Personal best')).toBeNull()
     })
 
-    it('with unknown server info tries the new endpoints and uses them when they answer', async () => {
-      mockInfo = null
-      const getSummary = jest.spyOn(client.exerciseAPI, 'getSummary').mockResolvedValue(full())
-      jest.spyOn(client.exerciseAPI, 'getProgress').mockResolvedValue(progress())
-      await render(<HistorySection exercise={exercise} unit="lbs" listHref={LIST} />)
-      expect(await screen.findByText('Last time · 7 days ago')).toBeTruthy()
-      expect(getSummary).toHaveBeenCalledTimes(1)
-    })
-
-    it('with unknown server info falls back to the old cards on a bare 404 (an older server)', async () => {
-      mockInfo = null
-      jest.spyOn(client.exerciseAPI, 'getSummary').mockRejectedValue({ response: { status: 404, data: '404 page not found' } })
-      jest.spyOn(client.exerciseAPI, 'getPRs').mockResolvedValue({ weight: 135, reps: 5, estimated_1rm: 158, date: '2026-10-01T10:00:00Z' } as never)
-      jest.spyOn(client.exerciseAPI, 'getHistory').mockResolvedValue([])
-      await render(<HistorySection exercise={exercise} unit="lbs" listHref={LIST} />)
-      expect(await screen.findByText('Personal best')).toBeTruthy()
-    })
-
-    it('with unknown server info and a network failure shows the error with retry, not a skeleton', async () => {
-      mockInfo = null
+    it('a network failure shows the error with retry, not a skeleton', async () => {
       jest.spyOn(client.exerciseAPI, 'getSummary').mockRejectedValue(new Error('Network Error'))
       await render(<HistorySection exercise={exercise} unit="lbs" listHref={LIST} />)
       expect(await screen.findByText("Couldn't load your history")).toBeTruthy()
       expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy()
     })
 
-    it('falls back to the old cards when the server lacks the history endpoints', async () => {
-      mockInfo = {} as ServerInfo
-      const getSummary = jest.spyOn(client.exerciseAPI, 'getSummary')
-      jest.spyOn(client.exerciseAPI, 'getPRs').mockResolvedValue({ weight: 135, reps: 5, estimated_1rm: 158, date: '2026-10-01T10:00:00Z' } as never)
-      jest.spyOn(client.exerciseAPI, 'getHistory').mockResolvedValue([])
-      await render(<HistorySection exercise={exercise} unit="lbs" listHref={LIST} />)
-      expect(await screen.findByText('Personal best')).toBeTruthy()
-      expect(getSummary).not.toHaveBeenCalled()
-      expect(screen.queryByText('Your progress')).toBeNull()
-    })
   })
 })

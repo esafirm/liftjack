@@ -11,8 +11,6 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
   SafeAreaView: ({ children }: { children: unknown }) => children,
 }))
-let mockInfo: { data_import?: boolean } | null = { data_import: true }
-jest.mock('../../lib/lyftr', () => ({ ...jest.requireActual('../../lib/lyftr'), useServerInfo: () => mockInfo }))
 jest.mock('../../lib/pickImportFile', () => ({ pickImportFile: jest.fn() }))
 
 import type { ImportPreview } from '@lyftr/shared'
@@ -25,17 +23,10 @@ const pick = pickImportFile as jest.Mock
 const preview = jest.spyOn(client.importAPI, 'preview')
 const file = () => ({ part: { uri: 'x' }, name: 'sets.csv', size: 10, dispose: jest.fn() })
 
-beforeEach(() => { mockInfo = { data_import: true }; useImportDraft.getState().clear() })
+beforeEach(() => { useImportDraft.getState().clear() })
 afterEach(() => { preview.mockReset(); pick.mockReset(); mockPush.mockClear() })
 
 describe('ImportSection', () => {
-  it('is hidden when the server does not advertise data_import', async () => {
-    mockInfo = {}
-    await render(<ImportSection />)
-    expect(screen.queryByText('Import workouts (CSV)')).toBeNull()
-    expect(screen.queryByText('Import')).toBeNull()
-  })
-
   it('keeps the draft and opens the review page after a good preview', async () => {
     const f = file()
     pick.mockResolvedValue(f)

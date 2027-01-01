@@ -50,8 +50,7 @@ export function server(options: { config?: Partial<Config>; now?: string; fetch?
     now: () => now,
     fetch: options.fetch ?? (async () => { throw new Error('no internet in tests') }),
     config: {
-      jwtSecret: 'a-test-secret-of-at-least-32-characters', jwtExpiry: 3600, registration: 'open', demoMode: false,
-      inviteCode: '', termsUrl: '', privacyUrl: '', signInSite: '', version: 'test', ...options.config,
+      jwtSecret: 'a-test-secret-of-at-least-32-characters', jwtExpiry: 3600, registration: 'open', signInSite: 'https://example.com', devSignIn: false, version: 'test', ...options.config,
     },
   }
   migrate(ctx.db)
@@ -77,12 +76,11 @@ export function server(options: { config?: Partial<Config>; now?: string; fetch?
 
   let users = 0
   /**
-   * An account put straight into the database, with a token for it: a route's tests don't wait for
-   * password hashing or depend on the auth routes.
+   * An account put straight into the database, with a token for it, so a route's tests don't depend on the auth routes.
    */
   async function user(email = `user${++users}@example.com`) {
     const { newSession } = await import('../src/token.ts')
-    const { id } = ctx.db.run('INSERT INTO users (email, password_hash) VALUES (?, ?)', email, 'none')
+    const { id } = ctx.db.run('INSERT INTO users (email) VALUES (?)', email)
     ctx.db.run('INSERT INTO user_settings (user_id) VALUES (?)', id)
     const { access } = newSession(ctx, { id, email, tokenVersion: 1 })
     const as = (method: string) => (path: string, body?: unknown, headers?: Record<string, string>) => call(method, path, body, access, headers)

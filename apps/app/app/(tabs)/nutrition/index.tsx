@@ -19,7 +19,7 @@ import { NutritionSkeleton } from '../../../src/components/nutrition/NutritionSk
 import { CopyDaySheet } from '../../../src/components/nutrition/CopyDaySheet'
 import { DayPill } from '../../../src/components/nutrition/DayPill'
 import { MACRO_COLORS, MEALS, mealMessage, type Meal } from '../../../src/components/nutrition/nutritionMeta'
-import { client, useAuthStore, useServerStore, useSettingsStore } from '../../../src/lib/lyftr'
+import { client, useAuthStore, SERVER_URL, useSettingsStore } from '../../../src/lib/lyftr'
 import { useLogUploads } from '../../../src/lib/pendingUploads'
 import { PendingLogRow } from '../../../src/components/uploads/PendingLogRow'
 import { useTheme } from '../../../src/theme/useTheme'
@@ -255,11 +255,10 @@ export default function Nutrition() {
   // Food saved on this phone and not on the server yet: shown in its meal, counted in the day's
   // totals unless the server refused it. Gone from here once the server's own list has it.
   const userId = useAuthStore((s) => s.user?.id)
-  const serverUrl = useServerStore((s) => s.serverUrl)
   const logEntries = useLogUploads()
   const merged = useMemo(
-    () => (userId == null ? { pending: [] as FoodOutboxEntry[], stats } : mergePendingFood(logs, stats, logEntries, selectedDate, serverUrl, userId)),
-    [logs, stats, logEntries, selectedDate, serverUrl, userId],
+    () => (userId == null ? { pending: [] as FoodOutboxEntry[], stats } : mergePendingFood(logs, stats, logEntries, selectedDate, SERVER_URL, userId)),
+    [logs, stats, logEntries, selectedDate, SERVER_URL, userId],
   )
   const pendingFood = merged.pending
 

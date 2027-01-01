@@ -95,12 +95,12 @@ test('an export holds no secret and nothing of another account', async () => {
   const s = server()
   const a = await account(s, 'AAA')
   await account(s, 'BBB', 'kg')
-  s.ctx.db.run("UPDATE users SET password_hash = 'HASH-MARKER'")
+  s.ctx.db.run("UPDATE users SET google_sub = 'SUB-MARKER-' || id")
   for (const format of ['json', 'csv']) {
     const { body } = await a.get(`/export?format=${format}`)
     const text = typeof body === 'string' ? body : JSON.stringify(body)
     expect(text).toContain('AAA')
-    expect(text).not.toMatch(/BBB|MARKER|password|token|example\.com/)
+    expect(text).not.toMatch(/BBB|MARKER|google|token|example\.com/)
   }
   expect((await a.get('/export?format=xml')).body.code).toBe('INVALID_EXPORT_FORMAT')
 })

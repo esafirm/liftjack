@@ -1,55 +1,23 @@
 import axios, { AxiosInstance } from 'axios'
 import * as types from './types'
 import { StorageAdapter, STORAGE_KEYS } from './storage'
-import { normalizeServerUrl } from './utils/serverUrl'
 import { networkFailureMessage, type MessageDetail } from './utils/networkError'
 import { withLoggedOn, utcOffsetMinutes } from './utils/dateUtils'
 import { i18n } from './i18n'
 import type { ParseKeys } from 'i18next'
 
-// Every API call lives under this versioned path. `origin` is an absolute server
-// origin for a cross-origin backend, or '' for the same-origin reverse proxy (web).
-const API_BASE_PATH = '/api/v1'
-// Still exported here: web's services/api.ts re-exports it, and un-exporting is part of
-// the web adoption slice, not this one. Keeping the surface additive means this can merge
-// on its own without a web change riding along.
-export const apiUrl = (origin = '') => `${origin}${API_BASE_PATH}`
+// Every API call lives under this versioned path, on the origin the app is served from.
+export const API_BASE = '/api/v1'
 
 export interface ServerInfo {
   name: string
   version: string
-  // Optional: a backend older than the REGISTRATION feature omits it. Read it through
-  // registrationOpen() so "absent" means open rather than closed.
+  // False while the server takes no new accounts. Read it through registrationOpen().
   registration_open?: boolean
-  // Optional, and the opposite polarity to the field above: read through demoMode() so
-  // "absent" means no demo account. Guessing wrong here shows a sign-in button that 401s,
-  // whereas guessing wrong on registration only hides a link that would have worked.
-  demo_mode?: boolean
-  // Optional: read through googleSignIn(); only an explicit true offers it.
-  google_sign_in?: boolean
-  // Optional: absent on a server with no invite code. Read through inviteRequired().
-  invite_required?: boolean
-  // Optional: both present or both absent, read through termsLinks().
-  terms_url?: string
-  privacy_url?: string
-  // Optional: a backend older than custom exercises omits it and has no create endpoint.
-  // Read it through customExercises().
-  custom_exercises?: boolean
-  // Optional: read through customExercisePhotos(); only an explicit true offers photo upload.
-  custom_exercise_photos?: boolean
-  // Optional: a backend older than exercise history v2 omits it and has no summary/progress
-  // endpoints. Read it through exerciseHistory().
-  exercise_history?: boolean
-  // Optional: read through yearReview(); an older server has no /stats/year endpoint.
-  year_review?: boolean
-  // Optional: read through dataImport(); an older server has no /import endpoints.
-  data_import?: boolean
   // Optional: read through idempotentWorkouts(); an older server stores a replayed create twice.
   workout_client_id?: boolean
   // Optional: read through idempotentLogs(); an older server stores a replayed food log twice.
   log_client_id?: boolean
-  // Optional: read through onboarding(); an older server has neither onboarded_at nor lookup by slug.
-  onboarding?: boolean
 }
 
 // The server's own words, in the user's language. The server sends a stable `code` beside its
@@ -189,20 +157,14 @@ export const uiMessage = (m: UiMessage): string => {
   return 'cause' in m ? apiErrorMessage(m.cause, text, m.detail) : text
 }
 
-// Probe a server's public /info endpoint to confirm it's reachable and is a Liftjack
-// backend. Pass '' for the default/reverse-proxy origin.
-export const testServerConnection = async (
-  base: string,
-): Promise<{ ok: true; info: ServerInfo } | { ok: false; failure: UiMessage }> => {
+// The server's public /info, which also says whether it can be reached.
+export const probeServer = async (): Promise<{ ok: true; info: ServerInfo } | { ok: false }> => {
   try {
-    const res = await axios.get<{ data: ServerInfo }>(`${apiUrl(base)}/info`, { timeout: 8000 })
+    const res = await axios.get<{ data: ServerInfo }>(`${API_BASE}/info`, { timeout: 8000 })
     const info = res.data?.data
-    if (!info?.name) {
-      return { ok: false, failure: { key: 'server.test.notLyftr' } }
-    }
-    return { ok: true, info }
-  } catch (err) {
-    return { ok: false, failure: { key: 'server.test.unreachable', cause: err, detail: 'full' } }
+    return info?.name ? { ok: true, info } : { ok: false }
+  } catch {
+    return { ok: false }
   }
 }
 
@@ -229,11 +191,7 @@ const REACHABLE_DEBOUNCE_MS = 5000
 // a dead spot in their gym's wifi. Verified: before this, restoring connectivity after a
 // hung refresh dropped a live workout straight to the login screen.
 //
-// Other self-hosted clients draw the same line for pure network errors (the session stays intact
-// so offline use continues to work) but put 5xx on the revoked side, clearing on any non-200.
-// We deliberately keep 5xx here, because both these
-// apps talk to a box the user owns: `docker compose up -d` to update the backend means a
-// reverse proxy answering 502 for a few seconds, and that must not sign someone out
+// A 5xx counts as silence too: a server that is being deployed must not sign anyone out
 // mid-workout. A genuinely dead refresh token still 401s, so nothing is left hanging.
 const sessionWasRevoked = (err: any): boolean => {
   const status = err?.response?.status
@@ -266,9 +224,8 @@ export const outboxVerdict = (err: any): OutboxVerdict => {
   return status === 410 ? 'gone' : 'rejected'
 }
 
-// Build a fully-wired API client bound to a platform storage adapter. All token
-// reads/writes and the base-URL resolution go through `storage`, so the same code
-// runs on web (localStorage) and mobile (SecureStore/AsyncStorage).
+// Build a fully-wired API client bound to a platform storage adapter, which all token
+// reads and writes go through.
 // The endpoints whose answers hold text in the reader's language: exercise names, the
 // names inside workouts, programs and the year recap, and Open Food Facts product names. Listing them
 // here keeps `locale` off every other request, so a URL a test or proxy matches on is
@@ -278,51 +235,32 @@ const LOCALIZED_PATH = /^\/(exercises|workouts|programs|stats\/(year|progress)|f
 export function createClient(
   storage: StorageAdapter,
   opts: {
-    // Called after a token refresh fails — the session is dead. Web passes a
-    // `location.href = '/login'`; mobile passes `router.replace('/login')`.
+    // Called after a token refresh fails: the session is dead.
     onAuthFailure?: () => void
-    // Optional hard override of the base URL (web passes import.meta.env.VITE_API_URL).
-    // When set, the stored server_url is ignored.
-    baseUrlOverride?: string
-    // Where requests go when the user has saved no server of their own. It must be the
-    // same value the server store was given, or the store and the client would name
-    // different backends.
-    defaultServerUrl?: string
     // Called after a request the server answered with success, at most once per
     // REACHABLE_DEBOUNCE_MS: the cue that the server is there, so queued work can try again.
     onReachable?: () => void
-    // The language exercise names should come back in. Resolved per request, like the
-    // server URL, so a language switch applies to the next call. Nothing is sent when it
+    // The language exercise names should come back in. Resolved per request, so a
+    // language switch applies to the next call. Nothing is sent when it
     // yields nothing, and the backend answers in English then.
     // Only the calls that answer with localized text carry it (LOCALIZED_PATH); every
     // other URL stays exactly as its API method wrote it.
     getLocale?: () => string | null | undefined | Promise<string | null | undefined>
   } = {},
 ) {
-  // Resolved per-request so a "Server settings" change takes effect immediately.
-  const resolveAPIBase = async (): Promise<string> => {
-    if (opts.baseUrlOverride) return opts.baseUrlOverride
-    const stored = await storage.get(STORAGE_KEYS.serverUrl)
-    const base = (stored ? normalizeServerUrl(stored) : '') || opts.defaultServerUrl || ''
-    return apiUrl(base)
-  }
-
   // Without an explicit timeout axios waits forever (default 0), so a silently dropped or
   // policy-blocked request hangs the UI instead of surfacing an error. A timeout is the
   // floor, not the whole answer — see BULK_TIMEOUT below for where one global value breaks.
   //
-  // 20s rather than the 5s often quoted for web: the server here is someone's home box,
-  // possibly a Pi waking a cold SQLite cache over wifi, and a false timeout is worse than a
-  // slow response — it sends a self-hoster debugging a server that is actually fine, which
-  // is the failure mode this whole change exists to stop. The /info probe in
-  // testServerConnection stays at 8s because there the whole point is to fail fast.
+  // 20s rather than the 5s often quoted for web: gym wifi is slow, and a false timeout is worse
+  // than a slow response. The /info probe stays at 8s because there the point is to fail fast.
   const api: AxiosInstance = axios.create({
+    baseURL: API_BASE,
     headers: { 'Content-Type': 'application/json' },
     timeout: REQUEST_TIMEOUT,
   })
 
   api.interceptors.request.use(async (config) => {
-    config.baseURL = config.baseURL ?? (await resolveAPIBase())
     const token = await storage.get(STORAGE_KEYS.access)
     if (token) config.headers.Authorization = `Bearer ${token}`
     const locale = await opts.getLocale?.()
@@ -341,9 +279,8 @@ export function createClient(
 
   const refreshSession = async (): Promise<string> => {
     const refreshToken = await storage.get(STORAGE_KEYS.refresh)
-    const base = await resolveAPIBase()
     const res = await axios.post(
-      `${base}/auth/refresh`,
+      `${API_BASE}/auth/refresh`,
       { refresh_token: refreshToken },
       { timeout: REQUEST_TIMEOUT },
     )
@@ -360,13 +297,9 @@ export function createClient(
     return refreshInFlight
   }
 
-  // A password or email change makes the server reject every token minted before it, and the
-  // device that made the change stores its replacement pair only a moment after the server
-  // commits. A request already in flight carries the old access token, so it can 401 into
-  // that gap — and a refresh from there would present the old refresh token, fail the same
-  // check, and sign out the very device the change was meant to keep signed in. If storage
-  // already holds a different access token than the one the request carried, the session
-  // moved on under it: retry with that token instead of treating the 401 as a revocation.
+  // Two tabs share one storage. If it already holds a different access token than the one the
+  // request carried, another tab refreshed the session under it: retry with that token instead of
+  // spending a refresh token that tab has already used, which would read as a revocation.
   const newerAccessToken = async (sent: unknown): Promise<string | null> => {
     const stored = await storage.get(STORAGE_KEYS.access)
     return stored && sent !== `Bearer ${stored}` ? stored : null
@@ -384,15 +317,11 @@ export function createClient(
     },
     async (error) => {
       const original = error.config
-      // A 401 from an endpoint that checks a password in its body is a credential
-      // error, not an expired session — let the page show it instead of
-      // refreshing/redirecting. /me/password and /me/email belong here for the same reason
-      // /auth/login does: it answers "that password is wrong", and refreshing would
-      // retry, fail again, and sign the user out over a typo.
+      // Signing in and deleting the account answer 401 about the visit to Google, not about the
+      // session: the page shows it, and refreshing would sign the person out over it.
       const url = original?.url || ''
-      // DELETE /me is the same kind of call: it answers 401 for a wrong password.
       const isAccountDelete = String(original?.method).toLowerCase() === 'delete' && /\/me$/.test(url.split('?')[0])
-      const isCredentialCheck = url.includes('/auth/') || url.includes('/me/password') || url.includes('/me/email') || isAccountDelete
+      const isCredentialCheck = url.includes('/auth/') || isAccountDelete
       if (error.response?.status === 401 && !original._retry && !isCredentialCheck) {
         original._retry = true
         const sent = original.headers?.Authorization
@@ -435,20 +364,13 @@ export function createClient(
   )
 
   const authAPI = {
-    login:    (data: types.LoginRequest)    => api.post<{ data: types.AuthResponse }>('/auth/login', data).then(unwrap),
-    register: (data: types.RegisterRequest) => api.post<{ data: types.AuthResponse }>('/auth/register', data).then(unwrap),
-    // The person the browser just showed to be at Google, which the server keeps in a cookie: same origin only.
-    google:   (data: types.GoogleRequest) => api.post<{ data: types.AuthResponse }>('/auth/google/finish', data).then(unwrap),
+    // Signs in the person the browser just showed to be at Google, which the server keeps in a cookie.
+    google: () => api.post<{ data: types.AuthResponse }>('/auth/google/finish').then(unwrap),
     // Tells the server to retire this device's refresh token. Its own short timeout: it is
     // best-effort, and the caller must not wait on a dead network to finish signing out.
     // It sits under /auth/, so a failure here never goes through the refresh interceptor.
-    // The server is read as the call is made, not when the request leaves: sign-out is fired
-    // and not awaited, and the app may point at another server a moment later (the Settings
-    // switch). A refresh token must only ever be shown to the server that issued it.
-    logout: async (refreshToken: string) => {
-      const baseURL = await resolveAPIBase()
-      return api.post('/auth/logout', { refresh_token: refreshToken }, { baseURL, timeout: LOGOUT_TIMEOUT })
-    },
+    logout: (refreshToken: string) =>
+      api.post('/auth/logout', { refresh_token: refreshToken }, { timeout: LOGOUT_TIMEOUT }),
   }
 
   const exportAPI = {
@@ -497,29 +419,8 @@ export function createClient(
     me:             () => api.get<{ data: types.User }>('/me').then(unwrap),
     getSettings:    () => api.get<{ data: types.UserSettings }>('/settings').then(unwrap),
     updateSettings: (data: Partial<types.UserSettings>) => api.put<{ data: types.UserSettings }>('/settings', data).then(unwrap),
-    // The password rides in the body (axios sends `data` on DELETE) because the server
-    // re-checks it before destroying the account, as it does for a password or email change.
-    deleteAccount:  (currentPassword: string) => api.delete('/me', { data: { current_password: currentPassword } }),
-    // Persisting the returned pair is not optional, for either of these. The change bumps
-    // the account's token version, which invalidates every token minted before it, this
-    // device's included, so skipping this would sign the user out of the very session that
-    // made the change — at the next refresh, minutes later, with nothing on screen to
-    // connect it to what they did. Returns the updated user for the caller's store.
-    changeEmail: async (data: types.ChangeEmailRequest) => {
-      const res = await api.put<{ data: types.AuthResponse }>('/me/email', data)
-      const { token, refresh_token, user } = res.data.data
-      await storage.set(STORAGE_KEYS.access, token)
-      await storage.set(STORAGE_KEYS.refresh, refresh_token)
-      return user
-    },
-    changePassword: async (data: types.ChangePasswordRequest) => {
-      const res = await api.put<{ data: types.TokenPair & { user?: types.User } }>('/me/password', data)
-      const pair = res.data.data
-      await storage.set(STORAGE_KEYS.access, pair.token)
-      await storage.set(STORAGE_KEYS.refresh, pair.refresh_token)
-      // Absent from an older server.
-      return pair.user
-    },
+    // The server asks for a visit to Google a moment ago, which it keeps in a cookie.
+    deleteAccount:  () => api.delete('/me'),
   }
 
   const workoutAPI = {
@@ -562,11 +463,6 @@ export function createClient(
   // every other endpoint returns a few KB. It's fetched once and cached below, so the
   // longer bound costs nothing and removes the one place the global value is too tight.
   const BULK_TIMEOUT = 60000
-
-  // The exercise re-seed fetches and writes the entire upstream library. Web's client
-  // had no timeout at all before this, so the button simply waited; 20s would turn a
-  // working re-seed into a reported failure.
-  const SYNC_TIMEOUT = 120000
 
   // A photo upload is a few hundred KB after the app downsizes it, but over a phone's slow
   // upstream that outlasts the global 20s without anything being wrong.
@@ -659,19 +555,6 @@ export function createClient(
       api.get<Blob>(`/exercises/${id}/photo`, { params: { size, v: photoId }, responseType: 'blob' }).then((r) => r.data),
     getPRs: (id: number) => api.get<{ data: types.PersonalRecord }>(`/exercises/${id}/prs`).then(unwrap),
     getHistory: (id: number, limit = 20) => api.get<{ data: types.ExerciseHistoryPoint[] }>(`/exercises/${id}/history`, { params: { limit } }).then(unwrap),
-    // The server imports the whole open-exercise-db catalog in a daily background pass;
-    // these two report its size and run that pass now.
-    cacheStatus: () => api.get<{ data: types.ExerciseCacheStatus }>('/admin/seed-status').then(unwrap),
-    // Runs the full catalog pass now: imports every upstream exercise and refreshes every
-    // language. On a cold server that runs past the
-    // global 20s — the button is an explicit admin action the user waits on, so it gets
-    // its own bound. A timeout here would report failure for work that goes on to finish.
-    // confirmRemovals accepts one pass in which the catalog lists under half of what is held,
-    // after the server refused it with EXERCISE_CATALOG_SHRANK.
-    refreshCache: (opts?: { confirmRemovals?: boolean }) => api.post<{ data: { refreshed: number } }>('/admin/sync-exercises', undefined, {
-      timeout: SYNC_TIMEOUT,
-      params: opts?.confirmRemovals ? { confirm_removals: 'true' } : undefined,
-    }).then(unwrap),
   }
 
   const programAPI = {

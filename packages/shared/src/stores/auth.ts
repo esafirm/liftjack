@@ -1,31 +1,16 @@
 import { create } from 'zustand'
 import * as types from '../types'
 import { StorageAdapter, STORAGE_KEYS } from '../storage'
-import type { LyftrClient, UiMessage } from '../client'
+import type { LyftrClient } from '../client'
 
 export interface AuthStore {
   user: types.User | null
   isAuthenticated: boolean
   isHydrated: boolean            // true once initial storage read completes
-  isLoading: boolean
-  // The inputs of the message, not its text: the screen runs it through uiMessage() at render, so
-  // a failure already on screen follows a language switch.
-  error: UiMessage | null
   hydrate:   () => Promise<void>
-  login:     (email: string, password: string) => Promise<void>
-  register:  (email: string, password: string, extra?: RegisterExtra) => Promise<void>
-  /** Throws the refusal, which says what to ask for next; it is not kept in `error`. */
-  google:    (answers: types.GoogleRequest) => Promise<void>
+  /** Signs in the person who just came back from Google. Throws the refusal. */
+  google:    () => Promise<void>
   logout:    () => Promise<void>
-  changeEmail: (email: string, currentPassword: string) => Promise<types.User>
-  changePassword: (currentPassword: string, newPassword: string) => Promise<void>
-  clearError: () => void
-}
-
-/** What a server may ask for at sign-up beyond email and password; each is sent only when set. */
-export interface RegisterExtra {
-  inviteCode?: string
-  consent?: boolean
 }
 
 // Factory — bind the store to a platform client + storage adapter. Unlike the web
@@ -36,8 +21,6 @@ export function createAuthStore(client: LyftrClient, storage: StorageAdapter) {
     user: null,
     isAuthenticated: false,
     isHydrated: false,
-    isLoading: false,
-    error: null,
 
     hydrate: async () => {
       const [token, userStr] = await Promise.all([
@@ -46,8 +29,7 @@ export function createAuthStore(client: LyftrClient, storage: StorageAdapter) {
       ])
       const user = userStr ? (JSON.parse(userStr) as types.User) : null
       set({ user, isAuthenticated: !!token && !!user, isHydrated: true })
-      // The cached user predates fields the server has since added (is_admin), so a device
-      // signed in before an upgrade would keep showing the old shape until the next login.
+      // The address can have changed at Google, or from another device, since this copy was kept.
       // Not awaited and never fatal: offline, the cached copy is what there is.
       if (token && user) {
         try {
@@ -62,47 +44,12 @@ export function createAuthStore(client: LyftrClient, storage: StorageAdapter) {
       }
     },
 
-    login: async (email, password) => {
-      set({ isLoading: true, error: null })
-      try {
-        const data = await client.authAPI.login({ email, password })
-        await storage.set(STORAGE_KEYS.access, data.token)
-        await storage.set(STORAGE_KEYS.refresh, data.refresh_token)
-        await storage.set(STORAGE_KEYS.user, JSON.stringify(data.user))
-        set({ user: data.user, isAuthenticated: true, isLoading: false })
-      } catch (err: any) {
-        // Same message logic as the web login page: server-provided error if present,
-        // else a status-aware hint (network/CORS, 5xx, misconfigured URL) via apiErrorMessage.
-        set({ error: { key: 'auth.login.failed', cause: err, detail: 'full' }, isLoading: false })
-        throw err
-      }
-    },
-
-    register: async (email, password, extra) => {
-      set({ isLoading: true, error: null })
-      try {
-        const data = await client.authAPI.register({
-          email,
-          password,
-          ...(extra?.inviteCode ? { invite_code: extra.inviteCode } : {}),
-          ...(extra?.consent ? { consent: true } : {}),
-        })
-        await storage.set(STORAGE_KEYS.access, data.token)
-        await storage.set(STORAGE_KEYS.refresh, data.refresh_token)
-        await storage.set(STORAGE_KEYS.user, JSON.stringify(data.user))
-        set({ user: data.user, isAuthenticated: true, isLoading: false })
-      } catch (err: any) {
-        set({ error: { key: 'auth.register.failed', cause: err, detail: 'full' }, isLoading: false })
-        throw err
-      }
-    },
-
-    google: async (answers) => {
-      const data = await client.authAPI.google(answers)
+    google: async () => {
+      const data = await client.authAPI.google()
       await storage.set(STORAGE_KEYS.access, data.token)
       await storage.set(STORAGE_KEYS.refresh, data.refresh_token)
       await storage.set(STORAGE_KEYS.user, JSON.stringify(data.user))
-      set({ user: data.user, isAuthenticated: true, error: null })
+      set({ user: data.user, isAuthenticated: true })
     },
 
     logout: async () => {
@@ -114,7 +61,7 @@ export function createAuthStore(client: LyftrClient, storage: StorageAdapter) {
       await storage.remove(STORAGE_KEYS.access)
       await storage.remove(STORAGE_KEYS.refresh)
       await storage.remove(STORAGE_KEYS.user)
-      set({ user: null, isAuthenticated: false, error: null })
+      set({ user: null, isAuthenticated: false })
       if (refreshToken) {
         try {
           void Promise.resolve(client.authAPI.logout(refreshToken)).catch(() => {})
@@ -124,24 +71,6 @@ export function createAuthStore(client: LyftrClient, storage: StorageAdapter) {
       }
     },
 
-    // No try/catch and no store.error: the screen's useAsyncAction reports the failure
-    // where the tap was, and a failed call leaves state and storage untouched. This is
-    // the only place the outgoing address is trimmed.
-    changeEmail: async (email, currentPassword) => {
-      const user = await client.userAPI.changeEmail({ email: email.trim(), current_password: currentPassword })
-      await storage.set(STORAGE_KEYS.user, JSON.stringify(user))
-      set({ user })
-      return user
-    },
-
-    changePassword: async (currentPassword, newPassword) => {
-      const user = await client.userAPI.changePassword({ current_password: currentPassword, new_password: newPassword })
-      if (!user) return
-      await storage.set(STORAGE_KEYS.user, JSON.stringify(user))
-      set({ user })
-    },
-
-    clearError: () => set({ error: null }),
   }))
   return useStore
 }

@@ -8,13 +8,10 @@ export interface StorageAdapter {
   remove(key: string): Promise<void>
 }
 
-// Canonical storage keys — kept identical to the web app's localStorage keys so a
-// future web migration to @lyftr/shared is a drop-in.
 export const STORAGE_KEYS = {
   access: 'access_token',
   refresh: 'refresh_token',
   user: 'user',
-  serverUrl: 'server_url',
 } as const
 
 // One flag per recap year, so dismissing 2026's banner doesn't hide 2027's.

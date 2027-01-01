@@ -19,7 +19,7 @@ import { useMotion } from '../../../src/lib/useMotion'
 import { PendingLogRow } from '../../../src/components/uploads/PendingLogRow'
 import { WeightSkeleton } from '../../../src/components/weight/WeightSkeleton'
 import { useServerInfiniteList } from '../../../src/hooks/useServerInfiniteList'
-import { client, useAuthStore, useServerStore, useSettingsStore } from '../../../src/lib/lyftr'
+import { client, useAuthStore, SERVER_URL, useSettingsStore } from '../../../src/lib/lyftr'
 import { useLogUploads } from '../../../src/lib/pendingUploads'
 import { saveWeightLog } from '../../../src/lib/saveLog'
 import { weightHistory } from '../../../src/lib/weightHistory'
@@ -78,11 +78,10 @@ export default function Weight() {
   // Weigh-ins saved on this phone: first in the history, and a server row for the same day is
   // hidden while one waits to replace it. Charts and figures stay the server's.
   const userId = useAuthStore((s) => s.user?.id)
-  const serverUrl = useServerStore((s) => s.serverUrl)
   const logEntries = useLogUploads()
   const merged = useMemo(
-    () => (userId == null ? { pending: [] as WeightOutboxEntry[], logs: items } : mergePendingWeights(items, logEntries, serverUrl, userId)),
-    [items, logEntries, serverUrl, userId],
+    () => (userId == null ? { pending: [] as WeightOutboxEntry[], logs: items } : mergePendingWeights(items, logEntries, SERVER_URL, userId)),
+    [items, logEntries, SERVER_URL, userId],
   )
   // A deleted entry leaves the list at once; the reload that follows confirms it.
   const [removed, setRemoved] = useState<ReadonlySet<number>>(new Set())

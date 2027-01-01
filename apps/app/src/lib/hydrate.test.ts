@@ -16,7 +16,7 @@ jest.mock('expo-secure-store', () => {
 
 import { storage } from './storage'
 import {
-  useAuthStore, useServerStore, useThemeStore, useWorkoutSession, useSettingsStore,
+  useAuthStore, useThemeStore, useWorkoutSession, useSettingsStore,
 } from './lyftr'
 
 // The mobile counterpart of web/src/lib/lyftr.test.ts. Web awaits one hydrateStores() before
@@ -50,18 +50,15 @@ describe('store hydration from the mobile storage adapter', () => {
     expect(useAuthStore.getState().isAuthenticated).toBe(false)
   })
 
-  it('settles the server, theme and workout-session stores', async () => {
-    await storage.set('server_url', 'https://lyftr.example.com')
+  it('settles the theme and workout-session stores', async () => {
     await storage.set('theme', 'dark')
     await storage.set('lyftr_active_session', JSON.stringify({
       name: 'Resumed', started_at: new Date().toISOString(), exercises: [],
     }))
 
-    await useServerStore.getState().hydrate()
     await useThemeStore.getState().hydrate()
     await useWorkoutSession.getState().hydrate()
 
-    expect(useServerStore.getState().serverUrl).toBe('https://lyftr.example.com')
     expect(useThemeStore.getState().mode).toBe('dark')
     expect(useThemeStore.getState().isHydrated).toBe(true)
     expect(useWorkoutSession.getState().session?.name).toBe('Resumed')

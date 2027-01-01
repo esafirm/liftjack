@@ -23,51 +23,13 @@
         "saveFailedRetry": "No se pudo guardar tu nombre. Inténtalo de nuevo."
       },
       "email": {
-        "label": "Correo",
-        "description": "Tu correo de inicio de sesión",
-        "change": "Cambiar",
-        "changeLabel": "Cambiar correo",
-        "pageTitle": "Cambiar correo",
-        "pageSubtitle": "Iniciarás sesión con la nueva dirección. Si cambias algo más que las mayúsculas y minúsculas, se cierra tu sesión en tus otros dispositivos.",
-        "current": "Correo actual",
-        "new": "Correo nuevo",
-        "submit": "Actualizar correo",
-        "changedTitle": "Correo cambiado",
-        "signInWith": "De ahora en adelante, inicia sesión con <email>{{email}}</email>.",
-        "signInWithPlain": "De ahora en adelante, inicia sesión con {{email}}.",
-        "caseOnly": "Solo cambiaron las mayúsculas y minúsculas, así que tus otros dispositivos siguen con la sesión iniciada.",
-        "signedOutElsewhere": "Aquí sigues con la sesión iniciada; en tus otros dispositivos se cerró la sesión.",
-        "changeFailed": "No se pudo cambiar tu correo. Inténtalo de nuevo."
+        "label": "Correo"
       },
       "memberSince": {
         "label": "Miembro desde"
       },
-      "password": {
-        "label": "Contraseña",
-        "description": "Al cambiarla, se cierra tu sesión en tus otros dispositivos",
-        "change": "Cambiar",
-        "current": "Contraseña actual",
-        "new": "Contraseña nueva",
-        "confirmNew": "Confirmar contraseña nueva",
-        "pageTitle": "Cambiar contraseña",
-        "pageSubtitle": "Seguirás con la sesión iniciada aquí. Se cierra la sesión en todos los demás dispositivos.",
-        "submit": "Actualizar contraseña",
-        "changedTitle": "Contraseña cambiada",
-        "changedBody": "Sigues con la sesión iniciada aquí. Se cerró la sesión en todos los demás dispositivos y necesitarán la contraseña nueva.",
-        "changeFailed": "No se pudo cambiar tu contraseña. Inténtalo de nuevo.",
-        "setTitle": "Crear una contraseña",
-        "setSubtitle": "Así también podrás iniciar sesión con tu correo. Se cierra la sesión en todos los demás dispositivos.",
-        "setDescription": "Crea una para iniciar sesión también con tu correo"
-      },
       "backToSettings": "Volver a Ajustes",
-      "saving": "Guardando",
-      "google": {
-        "confirm": "Tu cuenta no tiene contraseña, así que primero confirma con Google que eres tú.",
-        "webOnly": "Tu cuenta no tiene contraseña, así que esto necesita Google. Hazlo en el sitio web de este servidor.",
-        "cancelled": "Se cerró Google antes de terminar.",
-        "failed": "Google no pudo confirmar que eres tú.",
-        "expired": "Pasó demasiado tiempo. Confirma de nuevo."
-      }
+      "saving": "Guardando"
     },
     "appearance": {
       "title": "Apariencia",
@@ -390,36 +352,6 @@
       "confirm": "Cambiar",
       "failed": "No se pudo cerrar la sesión. Inténtalo de nuevo."
     },
-    "server": {
-      "title": "Servidor",
-      "webTitle": "Instancia autoalojada",
-      "footnote": "El backend autoalojado al que se conecta esta app. Deja la URL en blanco para usar el predeterminado.",
-      "api": {
-        "label": "Servidor de API",
-        "description": "Servidor backend al que está conectado este cliente",
-        "default": "Este sitio (proxy inverso)"
-      },
-      "backend": {
-        "label": "Backend",
-        "default": "Backend predeterminado"
-      },
-      "url": {
-        "label": "URL del servidor",
-        "placeholder": "https://your-server.example.com",
-        "invalid": "Ingresa una URL completa que incluya http:// o https://",
-        "testAndSave": "Probar y guardar"
-      },
-      "connected": "Conectado · {{name}} v{{version}}",
-      "savedWithWarning": "Guardado — {{message}}",
-      "database": {
-        "label": "Base de datos",
-        "description": "Almacenamiento del backend"
-      },
-      "version": {
-        "label": "Versión",
-        "description": "Versión del backend de lyftr"
-      }
-    },
     "library": {
       "title": "Biblioteca de ejercicios",
       "database": {
@@ -464,10 +396,15 @@
       "label": "Eliminar cuenta",
       "description": "Elimina permanentemente todos tus datos",
       "sheetTitle": "¿Eliminar la cuenta?",
-      "sheetMessage": "Esto elimina permanentemente tu cuenta y todos tus datos. No se puede deshacer. Escribe tu contraseña para confirmar.",
+      "sheetMessage": "Esto elimina permanentemente tu cuenta y todos tus datos. No se puede deshacer.",
       "confirm": "Eliminar cuenta",
       "failed": "No se pudo eliminar la cuenta",
-      "sheetMessageGoogle": "Esto elimina permanentemente tu cuenta y todos tus datos. No se puede deshacer."
+      "google": {
+        "cancelled": "Se cerró Google antes de terminar.",
+        "failed": "Google no pudo confirmar que eres tú.",
+        "expired": "Pasó demasiado tiempo. Confirma de nuevo."
+      },
+      "confirmWithGoogle": "Confirma primero que eres tú con Google."
     },
     "saveFailed": "No se pudieron guardar los ajustes",
     "sections": {
@@ -620,24 +557,14 @@
       "serverError": "Error del servidor. Inténtalo de nuevo en breve.",
       "codes": {
         "VALIDATION_FAILED": "Algunos de los datos que ingresaste no son válidos.",
-        "INVALID_CREDENTIALS": "Correo o contraseña incorrectos.",
         "EMAIL_TAKEN": "Ese correo ya está registrado.",
         "REGISTRATION_CLOSED": "El registro está cerrado en este servidor.",
-        "INVITE_CODE_INVALID": "Ese código de invitación no es válido.",
-        "CONSENT_REQUIRED": "Debes aceptar los Términos y la Política de privacidad para crear una cuenta.",
-        "PASSWORD_TOO_LONG": "La contraseña debe tener 72 bytes o menos: las letras con acento y los emojis cuentan más de uno.",
-        "PASSWORD_UNCHANGED": "Tu nueva contraseña debe ser distinta de la actual.",
-        "WRONG_CURRENT_PASSWORD": "Tu contraseña actual es incorrecta.",
         "ACCOUNT_NOT_FOUND": "Esa cuenta ya no existe.",
-        "PASSWORD_CHANGED_ELSEWHERE": "Tu contraseña se cambió en otro lugar. Inténtalo de nuevo.",
-        "PASSWORD_CHANGED_SIGN_IN_AGAIN": "Tu contraseña cambió. Inicia sesión de nuevo.",
-        "EMAIL_CHANGED_SIGN_IN_AGAIN": "Tu correo cambió. Inicia sesión de nuevo.",
         "SIGN_IN_REQUIRED": "Debes iniciar sesión para hacer eso.",
         "SESSION_INVALID": "Tu sesión no es válida. Inicia sesión de nuevo.",
         "SESSION_EXPIRED": "Tu sesión caducó. Inicia sesión de nuevo.",
         "WRONG_TOKEN_TYPE": "Ese token no se puede usar aquí.",
         "ADMIN_REQUIRED": "Solo un administrador puede hacer eso.",
-        "DEMO_ACCOUNT_PROTECTED": "La cuenta de demostración no se puede modificar ni eliminar.",
         "INTERNAL_ERROR": "Algo salió mal en el servidor.",
         "DATABASE_BUSY": "La base de datos está ocupada. Inténtalo de nuevo en un momento.",
         "RATE_LIMITED": "Demasiadas solicitudes. Espera un momento e inténtalo de nuevo.",
@@ -725,7 +652,6 @@
         "WEIGHT_DAY_TAKEN": "Ya registraste un peso ese día.",
         "ENTRY_DELETED": "Esa entrada se eliminó.",
         "GOOGLE_SIGN_IN_EXPIRED": "Ese inicio de sesión con Google caducó. Continúa con Google de nuevo.",
-        "GOOGLE_ACCOUNT_EXISTS": "{{email}} ya tiene una cuenta aquí. Escribe su contraseña para conectarla con Google.",
         "GOOGLE_CONFIRM_REQUIRED": "Primero confirma con Google que eres tú."
       },
       "fields": {
@@ -832,126 +758,23 @@
     },
     "unknown": "El servidor no indicó qué salió mal."
   },
-  "server": {
-    "insecureWarning": "Sin cifrar — cualquiera en esta red puede leer tu inicio de sesión y mantener la sesión abierta como si fuera tú. Usa https:// si puedes.",
-    "mixedContentWarning": "Este navegador lo bloqueará — una página HTTPS no puede llamar a un servidor http://. Usa https:// también para el servidor, o déjalo en blanco para usar el backend de este sitio.",
-    "test": {
-      "notLyftr": "Respondió, pero no parece un servidor de Liftjack.",
-      "unreachable": "No se pudo conectar con el servidor."
-    },
-    "settingsTitle": "Ajustes del servidor",
-    "blocked": "Bloqueado",
-    "notEncrypted": "Sin cifrar",
-    "blankPlaceholder": "Déjalo en blanco para usar este sitio",
-    "fullUrlHint": "URL completa, p. ej. <url>https://lyftr.example.com</url>",
-    "testing": "Probando…",
-    "testAndSave": "Probar y guardar",
-    "current": "Actual: {{url}}",
-    "usingSite": "Usando la dirección de este sitio (proxy inverso)",
-    "defaultShort": "predeterminado",
-    "choice": {
-      "label": "Dónde se aloja tu cuenta",
-      "cloud": "Liftjack Cloud",
-      "selfHosted": "Autoalojado",
-      "cloudCaption": "Alojado por nosotros. Nada que configurar.",
-      "selfHostedCaption": "Escribe la dirección del servidor de Liftjack que administras.",
-      "connect": "Conectar",
-      "urlRequired": "Escribe la dirección de tu servidor o elige Liftjack Cloud."
-    },
-    "status": {
-      "invalidUrlExample": "Incluye http:// o https:// — p. ej. http://192.168.1.10:3000",
-      "invalidUrl": "Incluye http:// o https://",
-      "storageBlocked": "No se pudo guardar la URL del servidor — este navegador está bloqueando el almacenamiento.",
-      "connected": "Conectado · {{name}} {{version}}",
-      "connectedTo": "Conectado a {{name}} v{{version}}"
-    }
-  },
   "auth": {
-    "passwordRules": {
-      "minLength_one": "Al menos {{count}} carácter",
-      "minLength_many": "Al menos {{count}} de caracteres",
-      "minLength_other": "Al menos {{count}} caracteres",
-      "maxBytes_one": "Máximo {{count}} carácter (los acentos y emojis ocupan más)",
-      "maxBytes_many": "Máximo {{count}} de caracteres (los acentos y emojis ocupan más)",
-      "maxBytes_other": "Máximo {{count}} caracteres (los acentos y emojis ocupan más)",
-      "different": "Distinta de tu contraseña actual",
-      "match": "Las contraseñas coinciden",
-      "mismatch": "Las contraseñas no coinciden",
-      "repeat": "Repite la contraseña nueva"
-    },
-    "divider": {
-      "or": "o",
-      "orLower": "o"
-    },
-    "field": {
-      "email": "Correo",
-      "password": "Contraseña",
-      "confirmPassword": "Confirmar contraseña",
-      "inviteCode": "Código de invitación",
-      "emailPlaceholder": "tu@ejemplo.com",
-      "showPassword": "Mostrar contraseña",
-      "hidePassword": "Ocultar contraseña"
-    },
-    "validation": {
-      "emailInvalid": "Ingresa un correo válido",
-      "passwordRequired": "Ingresa tu contraseña",
-      "inviteRequired": "Escribe tu código de invitación"
-    },
-    "closed": {
-      "notice": "Este servidor no acepta cuentas nuevas."
-    },
-    "tagline": "Entrena, registra, progresa",
-    "hero": {
-      "headline": "Registra. Levanta.",
-      "headlineAccent": "Progresa.",
-      "description": "Tu app de fitness autoalojada. Registra entrenamientos, comidas y peso — todo bajo tu control, en tu propio servidor.",
-      "features": {
-        "workouts": "Registra entrenamientos",
-        "food": "Registra comidas + macros",
-        "progress": "Mira tu progreso"
-      }
-    },
     "login": {
-      "heading": "Hola de nuevo",
-      "subtitle": "Inicia sesión para seguir entrenando.",
-      "submit": "Iniciar sesión",
-      "submitting": "Iniciando sesión…",
-      "failed": "Correo o contraseña incorrectos.",
-      "demoFailed": "No se pudo iniciar sesión en la cuenta de demostración.",
-      "demo": "Probar cuenta demo",
-      "demoHint": "sin registro",
-      "newHere": "¿Primera vez por aquí?",
-      "privacyLink": "Política de privacidad",
-      "createAccountLink": "Crear cuenta"
-    },
-    "register": {
-      "heading": "Crear cuenta",
-      "subtitle": "Empieza hoy a registrar tu entrenamiento.",
-      "subtitleNative": "Empieza tu registro de entrenamiento.",
-      "closedHeading": "Registro cerrado",
-      "closedBody": "El propietario de esta instancia de Liftjack desactivó los registros nuevos. Si deberías tener una cuenta aquí, pídele que te cree una.",
-      "backToSignIn": "Volver a iniciar sesión",
-      "submit": "Crear cuenta",
-      "submitting": "Creando cuenta…",
-      "failed": "No se pudo completar el registro.",
-      "haveAccount": "¿Ya tienes una cuenta?",
-      "haveAccountShort": "¿Ya tienes cuenta?",
-      "termsLink": "Términos",
-      "privacyLink": "Política de privacidad",
-      "consent": "Acepto los {{terms}} y la {{privacy}}, y que Liftjack almacene los datos de entrenamiento, comida y peso corporal que registro.",
-      "signInLink": "Inicia sesión"
+      "subtitle": "Anota cada serie, mira lo que levantaste la última vez y sube el peso.",
+      "title": "Carga la barra.",
+      "closed": "Liftjack no acepta cuentas nuevas por ahora. Si ya tienes una, continúa como siempre."
     },
     "google": {
       "continue": "Continuar con Google",
       "finishing": "Un momento.",
-      "connectHeading": "Conectar Google",
-      "connectSubmit": "Conectar e iniciar sesión",
-      "joinSubtitle": "Un paso más antes de crear tu cuenta.",
-      "failedHeading": "No se completó el inicio con Google",
       "failedSubtitle": "No se cambió nada.",
       "failed": "No se pudo iniciar sesión con Google.",
-      "cancelled": "Se cerró Google antes de terminar."
-    }
+      "cancelled": "Se cerró Google antes de terminar.",
+      "finishingTitle": "Iniciando sesión",
+      "failedTitle": "No se completó el inicio de sesión"
+    },
+    "signIn": "Iniciar sesión",
+    "privacyLink": "Política de privacidad"
   },
   "weight": {
     "errors": {
@@ -2504,8 +2327,6 @@
     "deleteConfirm": "Eliminar",
     "openToFix": "Abrir para corregir",
     "openToFixBlocked": "Termina o descarta primero tu entreno actual.",
-    "willUploadTo": "Esperando a {{host}}. Vuelve a ese servidor para subirlo.",
-    "defaultServer": "tu servidor predeterminado",
     "oldServer": "Actualiza tu servidor para subir automáticamente.",
     "rejectedFallback": "El servidor no aceptó este entreno.",
     "signOutTitle": "¿Cerrar sesión?",
@@ -2520,7 +2341,6 @@
     "signOutFixMessage_one": "{{count}} elemento necesita corrección. Se queda en este teléfono.",
     "signOutFixMessage_many": "{{count}} de elementos necesitan corrección. Se quedan en este teléfono.",
     "signOutFixMessage_other": "{{count}} elementos necesitan corrección. Se quedan en este teléfono.",
-    "otherServer": "Otro servidor",
     "deleteTitleFood": "¿Eliminar esta comida?",
     "deleteTitleWeight": "¿Eliminar este peso?",
     "rejectedFallbackFood": "El servidor no aceptó esta comida.",

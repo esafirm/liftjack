@@ -64,7 +64,7 @@ const overflow = (page: Page) => page.evaluate(() => {
 test.describe('Route walk, signed out', () => {
   test.use({ storageState: { cookies: [], origins: [] } })
 
-  for (const [name, path] of [['login', '/login'], ['register', '/register']] as const) {
+  for (const [name, path] of [['login', '/login'], ['google', '/google']] as const) {
     test(`${name}`, async ({ page }, testInfo) => {
       await walk(page, testInfo, name, path)
     })
@@ -146,7 +146,6 @@ test.describe('Route walk, signed in', () => {
     ['settings', () => '/settings'],
     ['settings-name', () => '/settings/name'],
     ['settings-email', () => '/settings/email'],
-    ['settings-password', () => '/settings/password'],
     ['year-review', () => '/year-review'],
     ['not-found', () => '/no-such-page'],
   ]
