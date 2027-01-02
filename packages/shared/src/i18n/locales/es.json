@@ -2070,6 +2070,6 @@
     "play": "Reproducir vídeo",
     "pause": "Pausar vídeo",
     "label": "Vídeo de {{name}}",
-    "credit": "Vídeo: {{author}}, wger, CC BY-SA 4.0. Recortado, en blanco y negro."
+    "credit": "Vídeo: {{author}}, {{site}}, {{license}}. Recortado, en blanco y negro."
   }
 }

@@ -34,4 +34,4 @@ Liftjack is a fork of [Lyftr](https://github.com/Cawlumm/lyftr) by cwlumm, from 
 
 ## License
 
-The code is under the [MIT license](LICENSE). The filmed exercise videos are not: they come from [wger](https://wger.de), were filmed by Goulart, and are under CC BY-SA 4.0. The drawn ones are under the MIT license too, or in the public domain (CC0). [CREDITS.md](apps/app/public/clips/CREDITS.md) says which is which.
+The code is under the [MIT license](LICENSE). The filmed exercise videos are not: they come from [wger](https://wger.de), filmed by Goulart, and from [Wikimedia Commons](https://commons.wikimedia.org), and are under Creative Commons licenses. The drawn ones are under the MIT license too, or in the public domain (CC0). [CREDITS.md](apps/app/public/clips/CREDITS.md) says which is which.

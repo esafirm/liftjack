@@ -1,10 +1,10 @@
 // The clips of the catalog's exercises in public/clips: <slug>.mp4, with <slug>.jpg as its still.
 // Where they come from and their licenses are in public/clips/CREDITS.md.
 
-// Filmed by Goulart for wger, CC BY-SA 4.0: each page that plays one shows the credit.
-export const CLIP_AUTHOR = 'Goulart'
+// Filmed by Goulart for wger: each page that plays one shows the credit.
+const WGER = { author: 'Goulart', site: 'wger', license: 'CC BY-SA 4.0', href: 'https://creativecommons.org/licenses/by-sa/4.0/' }
 
-const FILMED = new Set([
+const FROM_WGER = new Set([
   'assisted-pull-up',
   'barbell-bench-press',
   'barbell-curl',
@@ -86,6 +86,24 @@ const FILMED = new Set([
   'walking-lunge',
 ])
 
+// Filmed by others, from Wikimedia Commons, each under its own license.
+const fromCommons = (author: string, license: 'CC BY-SA 4.0' | 'CC BY 3.0') => ({
+  author, license, site: 'Wikimedia Commons',
+  href: license === 'CC BY 3.0' ? 'https://creativecommons.org/licenses/by/3.0/' : WGER.href,
+})
+const TACO_FLEUR = fromCommons('Taco Fleur', 'CC BY-SA 4.0')
+const FROM_COMMONS: Record<string, typeof WGER> = {
+  burpee: TACO_FLEUR,
+  'goblet-squat': TACO_FLEUR,
+  'kettlebell-front-squat': TACO_FLEUR,
+  'kettlebell-press': TACO_FLEUR,
+  'kettlebell-swing': TACO_FLEUR,
+  'kettlebell-windmill': TACO_FLEUR,
+  'leg-extension': fromCommons('Your Move', 'CC BY-SA 4.0'),
+  't-bar-row': fromCommons('FitnessScape', 'CC BY 3.0'),
+  'turkish-get-up': TACO_FLEUR,
+}
+
 // White drawings on black.
 const DRAWN = new Set([
   'ab-wheel-rollout',
@@ -124,7 +142,6 @@ const DRAWN = new Set([
   'bodyweight-step-up',
   'box-jump',
   'box-squat',
-  'burpee',
   'butterfly-stretch',
   'cable-crunch',
   'cable-external-rotation',
@@ -181,7 +198,6 @@ const DRAWN = new Set([
   'foam-roll-upper-back',
   'glute-bridge',
   'glute-stretch',
-  'goblet-squat',
   'good-morning',
   'hamstring-stretch',
   'handstand-pushup',
@@ -203,18 +219,13 @@ const DRAWN = new Set([
   'jumping-lunge',
   'kettlebell-clean',
   'kettlebell-deadlift',
-  'kettlebell-front-squat',
   'kettlebell-halo',
-  'kettlebell-press',
   'kettlebell-row',
   'kettlebell-snatch',
-  'kettlebell-swing',
-  'kettlebell-windmill',
   'knee-pushup',
   'l-sit',
   'landmine-press',
   'lateral-lunge',
-  'leg-extension',
   'lying-leg-raise',
   'machine-back-extension',
   'machine-biceps-curl',
@@ -283,12 +294,10 @@ const DRAWN = new Set([
   'suitcase-carry',
   'superman',
   'swimming',
-  't-bar-row',
   'tibialis-raise',
   'toes-to-bar',
   'trap-bar-deadlift',
   'treadmill',
-  'turkish-get-up',
   'v-up',
   'walking',
   'wall-ball',
@@ -300,6 +309,12 @@ const DRAWN = new Set([
   'zottman-curl',
 ])
 
-export const isFilmed = (slug: string | undefined) => !!slug && FILMED.has(slug)
+// Who filmed the clip, and its license. A drawn clip asks for no credit.
+export const creditOf = (slug: string | undefined) => {
+  if (!slug) return undefined
+  return FROM_WGER.has(slug) ? WGER : Object.hasOwn(FROM_COMMONS, slug) ? FROM_COMMONS[slug] : undefined
+}
 export const isDrawn = (slug: string | undefined) => !!slug && DRAWN.has(slug)
-export const clipOf = (slug: string | undefined) => (isFilmed(slug) || isDrawn(slug) ? `/clips/${slug}.mp4` : undefined)
+// Browsers keep a clip for a week, so raise this when the file of one changes.
+const VERSION = 2
+export const clipOf = (slug: string | undefined) => (creditOf(slug) || isDrawn(slug) ? `/clips/${slug}.mp4?v=${VERSION}` : undefined)

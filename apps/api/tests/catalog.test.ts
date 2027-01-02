@@ -1,8 +1,8 @@
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import taxonomy from '../../../packages/shared/src/utils/customExerciseTaxonomy.json' with { type: 'json' }
 import tracking from '../../../packages/shared/src/utils/trackingTypes.json' with { type: 'json' }
-import { clipOf } from '../../app/src/lib/clips.ts'
+import { clipOf, creditOf, isDrawn } from '../../app/src/lib/clips.ts'
 import { ALIASES } from '../src/catalog/aliases.ts'
 import { CATALOG } from '../src/catalog/index.ts'
 import { seedCatalog } from '../src/catalog.ts'
@@ -109,8 +109,16 @@ test("a new version leaves people's own exercises and choices alone", () => {
   expect(own()).toEqual(before)
 })
 
+test('a clip is either filmed, with a credit, or drawn, and CREDITS.md names each filmed one', () => {
+  expect(CATALOG.filter((e) => !!creditOf(e.slug) === isDrawn(e.slug)).map((e) => e.slug)).toEqual([])
+  const credits = readFileSync(new URL('../../app/public/clips/CREDITS.md', import.meta.url), 'utf8')
+  const filmed = credits.slice(0, credits.indexOf('## Drawn'))
+  const named = [...filmed.matchAll(/^- ([a-z0-9-]+): /gm)].map((m) => m[1]).sort()
+  expect(named).toEqual(CATALOG.filter((e) => creditOf(e.slug)).map((e) => e.slug).sort())
+})
+
 test('every exercise has a clip, with a still', () => {
-  const file = (path: string) => existsSync(new URL(`../../app/public${path}`, import.meta.url))
+  const file = (path: string) => existsSync(new URL(`../../app/public${path.split('?')[0]}`, import.meta.url))
   const complete = (clip = '') => file(clip) && file(clip.replace('.mp4', '.jpg'))
   expect(CATALOG.filter((e) => !clipOf(e.slug) || !complete(clipOf(e.slug))).map((e) => e.slug)).toEqual([])
 })

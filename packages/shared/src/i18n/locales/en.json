@@ -1999,6 +1999,6 @@
     "play": "Play video",
     "pause": "Pause video",
     "label": "Video of {{name}}",
-    "credit": "Video: {{author}}, wger, CC BY-SA 4.0. Cropped, black and white."
+    "credit": "Video: {{author}}, {{site}}, {{license}}. Cropped, black and white."
   }
 }

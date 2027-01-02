@@ -122,12 +122,14 @@ test('an exercise plays its clip on its own page, and nothing comes from another
   const found = await (await request.get(`${API}/exercises?q=goblet`, { headers: { Authorization: `Bearer ${workerAuth.token}` } })).json()
   const exercise = found.data.find((e: { slug: string }) => e.slug === 'goblet-squat')
   // Playwright's Chromium has no H.264, so the file arriving is what can be seen here.
-  const clip = page.waitForResponse((r) => r.url().endsWith('/clips/goblet-squat.mp4'))
+  const clip = page.waitForResponse((r) => r.url().includes('/clips/goblet-squat.mp4'))
   await page.goto(`/workouts/exercise/${exercise.id}`)
   const answer = await clip
   expect(answer.ok()).toBe(true)
   expect(answer.headers()['content-type']).toBe('video/mp4')
   await expect(page.getByRole('heading', { name: 'Goblet Squat' })).toBeVisible()
+  const credit = page.getByRole('link', { name: 'Video: Taco Fleur, Wikimedia Commons, CC BY-SA 4.0. Cropped, black and white.' })
+  await expect(credit).toHaveAttribute('href', 'https://creativecommons.org/licenses/by-sa/4.0/')
   expect(elsewhere).toEqual([])
 })
 

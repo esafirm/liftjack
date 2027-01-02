@@ -1,6 +1,6 @@
 # Exercise clips
 
-## Filmed
+## Filmed, from wger
 
 These videos and stills are not covered by the app's MIT license.
 
@@ -92,6 +92,35 @@ File, and the wger video it was made from (https://wger.de/api/v2/video/<id>/):
 - triceps-pushdown: 135
 - walking-lunge: 209
 
+## Filmed, from Wikimedia Commons
+
+These videos and stills are not covered by the app's MIT license either.
+
+Changed here: cut to one rep, cropped, made black and white, sound removed. The get-up, the
+windmill and the goblet squat are also faster than they were filmed. Each changed version is under
+the license of the video it was made from.
+
+Filmed by Taco Fleur (https://commons.wikimedia.org/wiki/User:Taco_fleur), under CC BY-SA 4.0
+(https://creativecommons.org/licenses/by-sa/4.0/):
+
+- burpee: https://commons.wikimedia.org/wiki/File:CrossFit_Burpee.webm
+- goblet-squat: https://commons.wikimedia.org/wiki/File:Kettlebell_Goblet_Squat.webm
+- kettlebell-front-squat: https://commons.wikimedia.org/wiki/File:Kettlebell_Racked_Squats_(side_view).webm
+- kettlebell-press: https://commons.wikimedia.org/wiki/File:Double_Kettlebell_Strict_Press_(side_view).webm
+- kettlebell-swing: https://commons.wikimedia.org/wiki/File:Kettlebell_Swing_Hip_Hinge_Style.webm
+- kettlebell-windmill: https://commons.wikimedia.org/wiki/File:Kettlebell_Windmill.webm
+- turkish-get-up: https://commons.wikimedia.org/wiki/File:Turkish_Getup_Lunge_Style.webm
+
+By Your Move (https://ymove.app), under CC BY-SA 4.0
+(https://creativecommons.org/licenses/by-sa/4.0/):
+
+- leg-extension: https://commons.wikimedia.org/wiki/File:Leg_extension_exercise_demonstration.webm
+
+By FitnessScape (https://www.youtube.com/@FitnessScapeFitness), under CC BY 3.0
+(https://creativecommons.org/licenses/by/3.0/):
+
+- t-bar-row: https://commons.wikimedia.org/wiki/File:How_to_do_a_T-Bar_Row_in_strength_training_workouts.webm
+
 ## Drawn, from the Flow Exercise Dataset
 
 Made from the key poses of the Flow Exercise Dataset
@@ -129,12 +158,9 @@ File, and the id of its drawing:
 - ez-bar-curl: 0447
 - flutter-kick: 0459
 - glute-bridge: 3013
-- goblet-squat: 1760
 - hanging-leg-raise: 0475
 - incline-pushup: 0493
 - inverted-row: 0499
-- kettlebell-front-squat: 0533
-- kettlebell-windmill: 0554
 - knee-pushup: 3211
 - machine-back-extension: 0573
 - machine-biceps-curl: 0575

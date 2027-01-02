@@ -163,11 +163,11 @@ test('keyboard: change the day with the arrows and the date field, then open an 
   await expect(pill).toContainText('Today')
   await expect(next).toHaveAttribute('aria-disabled', 'true')
 
-  // The date field itself: arrow keys step the focused segment (month, in en-US).
+  // The date field itself: arrow keys step the focused segment, the month or the day by the
+  // browser's region.
   await pickDate(page).focus()
   await page.keyboard.press('ArrowDown')
   await expect(pill).not.toContainText('Today')
-  await expect(pill).not.toContainText('Yesterday')
 })
 
 test('keyboard: Tab from the date navigator reaches the search and the first entry', async ({ page }) => {
