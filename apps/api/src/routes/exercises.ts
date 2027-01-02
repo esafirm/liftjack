@@ -30,7 +30,7 @@ export function exercisesRoutes(api: App, ctx: Ctx) {
     }
     return c.json({
       data: listExercises(ctx, uid, {
-        q: c.req.query('q'), muscle_group: filter(c, 'muscle_group'), category: filter(c, 'category'), equipment: filter(c, 'equipment'),
+        q: c.req.query('q'), muscle_group: filter(c, 'muscle_group'), category: filter(c, 'category'), equipment: filter(c, 'equipment'), video: filter(c, 'video'),
         locale: locale(c), mine: c.req.query('mine') === 'true', limit: intQuery(c, 'limit', 1, 2000) ?? 100, page: intQuery(c, 'page', 1, 1e9),
       }),
     })

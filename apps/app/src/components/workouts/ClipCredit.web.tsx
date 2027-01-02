@@ -1,5 +1,4 @@
-import { useTranslation } from '@liftjack/shared'
-import { creditOf } from '../../lib/clips'
+import { creditOf, useTranslation } from '@liftjack/shared'
 import { AppText } from '../ui'
 
 // The licenses ask for the author, the source, the license and what was changed, where the clip is.

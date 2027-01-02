@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { View } from 'react-native'
-import { useTranslation } from '@liftjack/shared'
+import { clipOf, isDrawn, useTranslation } from '@liftjack/shared'
 import { useMotion } from '../../lib/useMotion'
 import { part } from '../../lib/pageTransition'
-import { clipOf, isDrawn } from '../../lib/clips'
 import { Pause, Play } from '../ui/icons'
 import { ExerciseFigure, PictureButton, type ClipProps } from './ExerciseFigure'
 

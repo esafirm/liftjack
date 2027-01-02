@@ -474,6 +474,7 @@ export function createClient(
       muscle_group?: string
       category?: string
       equipment?: string
+      video?: string
       limit?: number
       page?: number
       // Only the signed-in user's own exercises, from the server's own table. Without it

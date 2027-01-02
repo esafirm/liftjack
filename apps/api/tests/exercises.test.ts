@@ -86,6 +86,21 @@ test('the list filters by slug, whatever its case, and pages by name', async () 
   expect((await s.call('GET', '/exercises')).status).toBe(401)
 })
 
+test('the list filters by what the clip is: filmed or drawn', async () => {
+  const s = server()
+  const u = await s.user()
+  const slugs = async (query: string) => (await u.get(`/exercises?limit=2000&${query}`)).data.map((e: { slug?: string }) => e.slug)
+  const all = await slugs(''), filmed = await slugs('video=filmed'), drawn = await slugs('video=drawn')
+  expect(filmed).toContain('goblet-squat')
+  expect(drawn).toContain('pec-deck')
+  expect([...filmed, ...drawn].sort()).toEqual(all.sort())
+  expect(await slugs('video=filmed&muscle_group=chest&q=press')).toContain('barbell-bench-press')
+  expect(await slugs('video=anything')).toHaveLength(all.length)
+  await u.post('/exercises', { name: 'Mine', muscle_group: 'chest' })
+  expect(await slugs('mine=true')).toHaveLength(1)
+  expect(await slugs('mine=true&video=drawn')).toEqual([])
+})
+
 test('an exercise as the clients read it', async () => {
   const s = server()
   const u = await s.user()

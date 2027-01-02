@@ -132,17 +132,20 @@ export interface ExerciseBrowseFilters {
   query: string
   muscle: string | null
   equipment: string | null
+  /** 'filmed' or 'drawn': what the clip is. */
+  video?: string | null
 }
 
 // The one place the browser's filter state becomes request params, so web and mobile cannot
 // disagree on what "chest + dumbbell + 'press'" asks the server for. Empty means omitted:
 // the server reads an absent param as "no filter", and an empty one as a filter on "".
-export function exerciseBrowseParams(f: ExerciseBrowseFilters): { q?: string; muscle_group?: string; equipment?: string } {
+export function exerciseBrowseParams(f: ExerciseBrowseFilters): { q?: string; muscle_group?: string; equipment?: string; video?: string } {
   const q = f.query.trim()
   return {
     ...(q ? { q } : {}),
     ...(f.muscle ? { muscle_group: f.muscle } : {}),
     ...(f.equipment ? { equipment: f.equipment } : {}),
+    ...(f.video ? { video: f.video } : {}),
   }
 }
 
@@ -171,6 +174,11 @@ export function exerciseFilterGroups(opts: { includeMine?: boolean } = {}): Filt
       key: 'equipment',
       label: i18n.t('exercises.browse.equipment'),
       options: EXERCISE_FILTER_EQUIPMENT.map((value) => ({ value, label: equipmentLabel(value) })),
+    },
+    {
+      key: 'video',
+      label: i18n.t('exercises.browse.video'),
+      options: (['filmed', 'drawn'] as const).map((value) => ({ value, label: i18n.t(`exercises.browse.${value}`) })),
     },
   ]
   // Offered only to someone who has created an exercise: for everyone else it filters to nothing.

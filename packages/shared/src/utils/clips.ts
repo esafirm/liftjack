@@ -1,5 +1,6 @@
 // The clips of the catalog's exercises in public/clips: <slug>.mp4, with <slug>.jpg as its still.
-// Where they come from and their licenses are in public/clips/CREDITS.md.
+// Where they come from and their licenses are in public/clips/CREDITS.md. The server reads this
+// file too, to filter by them.
 
 // Filmed by Goulart for wger: each page that plays one shows the credit.
 const WGER = { author: 'Goulart', site: 'wger', license: 'CC BY-SA 4.0', href: 'https://creativecommons.org/licenses/by-sa/4.0/' }
@@ -92,7 +93,7 @@ const fromCommons = (author: string, license: 'CC BY-SA 4.0' | 'CC BY 3.0') => (
   href: license === 'CC BY 3.0' ? 'https://creativecommons.org/licenses/by/3.0/' : WGER.href,
 })
 const TACO_FLEUR = fromCommons('Taco Fleur', 'CC BY-SA 4.0')
-const FROM_COMMONS: Record<string, typeof WGER> = {
+const FROM_COMMONS = new Map(Object.entries({
   burpee: TACO_FLEUR,
   'goblet-squat': TACO_FLEUR,
   'kettlebell-front-squat': TACO_FLEUR,
@@ -102,7 +103,7 @@ const FROM_COMMONS: Record<string, typeof WGER> = {
   'leg-extension': fromCommons('Your Move', 'CC BY-SA 4.0'),
   't-bar-row': fromCommons('FitnessScape', 'CC BY 3.0'),
   'turkish-get-up': TACO_FLEUR,
-}
+}))
 
 // White drawings on black.
 const DRAWN = new Set([
@@ -312,8 +313,9 @@ const DRAWN = new Set([
 // Who filmed the clip, and its license. A drawn clip asks for no credit.
 export const creditOf = (slug: string | undefined) => {
   if (!slug) return undefined
-  return FROM_WGER.has(slug) ? WGER : Object.hasOwn(FROM_COMMONS, slug) ? FROM_COMMONS[slug] : undefined
+  return FROM_WGER.has(slug) ? WGER : FROM_COMMONS.get(slug)
 }
+export const FILMED: readonly string[] = [...FROM_WGER, ...FROM_COMMONS.keys()]
 export const isDrawn = (slug: string | undefined) => !!slug && DRAWN.has(slug)
 // Browsers keep a clip for a week, so raise this when the file of one changes.
 const VERSION = 2

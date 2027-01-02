@@ -1,3 +1,4 @@
+import { FILMED } from '../../../../packages/shared/src/utils/clips.ts'
 import type { Ctx } from '../context.ts'
 import { chunks, marks, type SqlValue } from '../db.ts'
 import { ApiError } from '../errors.ts'
@@ -90,6 +91,8 @@ const toExercise = (r: ExerciseRow): Exercise => ({
 
 export type ExerciseFilter = {
   q?: string; muscle_group?: string; category?: string; equipment?: string; locale?: string
+  /** 'filmed' or 'drawn': what the clip is. A person's own exercise has none. */
+  video?: string
   /** Only the user's own, not archived. Without it a list is the catalog alone. */
   mine?: boolean
   limit: number
@@ -104,6 +107,11 @@ export function listExercises(ctx: Ctx, uid: number, f: ExerciseFilter): Exercis
     if (!f[key]) continue
     where.push(`e.${key} = ?`)
     params.push(f[key])
+  }
+  if (f.video === 'filmed' || f.video === 'drawn') {
+    // One value, as a query takes 100 at most.
+    where.push(`e.slug ${f.video === 'drawn' ? 'NOT ' : ''}IN (SELECT value FROM json_each(?))`)
+    params.push(JSON.stringify(FILMED))
   }
   const locale = f.locale ?? 'en'
   const offset = (Math.max(1, f.page ?? 1) - 1) * f.limit

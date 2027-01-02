@@ -114,6 +114,23 @@ test.describe('Exercise browser URL filters', () => {
     await expect(page).toHaveURL(/muscle=chest/)
     await expect(page).toHaveURL(/q=press/)
   })
+
+  test('the video filter keeps the exercises with real footage, or those with a drawing', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/workouts/exercises?q=squat')
+    const row = (name: string) => page.getByRole('link', { name: new RegExp(`^${name},`) })
+    await expect(row('Goblet Squat')).toBeVisible()
+    await page.getByRole('button', { name: 'Filters' }).click()
+    await page.getByRole('button', { name: 'Real footage' }).click()
+    await page.getByRole('button', { name: 'Done' }).click()
+    await expect(page).toHaveURL(/video=filmed/)
+    await expect(row('Dumbbell Squat')).toHaveCount(0)
+    await expect(row('Goblet Squat')).toBeVisible()
+
+    await page.goto('/workouts/exercises?q=squat&video=drawn')
+    await expect(row('Dumbbell Squat')).toBeVisible()
+    await expect(row('Goblet Squat')).toHaveCount(0)
+  })
 })
 
 test('an exercise plays its clip on its own page, and nothing comes from another site', async ({ page, request, workerAuth, baseURL }) => {

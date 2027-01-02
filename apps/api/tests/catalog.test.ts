@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import taxonomy from '../../../packages/shared/src/utils/customExerciseTaxonomy.json' with { type: 'json' }
 import tracking from '../../../packages/shared/src/utils/trackingTypes.json' with { type: 'json' }
-import { clipOf, creditOf, isDrawn } from '../../app/src/lib/clips.ts'
+import { clipOf, creditOf, isDrawn } from '../../../packages/shared/src/utils/clips.ts'
 import { ALIASES } from '../src/catalog/aliases.ts'
 import { CATALOG } from '../src/catalog/index.ts'
 import { seedCatalog } from '../src/catalog.ts'

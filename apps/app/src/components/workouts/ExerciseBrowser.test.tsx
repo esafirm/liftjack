@@ -89,6 +89,10 @@ describe('ExerciseBrowser (mobile)', () => {
     await waitFor(() =>
       expect(list).toHaveBeenLastCalledWith({ muscle_group: 'chest', equipment: 'dumbbell', page: 1 }))
 
+    await fireEvent.press(screen.getByText('Real footage'))
+    await waitFor(() =>
+      expect(list).toHaveBeenLastCalledWith({ muscle_group: 'chest', equipment: 'dumbbell', video: 'filmed', page: 1 }))
+
     await fireEvent.press(screen.getByText('Reset'))
     await waitFor(() => expect(list).toHaveBeenLastCalledWith({ page: 1 }))
   })

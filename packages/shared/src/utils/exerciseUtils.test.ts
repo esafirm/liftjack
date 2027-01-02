@@ -170,6 +170,7 @@ describe('exerciseBrowseFiltered', () => {
     expect(exerciseBrowseFiltered({ query: 'x', muscle: null, equipment: null })).toBe(true)
     expect(exerciseBrowseFiltered({ query: '', muscle: 'chest', equipment: null })).toBe(true)
     expect(exerciseBrowseFiltered({ query: '', muscle: null, equipment: 'cable' })).toBe(true)
+    expect(exerciseBrowseFiltered({ query: '', muscle: null, equipment: null, video: 'filmed' })).toBe(true)
   })
 })
 

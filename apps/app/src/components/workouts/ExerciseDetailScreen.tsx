@@ -6,17 +6,17 @@ import { LinearGradient } from 'expo-linear-gradient'
 import { Archive, ArchiveRestore, ArrowLeft, Camera, ImagePlus, Merge, MoreVertical, Trash2 } from '../ui/icons'
 import {
   apiErrorMessage,
+  clipOf,
   uiMessage,
   exerciseSteps,
   trackingTypeOf,
   type Exercise,
-  type UiMessage, useTranslation
+  type UiMessage, useTranslation,
 } from '@liftjack/shared'
 import { interactive, PRESS, TOUCH_MIN, touchTarget } from '../ui/interaction'
 import { ActionSheet, AppText, Button, Card, DetailPage, ErrorState, IconButton, Menu, Screen, scrollBleed, SettingsRow, SkeletonList, Toast, editAction, linkProps, type SheetAction } from '../ui'
 import { knownExercise } from '../../lib/knownExercises'
 import { part } from '../../lib/pageTransition'
-import { clipOf } from '../../lib/clips'
 import { ClipCredit } from './ClipCredit'
 import { ExerciseClip } from './ExerciseClip'
 import { MuscleDiagram } from './MuscleDiagram'

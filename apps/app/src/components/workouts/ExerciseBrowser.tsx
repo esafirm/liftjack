@@ -102,7 +102,7 @@ export function ExerciseBrowser({ initialQuery = '', initialFilters }: { initial
   // Whether the user has any custom exercise at all, whatever the search: it decides whether
   // "Custom only" is offered in the filter sheet.
   const anyMine = useMyExercises({}, 1)
-  const { muscle, equipment, show } = filters
+  const { muscle, equipment, video, show } = filters
   const groups = exerciseFilterGroups({ includeMine: anyMine.items.length > 0 || show === 'mine' })
   const count = activeFilterCount(groups, filters)
 
@@ -118,11 +118,11 @@ export function ExerciseBrowser({ initialQuery = '', initialFilters }: { initial
   // window would drop the search. Native has no URL and stays as it was.
   useEffect(() => {
     if (Platform.OS !== 'web') return
-    router.setParams({ q: query.trim() || undefined, muscle: muscle ?? undefined, equipment: equipment ?? undefined, show: show ?? undefined })
-  }, [query, muscle, equipment, show])
+    router.setParams({ q: query.trim() || undefined, muscle: muscle ?? undefined, equipment: equipment ?? undefined, video: video ?? undefined, show: show ?? undefined })
+  }, [query, muscle, equipment, video, show])
 
-  const filtered = exerciseBrowseFiltered({ query: debouncedQuery, muscle, equipment })
-  const browseParams = exerciseBrowseParams({ query: debouncedQuery, muscle, equipment })
+  const filtered = exerciseBrowseFiltered({ query: debouncedQuery, muscle, equipment, video })
+  const browseParams = exerciseBrowseParams({ query: debouncedQuery, muscle, equipment, video })
   const my = useMyExercises(browseParams, MY_GROUP_FETCH)
   // A server without custom exercises has no mine=true; the filter can only apply if it is there.
   const mineOn = show === 'mine'
@@ -134,7 +134,7 @@ export function ExerciseBrowser({ initialQuery = '', initialFilters }: { initial
         .list({ ...browseParams, ...(mineOn ? { mine: true } : {}), page: offset / limit + 1 })
         .then((data) => data ?? []),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [debouncedQuery, muscle, equipment, mineOn]
+    [debouncedQuery, muscle, equipment, video, mineOn]
   )
 
   const {
@@ -143,7 +143,7 @@ export function ExerciseBrowser({ initialQuery = '', initialFilters }: { initial
   } = useServerInfiniteList<Exercise>({
     fetcher,
     pageSize: EXERCISE_PAGE_SIZE,
-    deps: [debouncedQuery, muscle, equipment, mineOn],
+    deps: [debouncedQuery, muscle, equipment, video, mineOn],
   })
 
   // Coming back from the create page (or an exercise's page, where one can be renamed or archived)

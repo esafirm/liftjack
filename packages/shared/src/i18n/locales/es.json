@@ -1462,6 +1462,9 @@
       "backToWorkouts": "Volver a entrenamientos",
       "muscle": "Músculo",
       "equipment": "Equipo",
+      "video": "Vídeo",
+      "filmed": "Grabación real",
+      "drawn": "Dibujo",
       "noMatchTitle": "Ningún ejercicio coincide",
       "noMatchBody": "Prueba otra búsqueda o restablece los filtros."
     },

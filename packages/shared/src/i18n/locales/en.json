@@ -1420,6 +1420,9 @@
       "backToWorkouts": "Back to workouts",
       "muscle": "Muscle",
       "equipment": "Equipment",
+      "video": "Video",
+      "filmed": "Real footage",
+      "drawn": "Drawing",
       "noMatchTitle": "No exercises match",
       "noMatchBody": "Try another search or reset the filters."
     },
