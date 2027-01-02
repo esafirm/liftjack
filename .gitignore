@@ -46,7 +46,7 @@ CLAUDE.local.md
 
 # Playwright artifacts
 apps/app/e2e/.auth/
-apps/app/test-results/
+apps/app/test-results*/
 apps/app/playwright-report/
 .playwright-mcp/
 
